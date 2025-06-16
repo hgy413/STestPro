@@ -1,0 +1,26 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+
+    defaultConfig {
+        applicationId "com.abcd.soccer"
+        ndk.abiFilters 'armeabi-v7a'
+    }
+}
+
+dependencies {
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.0.2'
+    implementation 'com.google.code.gson:gson:2.8.7'
+
+    // ui
+    def dialogx_version = "0.0.47"
+    implementation "com.github.kongzue.DialogX:DialogX:${dialogx_version}"
+    implementation "com.github.kongzue.DialogX:DialogXMIUIStyle:${dialogx_version}"
+
+    implementation project(':mcore')
+
+}

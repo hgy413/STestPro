@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorAccent">#d81b60</color>
+    <color name="colorPrimary">#20242a</color>
+    <color name="colorPrimaryDark">#20242a</color>
+    <color name="p_button_text_color">#ffffffff</color>
+    <color name="p_button_bg_color">#ffd7361c</color>
+    <color name="s_button_bg_color">#ffd0d0d0</color>
+    <color name="s_button_text_color">#ff404040</color>
+</resources>

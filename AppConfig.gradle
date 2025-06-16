@@ -1,0 +1,82 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/groups/public/'
+        }
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/repositories/jcenter'
+        }
+    }
+}
+
+
+subprojects {
+    afterEvaluate {
+        def isAndroidProject = project.plugins.hasPlugin('android')
+        def isLibraryProject = project.plugins.hasPlugin('android-library')
+
+        if (isAndroidProject || isLibraryProject) {
+            android {
+                compileSdkVersion 34
+
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_1_8
+                    targetCompatibility JavaVersion.VERSION_1_8
+                }
+
+                if (new File(projectDir, "src/main/cpp/CMakeLists.txt").exists()) {
+                    externalNativeBuild {
+                        cmake {
+                            path "src/main/cpp/CMakeLists.txt"
+                        }
+                    }
+                }
+
+                defaultConfig {
+                    minSdkVersion 21
+                    //noinspection OldTargetApi
+                    targetSdkVersion 33
+
+                    versionCode 100
+                    versionName "1.0.0"
+                }
+
+                lintOptions {
+                    checkReleaseBuilds false
+                    abortOnError false
+                }
+            }
+        }
+
+        if (isAndroidProject) {
+            android {
+                signingConfigs {
+                    va {
+                        storeFile file("./app/keystore/freefire.keystore")
+                        storePassword 'freefire'
+                        keyAlias 'freefire'
+                        keyPassword 'freefire'
+                        v1SigningEnabled true
+                        v2SigningEnabled true
+                    }
+                }
+
+                buildTypes {
+                    release {
+                        signingConfig signingConfigs.va
+                        minifyEnabled true
+                        proguardFiles getDefaultProguardFile('proguard-android.txt'), "${rootProject.rootDir}/proguard/proguard-rules.pro"
+                    }
+
+                    debug {
+                        signingConfig release.signingConfig
+                        crunchPngs false //关闭crunchPng优化
+                        minifyEnabled false
+                    }
+                }
+            }
+        }
+    }
+}

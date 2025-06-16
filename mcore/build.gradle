@@ -1,0 +1,32 @@
+apply plugin: 'com.android.library'
+
+android {
+    defaultConfig {
+        externalNativeBuild {
+            cmake {
+                cppFlags ""
+            }
+        }
+        ndk {
+            abiFilters "armeabi-v7a"
+        }
+    }
+    buildTypes {
+        debug {
+            jniDebuggable false
+        }
+    }
+    lintOptions {
+        //IJobService need NewApi
+        warning 'NewApi', 'OnClick'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.aar'], dir: 'libs')
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    // sandhook
+    //api project(':sandhook')
+    implementation 'androidx.appcompat:appcompat:1.2.0'
+    compileOnly project(':stub')
+}

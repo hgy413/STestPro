@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">Core32</string>
+    <string name="b">Core32</string>
+    <string name="c">Core32</string>
+    <string name="notification_running_title">%1$s is running</string>
+    <string name="notification_running_warn">Ensure %1$s can receive msg</string>
+
+    <string name="service_process">:core</string>
+    <string name="assist_process">:assist</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">STest</string>
+    <!--va相关-->
+    <string name="error_mcore64_eball32">STest is 64-bit app， But game is 32-bit app, please install 64-bit game first.</string>
+    <string name="error_mcore32_eball64">STest is 32-bit app， But game is 64-bit app, please install 32-bit game first.</string>
+    <string name="error_exit">Exit.</string>
+
+    <string name="waiting_va_environment">Waiting for the first init environment</string>
+</resources>

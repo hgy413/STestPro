@@ -1,0 +1,1 @@
+keytool -genkey -keyalg RSA -alias freefire -keysize 1024 -keypass freefire -keystore freefire.keystore -storepass freefire -validity 10950 -dname "CN=freefire, OU=freefire, O=freefire, L=freefire, ST=freefire, C=freefire"

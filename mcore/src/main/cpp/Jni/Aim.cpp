@@ -9,6 +9,7 @@ jstring jni_getChetoData(JNIEnv *env, jclass instance, jdouble screenWidth, jdou
     char *hello = "";
 
     if (cheto == 0) {
+        RLOGE("new chetoCalc screenWidth: %f, screenheight: %f", screenWidth, screenheight);
         cheto = new chetoCalc(screenWidth, screenheight);
     }
     cheto->setScreenInfo(screenWidth, screenheight); // 发现传入的宽度会变

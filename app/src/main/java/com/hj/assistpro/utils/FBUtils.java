@@ -34,34 +34,6 @@ public class FBUtils {
     public static int FBLOGIN_WEB = 4;
     public static int FBLOGIN_CHROME = 3;
     public static int FBLOGIN_APP = 1;
-    public static void initFBook() {
-        installFBook();
-    }
-
-    public static void installFBook() {
-        try {
-            if (PCore.get().isAppInstalled(Contants.FACEBOOK_PKGNAME)) {
-                VLog.e(TAG, "facebook already installed");
-                return;
-            }
-
-            PackageInfo pkgInfo = MainApp.getApp().getPackageManager().getPackageInfo(Contants.FACEBOOK_PKGNAME, 0);
-            if (pkgInfo == null) {
-                return;
-            }
-            AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
-                PCore.get().installPackage(0, Contants.FACEBOOK_PKGNAME, 0);
-                PackageInfo installedPInfo = PCore.get().getPackageInfo(0, Contants.FACEBOOK_PKGNAME, PackageManager.GET_META_DATA);
-                if (installedPInfo != null) {
-                    VLog.e(TAG, "install ", pkgInfo.packageName, " userId ", 0, " success ");
-                } else {
-                    VLog.e(TAG, "install ", pkgInfo.packageName, " userId ", 0, " fail");
-                }
-            });
-        } catch (Throwable e) {
-            e.printStackTrace();
-        }
-    }
 
     public static boolean loopCheckFaceBookLogin(Activity activity) {
         Class cls = null;

@@ -17,6 +17,7 @@ import com.aimline.pro.helper.utils.VLog;
 import google.gson.internal.host.HostContextThemeWrapper;
 import google.gson.internal.host.HostResource;
 
+import com.aimline.pro.norecord.BallDataNative;
 import com.engine.d.AutoPlayHelper;
 import com.hj.assistpro.R;
 import com.hj.assistpro.utils.CustomUtils;
@@ -61,7 +62,6 @@ public class LineFragment extends Fragment {
         mHandler = new Handler(Looper.myLooper());
 
         getActivityWidthAndHeight();
-        refreshLine();
     }
 
     private void getActivityWidthAndHeight() {
@@ -76,40 +76,37 @@ public class LineFragment extends Fragment {
     }
 
     private void initView() {
-        mHandler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    if (mLineView == null) {
-                        mLineView = new LineView(getActivity());
-                        ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-                        ((ViewGroup) mView).addView(mLineView, 0, layoutParams);
-                    }
-
-                    if (mAutoPlayView == null) {
-                        mAutoPlayView = new ImageView(getActivity());
-                        RelativeLayout.LayoutParams rlLayout = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                        rlLayout.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-                        rlLayout.addRule(RelativeLayout.CENTER_HORIZONTAL);
-                        rlLayout.topMargin = CustomUtils.dip2px(getActivity(), 20);
-                        mAutoPlayView.setLayoutParams(rlLayout);
-                        mAutoPlayView.setImageDrawable(HostResource.get().getDrawable(R.drawable.auto_pause));
-                        mAutoPlayView.setScaleType(ImageView.ScaleType.FIT_XY);
-                        ((ViewGroup) mView).addView(mAutoPlayView, 1);
-                        mAutoPlayView.setAlpha(0xd0);
-                        mAutoPlayView.setOnClickListener(view -> handleAutoPlay());
-                    }
-
-
-                } catch (Exception e) {
-                    VLog.e(TAG, "Error initializing LineView", e);
+        mHandler.post(() -> {
+            try {
+                if (mLineView == null) {
+                    mLineView = new LineView(getActivity());
+                    ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                    ((ViewGroup) mView).addView(mLineView, 0, layoutParams);
                 }
+
+                if (mAutoPlayView == null) {
+                    mAutoPlayView = new ImageView(getActivity());
+                    RelativeLayout.LayoutParams rlLayout = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rlLayout.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+                    rlLayout.addRule(RelativeLayout.CENTER_HORIZONTAL);
+                    rlLayout.topMargin = CustomUtils.dip2px(getActivity(), 20);
+                    mAutoPlayView.setLayoutParams(rlLayout);
+                    mAutoPlayView.setImageDrawable(HostResource.get().getDrawable(R.drawable.auto_pause));
+                    mAutoPlayView.setScaleType(ImageView.ScaleType.FIT_XY);
+                    ((ViewGroup) mView).addView(mAutoPlayView, 1);
+                    mAutoPlayView.setAlpha(0xd0);
+                    mAutoPlayView.setOnClickListener(view -> handleAutoPlay());
+
+                    refreshLine(); // 初始化控件后开始刷新线条数据
+                }
+            } catch (Exception e) {
+                VLog.e(TAG, "Error initializing LineView", e);
             }
-        }, 2000L);
+        });
     }
 
     private void refreshLine() {
-        // todo
+        String json = BallDataNative.getUnuseData(mScreenWidth, mScreenHeight);
         if (mLineView != null) {
             mLineView.invalidate();
         }

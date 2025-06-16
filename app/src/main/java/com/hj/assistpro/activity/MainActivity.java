@@ -28,7 +28,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         Log.e(TAG, "MCoreTest onCreate");
         // 提前安装GP和FB
         GPUtils.initGPlay();
-        FBUtils.initFBook();
         initView();
     }
 

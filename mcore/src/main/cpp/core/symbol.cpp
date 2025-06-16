@@ -58,7 +58,7 @@ static ssize_t read_strtab(FILE *fp, elf_shdr *shdr, char **datap) {
 
 
 static int resolve_symbol_from_symtab(FILE *fp, elf_shdr *symtab, char *strtab,
-                                      size_t strtab_size, const char *symname, intptr_t *symval) {
+                                      size_t strtab_size, const char *symname, intptr_t *symval, bool is_contain) {
     elf_word i, num_syms;
     elf_sym sym;
     long cur_off;
@@ -80,10 +80,45 @@ static int resolve_symbol_from_symtab(FILE *fp, elf_shdr *symtab, char *strtab,
             goto _ret;
         }
 
-        if (sym.st_name < strtab_size &&
-            strcmp(&strtab[sym.st_name], symname) == 0) {
-            *symval = sym.st_value;
-            break;
+        if (is_contain) {
+            if (strstr(symname, "RegisterNatives")) {
+                if (strstr(&strtab[sym.st_name], "art") &&
+                    strstr(&strtab[sym.st_name], "JNI") &&
+                    strstr(&strtab[sym.st_name], "RegisterNatives") &&
+                    strstr(&strtab[sym.st_name], "CheckJNI") == 0) {
+                    //RLOGE("RegisterNatives find:%s", &strtab[sym.st_name]);
+                    *symval = sym.st_value;
+                    break;
+                }
+            } else if (strstr(symname, "get_realpath")) {
+                // __dl__ZNK6soinfo12get_realpathEv
+                if (strstr(&strtab[sym.st_name], "soinfo") &&
+                    strstr(&strtab[sym.st_name], "get_realpath")) {
+                    //RLOGE("get_realpath find:%s", &strtab[sym.st_name]);
+                    *symval = sym.st_value;
+                    break;
+                }
+            } else if (strstr(symname, "call_constructors")) {
+                // __dl__ZN6soinfo17call_constructorsEv
+                if (strstr(&strtab[sym.st_name], "soinfo") &&
+                    strstr(&strtab[sym.st_name], "call_constructors")) {
+                    //RLOGE("call_constructors find:%s", &strtab[sym.st_name]);
+                    *symval = sym.st_value;
+                    break;
+                }
+            } else {
+                if (strstr(&strtab[sym.st_name], symname)) {
+                    //RLOGE("%s find:%s", symname, &strtab[sym.st_name]);
+                    *symval = sym.st_value;
+                    break;
+                }
+            }
+        } else {
+            if (sym.st_name < strtab_size &&
+                strcmp(&strtab[sym.st_name], symname) == 0) {
+                *symval = sym.st_value;
+                break;
+            }
         }
     }
 
@@ -101,7 +136,7 @@ static int resolve_symbol_from_symtab(FILE *fp, elf_shdr *symtab, char *strtab,
 
 
 static int resolve_symbol_from_sections(FILE *fp, elf_shdr *shdrs,
-                                        elf_half num_sects, const char *symname, intptr_t *symval) {
+                                        elf_half num_sects, const char *symname, intptr_t *symval, bool is_contain) {
     elf_half i;
     elf_shdr *shdr, *strtab_shdr;
     char *strtab;
@@ -119,7 +154,7 @@ static int resolve_symbol_from_sections(FILE *fp, elf_shdr *shdrs,
                 goto _ret;
 
             r = resolve_symbol_from_symtab(fp, shdr, strtab, (size_t) strtab_size,
-                                           symname, symval);
+                                           symname, symval, is_contain);
 
             free(strtab);
 
@@ -140,6 +175,10 @@ static int resolve_symbol_from_sections(FILE *fp, elf_shdr *shdrs,
  * needed to make it as straightforward and minimal as possible.
  */
 int resolve_symbol(const char *filename, const char *symname, intptr_t *symval) {
+    return resolve_symbol(filename, symname, symval, false);
+}
+
+int resolve_symbol(const char *filename, const char *symname, intptr_t *symval, bool is_contain) {
     FILE *fp;
     elf_ehdr ehdr;
     elf_shdr *shdrs;
@@ -174,7 +213,7 @@ int resolve_symbol(const char *filename, const char *symname, intptr_t *symval) 
         goto _free;
     }
 
-    r = resolve_symbol_from_sections(fp, shdrs, shnum, symname, symval);
+    r = resolve_symbol_from_sections(fp, shdrs, shnum, symname, symval, is_contain);
 
     _free:
     free(shdrs);

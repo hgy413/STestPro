@@ -4,7 +4,6 @@
 #pragma once
 
 
-#include <jni/jni.h>
 #include <unistd.h>
 #include <substrate/CydiaSubstrate.h>
 #include <cstring>
@@ -15,13 +14,11 @@
 #include <sys/system_properties.h>
 #include "jni/jni_helper.h"
 #include "log.h"
-#include "vfs.h"
-#include "symbol.h"
 
 
 enum METHODS {
     NATIVE_MES = 0,
-    NATIVE_LOAD
+    NATIVE_LOAD = 1
 };
 
 namespace FunctionDef {
@@ -59,7 +56,6 @@ using namespace FunctionDef;
 
 struct PatchEnv {
     int native_offset;
-    char *host_packageName;
     char *app_packageName;
     jint api_level;
     jmethodID method_onGetCallingUid;
@@ -80,17 +76,11 @@ struct PatchEnv {
         JNI_openDexNativeFunc_N afterN;
     } orig_openDexNativeFunc_art;
 
-    JNI_audioRecordNativeCheckPermission orig_audioRecordNativeCheckPermission;
     JNI_nativeLoad orig_nativeLoad;
 
-    JNI_mediaRecorderNativeSetupFunc orig_mediaRecorderNativeSetupFunc;
-
-    JNI_audioRecordNativeSetupFunc_M orig_audioRecordNativeSetupFunc_M;
-    JNI_audioRecordNativeSetupFunc_N orig_audioRecordNativeSetupFunc_N;
 
 };
 
 extern PatchEnv patchEnv;
 
-void hookAndroidVM(JNIEnv *env, jobjectArray javaMethods,
-                   jstring hostPackageName, jstring appPackageName, jboolean isArt, jint apiLevel);
+void hookAndroidVM(JNIEnv *env, jobjectArray javaMethods, jstring appPackageName, jboolean isArt, jint apiLevel);

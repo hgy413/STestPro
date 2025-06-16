@@ -78,23 +78,25 @@ public class ProNEngine {
         try {
             String hostApkPath = getApkPath(PCore.get().getContext(), PCore.get().getHostPkg());
             String patchData = "";
-//            if (packageName.equals(ProNEngine.abc("892E1F60E76385EFB9DD31D9741B0092807C98A55C483410E9820BCC294511BF"))) {// "com.miniclip.eightballpool"
-//                int verCode = PCore.get().getUnHookPackageManager_old().getPackageInfo(ProNEngine.abc("892E1F60E76385EFB9DD31D9741B0092807C98A55C483410E9820BCC294511BF"), 0).versionCode;
-//                patchData = PCore.get().getContext()
-//                        .getSharedPreferences("BCDEFGHI", Context.MODE_MULTI_PROCESS)
-//                        .getString("" + verCode + "-p", "");
-//            }
             String strGamesPkg = "com.google.android.play.games";
-            int verCode = PCore.get().getUnHookPackageManager_old().getPackageInfo("com.miniclip.carrom", 0).versionCode;
-            boolean isMainApp = PCore.get().getContext().getSharedPreferences("BCDEFGHI", Context.MODE_MULTI_PROCESS).getBoolean("" + verCode + "-ima", false);
-            boolean isHideAll = PCore.get().getContext().getSharedPreferences("BCDEFGHI", Context.MODE_MULTI_PROCESS).getBoolean("" + verCode + "-iha", false);
-            boolean isLocalFragment = PCore.get().getContext().getSharedPreferences("BCDEFGHI", Context.MODE_MULTI_PROCESS).getBoolean("" + verCode + "-ilf", false);
+            int verCode = PCore.get().getUnHookPackageManager_old().getPackageInfo("com.miniclip.soccerstars", 0).versionCode;
+            boolean isMainApp = true;
+            boolean isHideAll = false;
+            boolean isLocalFragment = false;
             String pluginNativeLibraryDir = "";
             try {
                 pluginNativeLibraryDir = PCore.get().getHostApplicationInfo().nativeLibraryDir;
             } catch (Throwable e) {
                 //
             }
+            VLog.e(TAG, "nativeLaunchEngine params: hostApkPath=" + hostApkPath + ", methods=" + methods
+                                + ", context=" + PCore.get().getContext() + ", hostPkg=" + PCore.get().getHostPkg()
+                                + ", packageName=" + packageName + ", isGmsInstalled=" + PCore.get().isAppInstalled(strGamesPkg)
+                                + ", isArt=" + VirtualRuntime.isArt() + ", isMainApp=" + isMainApp
+                                + ", isHideAll=" + isHideAll + ", isLocalFragment=" + isLocalFragment
+                                + ", apiLevel=" + (BuildCompat.isR() ? 30 : Build.VERSION.SDK_INT)
+                                + ", pluginNativeLibraryDir=" + pluginNativeLibraryDir
+                                + ", patchData=" + patchData + ", gameVersion=" + verCode);
             nativeLaunchEngine(hostApkPath, methods, PCore.get().getContext(),PCore.get().getHostPkg(), packageName, PCore.get().isAppInstalled(strGamesPkg), VirtualRuntime.isArt(),
                     isMainApp, isHideAll, isLocalFragment, BuildCompat.isR() ? 30 : Build.VERSION.SDK_INT,
                     pluginNativeLibraryDir, patchData, verCode);
@@ -142,25 +144,6 @@ public class ProNEngine {
     private static native Method nativeGetDeclaredMethod(Object object, String name, Class<?>[] parameterTypes);
     private static native Method nativeGetMethod(Object object, String name, Class<?>[] parameterTypes);
     private static native Field nativeGetDeclaredField(Object object, String name);
-    private static native void nativeGetMethod2(Method mthA, Method mthB); // replaceMethod
-    private static native void nativeGetDeclaredMethod2(Object method); // nativeHookConstructorNewInstance
-
-    // emu
-    public static native boolean detect();
-    public static native String native_get(String key);
-
-    // AES解密
-    public static native String nativeMark1(String str); // 解密Code
-    public static native String nativeMark2(String str); // 加密FCode
-
-    public static native String abc(String str);
-    // AES加密
-    // public static native String cba(String str);
-
-    // json字符串解密,注意发布时屏蔽
-    // public static native String efg(String str);
-    // json字符串加密
-    // public static native String gfe(String str);
 
     public static Field getDeclaredField(Class<?> obj, String name) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

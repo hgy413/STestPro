@@ -50,7 +50,7 @@ public class StartActivityProxy extends MethodProxy {
         // level:debug tag:ActivityTaskManager 监听
         // START u0 {act=APAP-com.android.vending-com.google.android.finsky.activities.MainActivity-0 flg=0x18080000 cmp=com.excelliance.multiaccounts/com.excelliance.kxqp.platform.proxy.gameplugin.ActivityProxy$P04 (has extras)} with LAUNCH_MULTIPLE from uid 11525 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
         if (intent.getData() != null
-                && intent.getData().toString().contains("com.miniclip.carrom")
+                && intent.getData().toString().contains("com.miniclip.soccerstars")
                 && TextUtils.equals(intent.getPackage(), "com.android.vending")) {
             // 这里本来是 APAP-com.android.vending-com.google.android.finsky.activities.MainActivity-0
             // 但尝试双开打开google store，如果是首次打开没有登陆，它是 { act=android.intent.action.MAIN cmp=com.android.vending/com.google.android.finsky.unauthenticated.activity.UnauthenticatedMainActivity (has extras) }

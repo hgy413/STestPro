@@ -13,7 +13,7 @@ import java.util.Set;
 public class VLog {
 
     public static boolean OPEN_LOG = BuildConfig.DEBUG;
-    private static final String TAG = "CKing";
+    private static final String TAG = "STest";
 
     public static void v(String obj, String format, Object... args) {
         if (OPEN_LOG) {

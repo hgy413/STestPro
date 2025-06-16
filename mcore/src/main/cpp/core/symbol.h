@@ -25,5 +25,6 @@ typedef Elf64_Sym elf_sym;
 #endif
 
 int resolve_symbol(const char *, const char *, intptr_t *);
+int resolve_symbol(const char *, const char *, intptr_t *, bool is_contain);
 
 intptr_t get_addr(const char *name);

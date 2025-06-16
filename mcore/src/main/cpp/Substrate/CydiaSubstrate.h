@@ -63,7 +63,10 @@ typedef const void *MSImageRef;
 MSImageRef MSGetImageByName(const char *file);
 void *MSFindSymbol(MSImageRef image, const char *name);
 
-void MSHookFunction(void *symbol, void *replace, void **result);
+// 新接口，返回void*类型的hook句柄
+void* MSHookFunctionEx(void *symbol, void *replace, void **result);
+// 新接口，接受hook句柄作为参数
+int MSUnhookFunctionEx(void *hook_token);
 
 #ifdef __APPLE__
 #ifdef __arm__
@@ -109,15 +112,6 @@ struct SubstrateHookMemory {
 
 
 template<typename Type_>
-static inline void MSHookFunction(Type_ *symbol, Type_ *replace, Type_ **result) {
-    MSHookFunction(
-            reinterpret_cast<void *>(symbol),
-            reinterpret_cast<void *>(replace),
-            reinterpret_cast<void **>(result)
-    );
-}
-
-template<typename Type_>
 static inline void MSHookFunction(Type_ *symbol, Type_ *replace) {
     return MSHookFunction(symbol, replace, reinterpret_cast<Type_ **>(NULL));
 }
@@ -127,11 +121,15 @@ static inline void MSHookSymbol(Type_ *&value, const char *name, MSImageRef imag
     value = reinterpret_cast<Type_ *>(MSFindSymbol(image, name));
 }
 
+
+// 新增：MSHookFunctionEx的辅助模板函数
 template<typename Type_>
-static inline void MSHookFunction(const char *name, Type_ *replace, Type_ **result = NULL) {
-    Type_ *symbol;
-    MSHookSymbol(symbol, name);
-    return MSHookFunction(symbol, replace, result);
+static inline void* MSHookFunctionEx(Type_ *symbol, Type_ *replace, Type_ **result) {
+    return MSHookFunctionEx(
+            reinterpret_cast<void *>(symbol),
+            reinterpret_cast<void *>(replace),
+            reinterpret_cast<void **>(result)
+    );
 }
 
 #endif
@@ -148,5 +146,17 @@ static inline void MSHookFunction(const char *name, Type_ *replace, Type_ **resu
     &$ ## name, (void **) &_ ## name
 #endif
 
+// 新版宏定义，配合新接口使用
+#define MSHookEx(type, name, args...) \
+    _disused static type (*_ ## name)(args); \
+    static void* hook_token_ ## name = NULL; \
+    static type $ ## name(args)
+
+#define MSHakeEx(name) \
+    hook_token_ ## name = MSHookFunctionEx(name, &$ ## name, (void **) &_ ## name)
+
+#define MSUnhakeEx(name) \
+    MSUnhookFunctionEx(hook_token_ ## name); \
+    hook_token_ ## name = NULL
 
 #endif//SUBSTRATE_H_

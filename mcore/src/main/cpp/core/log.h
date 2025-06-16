@@ -6,7 +6,7 @@
 #include <android/log.h>
 
 #define LOGOPEN 0
-#define TAG "AimLinely_Lib"
+#define TAG "STest_Lib"
 
 #if LOGOPEN == 1
 #define ALOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG ,__VA_ARGS__)
@@ -20,5 +20,10 @@
 #define ALOGE(...) NULL
 #endif
 
+// printMemory(pThis->loader_sobase, 0x68DC94, 0x68DFA8 - 0x68DC94);
+void printMemory(unsigned long base, unsigned long offset, int length);
+
 // 总是显示
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG ,__VA_ARGS__)
+#define LOGE(...) NULL//__android_log_print(ANDROID_LOG_ERROR, TAG ,__VA_ARGS__)
+
+#define RLOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG ,__VA_ARGS__)

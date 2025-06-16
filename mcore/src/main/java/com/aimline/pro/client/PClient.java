@@ -16,7 +16,7 @@ import com.aimline.pro.helper.utils.VLog;
 
 
 public class PClient {
-    public static final String EBALL_PKGNAME = "com.miniclip.carrom";
+    public static final String EBALL_PKGNAME = "com.miniclip.soccerstars";
     private static final String TAG = PClient.class.getSimpleName();
 
     @SuppressLint("StaticFieldLeak")

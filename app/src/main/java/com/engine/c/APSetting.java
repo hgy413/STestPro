@@ -20,9 +20,9 @@ public class APSetting extends SettingConfig {
     @Override
     public String getLibName(boolean bit64) {
         if (bit64) {
-            return "aepro64";
+            return "scpro64";
         } else {
-            return "aepro";
+            return "scpro";
         }
     }
 }

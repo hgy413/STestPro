@@ -10,7 +10,11 @@
 extern "C" {
 #endif
 
-void MSHookFunction(void *symbol, void *replace, void **result);
+// 新接口，返回void*类型的hook句柄
+void* MSHookFunctionEx(void *symbol, void *replace, void **result);
+
+// 新接口，接受hook句柄作为参数
+int MSUnhookFunctionEx(void *hook_token);
 
 #ifdef __cplusplus
 }

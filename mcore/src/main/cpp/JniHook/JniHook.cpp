@@ -2,6 +2,7 @@
 #include <core/log.h>
 #include "JniHook.h"
 #include "ArtMethod.h"
+#include "core/obfuscate.h"
 
 static struct {
     int api_level;
@@ -18,6 +19,8 @@ static struct {
     jmethodID get_method_desc_id;
     jmethodID get_method_declaring_class_id;
     jmethodID get_method_name_id;
+
+    jobject classLoader; // 新增 classLoader 字段
 
 } HookEnv;
 
@@ -126,13 +129,28 @@ void JniHook::HookJniFun(JNIEnv *env, jobject java_method, void *new_fun,
     HookJniFun(env, class_name, method_name, sign, new_fun, orig_fun, is_static);
 }
 
+void JniHook::HookJniFun(JNIEnv *env, const char *class_name, const char *method_name,
+                       const char *sign, void * new_fun, void ** orig_fun,
+                       bool is_static) {
+    HookJniFunEx(env, class_name, method_name, sign, new_fun, orig_fun, is_static, false);
+}
+
 void
-JniHook::HookJniFun(JNIEnv *env, const char *class_name, const char *method_name, const char *sign,
-                    void *new_fun, void **orig_fun, bool is_static) {
+JniHook::HookJniFunEx(JNIEnv *env, const char *class_name, const char *method_name, const char *sign,
+                    void *new_fun, void **orig_fun, bool is_static, bool is_use_classLoader) {
     if (HookEnv.art_method_native_offset == 0) {
         return;
     }
-    jclass clazz = env->FindClass(class_name);
+    jclass clazz;
+    if (HookEnv.classLoader != nullptr && is_use_classLoader) {
+        jclass classLoaderClass = env->FindClass(AY_OBFUSCATE("java/lang/ClassLoader"));
+        jmethodID loadClassMethod = env->GetMethodID(classLoaderClass, AY_OBFUSCATE("loadClass"), "(Ljava/lang/String;)Ljava/lang/Class;");
+        jstring classNameStr = env->NewStringUTF(class_name);
+        clazz = (jclass)env->CallObjectMethod(HookEnv.classLoader, loadClassMethod, classNameStr);
+        env->DeleteLocalRef(classNameStr);
+    } else {
+        clazz = env->FindClass(class_name);
+    }
     if (!clazz) {
         //LOGD("findClass fail: %s %s", class_name, method_name);
         env->ExceptionClear();
@@ -155,19 +173,19 @@ JniHook::HookJniFun(JNIEnv *env, const char *class_name, const char *method_name
 
     auto artMethod = reinterpret_cast<uintptr_t *>(GetArtMethod(env, clazz, method));
     if (!CheckFlags(artMethod)) {
-        LOGE("check flags error. class：%s, method：%s", class_name, method_name);
+        RLOGE("check flags error. class：%s, method：%s", class_name, method_name);
         return;
     }
     *orig_fun = reinterpret_cast<void *>(artMethod[HookEnv.art_method_native_offset]);
     if (env->RegisterNatives(clazz, gMethods, 1) < 0) {
-        LOGE("jni hook error. class：%s, method：%s", class_name, method_name);
+        RLOGE("jni hook error. class：%s, method：%s", class_name, method_name);
         return;
     }
     // FastNative
     if (HookEnv.api_level == __ANDROID_API_O__ || HookEnv.api_level == __ANDROID_API_O_MR1__) {
         AddAccessFlag((char *) artMethod, kAccFastNative);
     }
-    //LOGD("register class：%s, method：%s success!", class_name, method_name);
+    RLOGE("register class：%s, method：%s success!", class_name, method_name);
 }
 
 __attribute__((section (".mytext")))  JNICALL void native_offset
@@ -199,28 +217,38 @@ __attribute__((section (".mytext")))  JNICALL void set_field_accessible
 }
 
 void registerNative(JNIEnv *env) {
-    jclass clazz = env->FindClass("oO0OO0oo/oO000OOo");
+    jclass clazz = env->FindClass(AY_OBFUSCATE("com/aimline/pro/jnihooklib/JniHook"));
     JNINativeMethod gMethods[] = {
-            {"Oo000OOo",  "()V",                                            (void *) native_offset},
-            {"o000OOoO", "()V",                                            (void *) native_offset2},
-            {"Oo000OOo0", "(Ljava/lang/Class;Ljava/lang/reflect/Method;)V", (void *) set_method_accessible},
-            {"Oo000OOo0", "(Ljava/lang/Class;Ljava/lang/reflect/Field;)V",  (void *) set_field_accessible},
+            {AY_OBFUSCATE("nativeOffset"),  "()V",                                            (void *) native_offset},
+            {AY_OBFUSCATE("nativeOffset2"), "()V",                                            (void *) native_offset2},
+            {AY_OBFUSCATE("setAccessible"), "(Ljava/lang/Class;Ljava/lang/reflect/Method;)V", (void *) set_method_accessible},
+            {AY_OBFUSCATE("setAccessible"), "(Ljava/lang/Class;Ljava/lang/reflect/Field;)V",  (void *) set_field_accessible},
     };
     if (env->RegisterNatives(clazz, gMethods, sizeof(gMethods) / sizeof(gMethods[0])) < 0) {
         ALOGE("jni register error.");
     }
 }
 
-void JniHook::InitJniHook(JNIEnv *env, int api_level) {
+void JniHook::InitJniHook(JNIEnv *env, int api_level, jobject classLoader) {
+    if (classLoader != nullptr && HookEnv.classLoader == nullptr) {
+        // 支持多次改变classLoader
+        HookEnv.classLoader = classLoader;
+    }
+
+    if (HookEnv.method_utils_class) {
+        return; // 已初始化
+    }
+
     registerNative(env);
     HookEnv.api_level = api_level;
+    HookEnv.classLoader = classLoader;
 
-    jclass clazz = env->FindClass("oO0OO0oo/oO000OOo");
-    jmethodID nativeOffsetId = env->GetStaticMethodID(clazz, "Oo000OOo", "()V"); // NATIVE_OFFSET()
-    jmethodID nativeOffset2Id = env->GetStaticMethodID(clazz, "o000OOoO", "()V"); // NATIVE_OFFSET_2()
+    jclass clazz = env->FindClass(AY_OBFUSCATE("com/aimline/pro/jnihooklib/JniHook"));
+    jmethodID nativeOffsetId = env->GetStaticMethodID(clazz, AY_OBFUSCATE("nativeOffset"), "()V");
+    jmethodID nativeOffset2Id = env->GetStaticMethodID(clazz, AY_OBFUSCATE("nativeOffset2"), "()V");
 
-    jfieldID nativeOffsetFieldId = env->GetStaticFieldID(clazz, "Oo000OOo", "I"); // nativeOffset
-    jfieldID nativeOffsetField2Id = env->GetStaticFieldID(clazz, "o000OOoO", "I"); // NATIVE_OFFSET_2()
+    jfieldID nativeOffsetFieldId = env->GetStaticFieldID(clazz, AY_OBFUSCATE("NATIVE_OFFSET"), "I");
+    jfieldID nativeOffsetField2Id = env->GetStaticFieldID(clazz, AY_OBFUSCATE("NATIVE_OFFSET_2"), "I");
 
     void *nativeOffsetField = GetFieldMethod(env, env->ToReflectedField(clazz, nativeOffsetFieldId,
                                                                         true));
@@ -275,13 +303,16 @@ void JniHook::InitJniHook(JNIEnv *env, int api_level) {
         }
     }
 
-    HookEnv.method_utils_class = env->FindClass("oO0OO0oo/oO0OOoO0");// MethodUtils
-    HookEnv.get_method_desc_id = env->GetStaticMethodID(HookEnv.method_utils_class, "oO0OO0OO",// getDesc
+    HookEnv.method_utils_class = env->FindClass("com/aimline/pro/jnihooklib/MethodUtils");
+    HookEnv.get_method_desc_id = env->GetStaticMethodID(HookEnv.method_utils_class, "getDesc",
                                                         "(Ljava/lang/reflect/Method;)Ljava/lang/String;");
     HookEnv.get_method_declaring_class_id = env->GetStaticMethodID(HookEnv.method_utils_class,
-                                                                   "OO0OO",//getDeclaringClass
+                                                                   "getDeclaringClass",
                                                                    "(Ljava/lang/reflect/Method;)Ljava/lang/String;");
-    HookEnv.get_method_name_id = env->GetStaticMethodID(HookEnv.method_utils_class, "oO0OO0",//getMethodName
+    HookEnv.get_method_name_id = env->GetStaticMethodID(HookEnv.method_utils_class, "getMethodName",
                                                         "(Ljava/lang/reflect/Method;)Ljava/lang/String;");
 }
 
+void JniHook::InitUserClassLoader(jobject classLoader) {
+    HookEnv.classLoader = classLoader;
+}

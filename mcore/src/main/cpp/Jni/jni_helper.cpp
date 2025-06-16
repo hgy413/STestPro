@@ -1,6 +1,6 @@
 
-#include <jni.h>
 #include "jni_helper.h"
+#include "sk_jni.h"
 
 ScopeUtfString::ScopeUtfString(jstring j_str) {
     _j_str = j_str;

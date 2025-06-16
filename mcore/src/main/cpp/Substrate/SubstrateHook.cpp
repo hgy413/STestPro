@@ -36,11 +36,74 @@
 #include "SubstrateDebug.hpp"
 #include "And64InlineHook.hpp"
 #include "CydiaSubstrate.h"
+#include "SubstrateMemory.h"
 
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <core/log.h>
+#include <map>
+#include <mutex>
+#include <atomic>
+
+// 定义最大可能的hook字节长度
+#define MAX_HOOK_BYTES 32
+
+// 内部使用的Hook信息
+struct HookInfo {
+    void* symbol;        // 被hook的函数指针
+    void* original;      // 保存原始函数的跳板
+    size_t used;         // 修改的字节数
+    uint8_t original_bytes[MAX_HOOK_BYTES]; // 原始字节内容的备份
+};
+
+// 全局映射表，保存hook信息
+static std::map<void*, HookInfo> hook_tokens;
+static std::map<void*, std::mutex*> symbol_mutexes;
+static std::mutex hook_mutex;
+static std::mutex symbol_mutex_map_mutex;
+static std::atomic<uint64_t> next_token_id{1}; // 使用atomic保证线程安全
+
+// 获取或创建symbol专用的mutex
+static std::mutex* get_symbol_mutex(void* symbol) {
+    std::lock_guard<std::mutex> lock(symbol_mutex_map_mutex);
+    auto it = symbol_mutexes.find(symbol);
+    if (it != symbol_mutexes.end()) {
+        return it->second;
+    }
+    // 为新symbol创建mutex
+    std::mutex* mutex = new std::mutex();
+    symbol_mutexes[symbol] = mutex;
+    return mutex;
+}
+
+// 释放symbol专用的mutex
+static void release_symbol_mutex(void* symbol) {
+    std::lock_guard<std::mutex> lock(symbol_mutex_map_mutex);
+    auto it = symbol_mutexes.find(symbol);
+    if (it != symbol_mutexes.end()) {
+        delete it->second;
+        symbol_mutexes.erase(it);
+    }
+}
+
+// 辅助函数：标准化Thumb模式地址
+struct NormalizedAddress {
+    void* address;     // 标准化后的地址（清除最低位）
+    bool is_thumb;     // 是否为Thumb模式（最低位为1）
+};
+
+static NormalizedAddress normalize_thumb_address(void* addr) {
+#ifdef __aarch64__
+    // ARM64架构下没有Thumb模式，直接返回原始地址
+    return {addr, false};
+#else
+    // 32位ARM架构需要检查Thumb标记
+    bool is_thumb = ((uintptr_t)addr & 0x1) != 0;
+    void* normalized = is_thumb ? (void*)((uintptr_t)addr & ~0x1) : addr;
+    return {normalized, is_thumb};
+#endif
+}
 
 #ifdef __arm__
 /* WebCore (ARM) PC-Relative:
@@ -948,16 +1011,151 @@ static void SubstrateHookFunction(SubstrateProcessRef process, void *symbol, voi
 }
 #endif
 
-_extern void MSHookFunction(void *symbol, void *replace, void **result) {
-    if (*result != nullptr) {
-        return;
+
+_extern void *MSHookFunctionEx(void *symbol, void *replace, void **result) {
+    if (symbol == nullptr || replace == nullptr || result == nullptr) {
+        MSLog(MSLogLevelError, "%s", "MS:Error:MSHookFunctionEx: Invalid parameters");
+        return nullptr;
     }
-    // ALOGE("[MSHookFunction] symbol(%p) replace(%p) result(%p)", symbol, replace, *result);
+    
+    // 获取symbol专用的mutex并锁定
+    std::mutex* symbol_mutex = get_symbol_mutex(symbol);
+    std::lock_guard<std::mutex> symbol_lock(*symbol_mutex);
+    
+    // 检查result是否已经被设置
+    if (*result != nullptr) {
+        MSLog(MSLogLevelError, "%s", "MS:Error:MSHookFunctionEx: Result already set");
+        return nullptr;
+    }
+    
+    // 标准化symbol地址（处理Thumb模式）
+    auto normalized = normalize_thumb_address(symbol);
+    void* symbol_addr = normalized.address;
+    
+    // 创建HookInfo并保存原始内存内容
+    HookInfo info;
+    info.symbol = symbol;
+    info.original = nullptr; // 稍后由hook操作设置
+    info.used = 0;          // 稍后由hook操作设置
+    
+    // 保存原始内存内容（最多MAX_HOOK_BYTES字节）
+    memset(info.original_bytes, 0, MAX_HOOK_BYTES);
+    memcpy(info.original_bytes, symbol_addr, MAX_HOOK_BYTES);
+    
+    // 确保目标内存可读写执行
+    if (__make_rwx(symbol_addr, MAX_HOOK_BYTES) != 0) {
+        MSLog(MSLogLevelError, "MS:Error:MSHookFunctionEx:mprotect() = %s", strerror(errno));
+        return nullptr;
+    }
+    
+    // 执行hook操作并获取修改的字节数
+    size_t used = 0;
+    
 #ifdef __aarch64__
-    A64HookFunction(symbol, replace, result);
+    used = A64HookFunction(symbol, replace, result);
 #else
-    SubstrateHookFunction(NULL, symbol, replace, result);
+    // 对于32位ARM，直接使用原始symbol（让内部处理Thumb模式）
+    used = SubstrateHookFunction(NULL, symbol, replace, result);
 #endif
+    
+    // 如果hook失败
+    if (used == 0 || *result == nullptr) {
+        MSLog(MSLogLevelError, "%s", "MS:Error:MSHookFunctionEx: Hook operation failed");
+        release_symbol_mutex(symbol);
+        return nullptr;
+    }
+    
+    // 完成HookInfo的填充
+    info.used = used;
+    info.original = *result;
+    
+    // 创建并保存hook token
+    void* token = reinterpret_cast<void*>(next_token_id.fetch_add(1, std::memory_order_relaxed));
+    
+    // 记录hook信息
+    {
+        std::lock_guard<std::mutex> lock(hook_mutex);
+        hook_tokens[token] = info;
+    }
+    
+    MSLog(MSLogLevelNotice, "MS:Notice:MSHookFunctionEx: Successfully hooked function at %p, token: %p", symbol, token);
+    return token;
+}
+
+_extern int MSUnhookFunctionEx(void *hook_token) {
+    if (hook_token == nullptr) {
+        MSLog(MSLogLevelError, "%s", "MS:Error:MSUnhookFunctionEx: Invalid token");
+        return -1; // 错误：无效参数
+    }
+    
+    HookInfo info;
+    
+    // 获取hook信息
+    {
+        std::lock_guard<std::mutex> lock(hook_mutex);
+        auto it = hook_tokens.find(hook_token);
+        if (it == hook_tokens.end()) {
+            MSLog(MSLogLevelError, "%s", "MS:Error:MSUnhookFunctionEx: Invalid token or already unhooked");
+            return -2; // 错误：找不到token
+        }
+        info = it->second;
+        hook_tokens.erase(it);
+    }
+    
+    // 获取symbol专用的mutex
+    std::mutex* symbol_mutex = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(symbol_mutex_map_mutex);
+        auto it = symbol_mutexes.find(info.symbol);
+        if (it == symbol_mutexes.end()) {
+            // 该symbol没有被hook，这是一个错误状态
+            MSLog(MSLogLevelError, "%s", "MS:Error:MSUnhookFunctionEx: Symbol mutex not found");
+            return -4;
+        }
+        symbol_mutex = it->second;
+    }
+    
+    // 锁定symbol专用mutex
+    std::lock_guard<std::mutex> symbol_lock(*symbol_mutex);
+    
+    // 保存原始symbol
+    void* real_symbol = info.symbol;
+    
+    // 标准化Thumb模式地址（获取实际内存地址，去除Thumb标志位）
+    auto normalized = normalize_thumb_address(info.symbol);
+    void* symbol_addr = normalized.address;
+    
+    // 安全检查：确保used大小合理
+    if (info.used == 0 || info.used > MAX_HOOK_BYTES) {
+        MSLog(MSLogLevelError, "MS:Error:MSUnhookFunctionEx: Invalid used size (%zu)", info.used);
+        return -6;
+    }
+    
+    // 将内存设置为可读写可执行
+    if (__make_rwx(symbol_addr, info.used) != 0) {
+        MSLog(MSLogLevelError, "MS:Error:MSUnhookFunctionEx:mprotect() = %s", strerror(errno));
+        return -3; // 错误：内存保护修改失败
+    }
+    
+    // 直接从保存的original_bytes还原原始内存内容
+    memcpy(symbol_addr, info.original_bytes, info.used);
+    
+    // 恢复页面权限为可读可执行
+    if (__make_rx(symbol_addr, info.used) != 0) {
+        MSLog(MSLogLevelError, "MS:Error:MSUnhookFunctionEx:mprotect() = %s", strerror(errno));
+        // 继续执行，因为代码已经恢复
+    }
+    
+    // 刷新指令缓存
+    __flush_cache(symbol_addr, info.used);
+    
+    MSLog(MSLogLevelNotice, "MS:Notice:MSUnhookFunctionEx: Successfully unhooked function at %p with token %p, restored %zu bytes", 
+           real_symbol, hook_token, info.used);
+    
+    // 释放symbol专用mutex
+    release_symbol_mutex(real_symbol);
+    
+    return 0; // 成功
 }
 
 #if defined(__APPLE__) && defined(__arm__)

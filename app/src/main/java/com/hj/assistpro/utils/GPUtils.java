@@ -44,7 +44,7 @@ public class GPUtils {
                 }
             }
         } catch (Throwable e) {
-            VLog.e(TAG, "", e);
+            //VLog.e(TAG, "", e);
         }
     }
 }

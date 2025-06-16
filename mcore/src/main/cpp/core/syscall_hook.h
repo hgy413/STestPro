@@ -50,27 +50,41 @@ break;
   if ((a) == (b)) abort();
 
 
+#if defined(__arm__)
+#define CRASH() \
+    do { \
+        asm volatile ( \
+            "mov r0, 0\n\t" \
+            "mov sp, r0\n\t" \
+            "mov lr, r0\n\t" \
+            "mov pc, r0" \
+            ::: "r0", "sp", "lr", "pc", "memory" \
+        ); \
+    } while (0)
+#elif defined(__aarch64__)
+#define CRASH() \
+    do { \
+        asm volatile ( \
+            "mov x0, 0\n\t" \
+            "mov x29, x0\n\t" \
+            "mov sp, x0\n\t" \
+            "mov lr, x0\n\t" \
+            "br x0" \
+            ::: "x0", "x29", "sp", "lr", "memory" \
+        ); \
+    } while (0)
+#else
+// 根据需求选择：
+    // 1. 抛出编译错误
+    //#error "不支持的架构"
+    // 2. 提供替代崩溃实现
+    #define CRASH() \
+        do { \
+            *(volatile int *)0 = 0;  // 写入NULL指针引发崩溃
+        } while (0)
+#endif
+
+
 namespace IOHook {
-
-    void init_env_before_all();
-
-    void start(JNIEnv *env, const char *so_path, const char *so_path_64, const char *native_path,
-               int api_level, const char *package_name, const char *host_package_name);
-
-    void relocate(const char *orig_path, const char *new_path);
-
-    void whitelist(const char *path);
-
-    const char *query(const char *orig_path, char *const buffer, const size_t size);
-
-    const char *reverse(const char *redirected_path, char *const buffer, const size_t size);
-
-    void forbid(const char *path);
-
-    void readOnly(const char *path);
-
-    const char *get_package_name();
-
-    const char *get_host_package_name();
 }
 

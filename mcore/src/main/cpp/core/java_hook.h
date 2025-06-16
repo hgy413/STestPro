@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include <fcntl.h>
 #include <sys/system_properties.h>
+#include <string>
 #include "jni/jni_helper.h"
 #include "log.h"
 
@@ -77,8 +78,6 @@ struct PatchEnv {
     } orig_openDexNativeFunc_art;
 
     JNI_nativeLoad orig_nativeLoad;
-
-
 };
 
 extern PatchEnv patchEnv;

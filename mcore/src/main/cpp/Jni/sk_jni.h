@@ -12,6 +12,7 @@
 #include <fstream>
 #include <sstream>
 #include <map>
+#include <string>
 
 #include "jni_helper.h"
 #include "core/log.h"

@@ -4,6 +4,7 @@
 #include "java_hook.h"
 #include "syscall_hook.h"
 #include "sk_jni.h"
+#include "xdl.h"
 
 PatchEnv patchEnv;
 
@@ -28,7 +29,26 @@ jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLo
     if (orig_path.c_str() != nullptr) {
         RLOGE("new_nativeLoad: %s", orig_path.c_str());
     }
-    return patchEnv.orig_nativeLoad(env, clazz, _file, classLoader, _ld);
+    jstring ret = patchEnv.orig_nativeLoad(env, clazz, _file, classLoader, _ld);
+
+    const char *targetSoName = "libgame-SSM-GooglePlay-Gold-Release-Module-949.so";
+    if (orig_path.c_str() != nullptr && strstr(orig_path.c_str(), targetSoName)) {
+        void *handle = xdl_open(targetSoName, XDL_DEFAULT);
+        RLOGE("new_nativeLoad: xdl_open handle: %p", handle);
+        xdl_info_t info;
+        memset(&info, 0, sizeof(xdl_info_t));
+        xdl_info(handle, XDL_DI_DLINFO, &info);
+        auto so_base = reinterpret_cast<u_int64_t>(info.dli_fbase);
+        if (so_base != 0) {
+            if (cheto == nullptr) {
+                cheto = new chetoCalc(0, 0);// 先TMD初始化吧
+            }
+            cheto->mCGF->mCGD->sobase = so_base;
+            cheto->mCGF->mCGD->soname = targetSoName;
+            RLOGE("sobase: 0x%lx, soname:%s", cheto->mCGF->mCGD->sobase, cheto->mCGF->mCGD->soname.c_str());
+        }
+    }
+    return ret;
 }
 
 void mark() {

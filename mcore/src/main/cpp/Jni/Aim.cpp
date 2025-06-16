@@ -1,0 +1,29 @@
+#include "Aim.h"
+
+
+jint jni_setChetoData(JNIEnv *env, jclass instance, jobject context, jstring strJson, jstring strNativeData) {
+    return 0;
+}
+
+jstring jni_getChetoData(JNIEnv *env, jclass instance, jdouble screenWidth, jdouble screenheight) {
+    char *hello = "";
+
+    if (cheto == 0) {
+        cheto = new chetoCalc(screenWidth, screenheight);
+    }
+    cheto->setScreenInfo(screenWidth, screenheight); // 发现传入的宽度会变
+
+    return env->NewStringUTF(hello);
+}
+
+jint AimInit(JNIEnv* env, void* reserved) {
+    ALOGE("AimInit start");
+    JNINativeMethod getMethods[] = {{AY_OBFUSCATE("setUnuseData"),AY_OBFUSCATE("(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I"),(void*)(jni_setChetoData)},
+                                    {AY_OBFUSCATE("getUnuseData"),AY_OBFUSCATE("(DD)Ljava/lang/String;"),(void*)(jni_getChetoData)}};
+    jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(AY_OBFUSCATE("com/aimline/pro/norecord/BallDataNative")));
+    if (env->RegisterNatives(nativeEngineClass1, getMethods, sizeof(getMethods) / sizeof(getMethods[0])) < 0) {
+        return JNI_ERR;
+    }
+
+    return JNI_VERSION_1_6;
+}

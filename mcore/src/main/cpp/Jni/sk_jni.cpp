@@ -1,8 +1,5 @@
-//
-// VirtualApp Native Project
-//
 #include "sk_jni.h"
-
+#include "Aim.h"
 
 void detachCurrentThread() {
     vm->DetachCurrentThread();
@@ -12,7 +9,7 @@ std::string g_hostPkgName;
 std::string g_appPkgName;
 std::string g_hostApkPath;
 std::string g_pluginNativeLibraryDir;
-
+chetoCalc* cheto = 0;
 
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jstring hostApkPath, jobjectArray javaMethods,
                                    jobject context, jstring hostPackageName, jstring appPackageName,
@@ -192,7 +189,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *_vm, void *reserved) {
         0) {
         return JNI_ERR;
     }
-    return JNI_VERSION_1_6;
+    return AimInit(env, reserved);
 }
 
 JNIEnv *getEnv() {

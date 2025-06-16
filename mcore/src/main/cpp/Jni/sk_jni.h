@@ -18,9 +18,11 @@
 #include "core/obfuscate.h"
 #include "core/syscall_hook.h"
 #include "core/java_hook.h"
-
+#include "cheto/chetoCalc.h"
 
 extern std::string g_hostPkgName;
+extern chetoCalc* cheto;
+
 extern jclass nativeEngineClass;
 extern JavaVM * vm;
 

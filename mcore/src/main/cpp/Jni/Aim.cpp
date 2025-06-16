@@ -8,11 +8,14 @@ jint jni_setChetoData(JNIEnv *env, jclass instance, jobject context, jstring str
 jstring jni_getChetoData(JNIEnv *env, jclass instance, jdouble screenWidth, jdouble screenheight) {
     char *hello = "";
 
-    if (cheto == 0) {
+    if (cheto == nullptr) {
         RLOGE("new chetoCalc screenWidth: %f, screenheight: %f", screenWidth, screenheight);
         cheto = new chetoCalc(screenWidth, screenheight);
     }
-    cheto->setScreenInfo(screenWidth, screenheight); // 发现传入的宽度会变
+    if (cheto != nullptr) {
+        cheto->setScreenInfo(screenWidth, screenheight); // 发现传入的宽度会变
+    }
+
 
     return env->NewStringUTF(hello);
 }

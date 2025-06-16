@@ -32,6 +32,9 @@ public class LineFragment extends Fragment {
     private int mScreenHeight;
 
     public Handler mHandler;
+    private boolean isRefreshing = false;
+    private int refreshCount = 0;
+    private static final int MAX_REFRESH_ERRORS = 10;
 
     private final ViewTreeObserver.OnGlobalLayoutListener mOnGlobalLayoutListener = new ViewTreeObserver.OnGlobalLayoutListener() {
         @Override
@@ -106,12 +109,51 @@ public class LineFragment extends Fragment {
     }
 
     private void refreshLine() {
-        String json = BallDataNative.getUnuseData(mScreenWidth, mScreenHeight);
-        if (mLineView != null) {
-            mLineView.invalidate();
+        if (isRefreshing) {
+            return;
         }
 
-        mHandler.postDelayed(() -> refreshLine(), 20);
+        isRefreshing = true;
+        
+        try {
+            // 检查屏幕尺寸是否有效
+            if (mScreenWidth <= 0 || mScreenHeight <= 0) {
+                VLog.e(TAG, "Invalid screen dimensions: " + mScreenWidth + "x" + mScreenHeight);
+                return;
+            }
+
+            String json = BallDataNative.getUnuseData(mScreenWidth, mScreenHeight);
+            if (mLineView != null) {
+                mLineView.invalidate();
+            }
+            
+            // 重置错误计数
+            refreshCount = 0;
+            
+        } catch (UnsatisfiedLinkError e) {
+            VLog.e(TAG, "JNI method not found or library not loaded", e);
+            refreshCount++;
+            if (refreshCount > MAX_REFRESH_ERRORS) {
+                VLog.e(TAG, "Too many JNI errors, stopping refresh");
+                return;
+            }
+        } catch (Exception e) {
+            VLog.e(TAG, "Error in refreshLine", e);
+            refreshCount++;
+            if (refreshCount > MAX_REFRESH_ERRORS) {
+                VLog.e(TAG, "Too many refresh errors, stopping refresh");
+                return;
+            }
+        } finally {
+            isRefreshing = false;
+        }
+
+        // 延迟下次刷新，增加到30ms以减少调用频率
+        mHandler.postDelayed(() -> {
+            if (refreshCount <= MAX_REFRESH_ERRORS) {
+                refreshLine();
+            }
+        }, 30);
     }
 
     private void handleAutoPlay() {

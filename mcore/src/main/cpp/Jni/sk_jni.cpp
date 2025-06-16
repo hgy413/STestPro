@@ -9,7 +9,7 @@ std::string g_hostPkgName;
 std::string g_appPkgName;
 std::string g_hostApkPath;
 std::string g_pluginNativeLibraryDir;
-chetoCalc* cheto = 0;
+chetoCalc* cheto = nullptr;
 
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jstring hostApkPath, jobjectArray javaMethods,
                                    jobject context, jstring hostPackageName, jstring appPackageName,

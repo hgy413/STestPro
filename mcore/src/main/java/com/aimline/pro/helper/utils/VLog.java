@@ -1,18 +1,14 @@
 package com.aimline.pro.helper.utils;
 
-import android.os.Bundle;
 import android.util.Log;
 
-import com.aimline.pro.BuildConfig;
-
-import java.util.Set;
 
 /**
  * @author Lody
  */
 public class VLog {
 
-    public static boolean OPEN_LOG = BuildConfig.DEBUG;
+    public static boolean OPEN_LOG = true;
     private static final String TAG = "STest";
 
     public static void v(String obj, String format, Object... args) {

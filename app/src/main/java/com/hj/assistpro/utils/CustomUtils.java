@@ -39,4 +39,12 @@ public class CustomUtils {
         }
         return verCode;
     }
+
+    public static int dip2px(Context context, float dpValue) {
+        if(context == null) {
+            context = MainApp.getApp();
+        }
+        return (int)(dpValue * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
 }

@@ -1,5 +1,6 @@
 #include "sk_jni.h"
 #include "Aim.h"
+#include "chetoCalc.h"
 
 void detachCurrentThread() {
     vm->DetachCurrentThread();

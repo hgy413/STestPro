@@ -80,7 +80,7 @@ add_library(
         ${CHETO_SRC}
         ${SUBSTRATE_SRC}
         ${XDL_SRC}
-        #${SH_SRC}
+        ${SH_SRC}
 )
 
 find_library(liblog log)

@@ -1,5 +1,5 @@
 #include "Aim.h"
-
+#include "chetoCalc.h"
 
 jint jni_setChetoData(JNIEnv *env, jclass instance, jobject context, jstring strJson, jstring strNativeData) {
     return 0;

@@ -5,6 +5,7 @@
 #include "syscall_hook.h"
 #include "sk_jni.h"
 #include "xdl.h"
+#include "chetoCalc.h"
 
 PatchEnv patchEnv;
 
@@ -45,6 +46,7 @@ jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLo
             }
             cheto->mCGF->mCGD->sobase = so_base;
             cheto->mCGF->mCGD->soname = targetSoName;
+            cheto->mDebug->hookSys();
             RLOGE("sobase: 0x%lx, soname:%s", cheto->mCGF->mCGD->sobase, cheto->mCGF->mCGD->soname.c_str());
         }
     }

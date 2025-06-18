@@ -12,9 +12,10 @@ chetoDebug::~chetoDebug() {
 }
 
 // 对应calc_oneloop
-HOOK_DEF(bool, process_visualsRequired, u_long a1, double oneLoopTime, bool isSpin) {
-    RLOGE("process_visualsRequired:a1:%08x, oneLoopTime:%f, isSpin:%d", a1, oneLoopTime, isSpin);
-    bool ret = orig_process_visualsRequired(a1, oneLoopTime, isSpin);
+HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool isSpin) {
+    u_long table_v = cheto->mCGF->table();
+    RLOGE("process_visualsRequired:table:%08x[%08x], oneLoopTime:%f, isSpin:%d", table, table_v, oneLoopTime, isSpin);
+    bool ret = orig_process_visualsRequired(table, oneLoopTime, isSpin);
     //RLOGE("process_visualsRequired ret:%d", ret);
     return ret;// 返回true表示继续循环，返回false表示结束计算
 }

@@ -30,9 +30,12 @@ HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
 //    }
     if (logOnceSet.find(realAddr) == logOnceSet.end()) {
         u_long gameManager_v = cheto->mCGF->gameManager();
+        u_long table_v = cheto->mCGF->table();
         bool isInsert = true;
-        if (param == gameManager_v) {
-            RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        if (gameManager_v != 0 && param == gameManager_v) {
+           // RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else if (table_v != 0 && param == table_v) {
+            RLOGE("getClassFunc:param:%08x[table_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else {
             isInsert = false;
         }

@@ -11,6 +11,9 @@ public:
     ~chetoGameFunc();
 
     u_long gameManager();
+
+    // table
+    u_long table();
 };
 
 

@@ -20,3 +20,12 @@ u_long chetoGameFunc::gameManager() {
 
     return 0;
 }
+
+u_long chetoGameFunc::table() {
+    u_long GameManager_v = gameManager();
+    if (isValidPtr(GameManager_v)) {
+        safe_read(u_long, table_v, GameManager_v, mCGD->table_off)
+        return table_v;
+    }
+    return 0;
+}

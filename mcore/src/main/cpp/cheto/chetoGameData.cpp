@@ -20,6 +20,13 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
 
     gameManager_add_off = 0x1A1D350; // sharedGameplayManager
 
+    /*
+ .data:01705500 4C DC 6E 00                                   DCD aTable_1            ; "_table"
+.data:01705504 F9 33 73 00                                   DCD aTable_3            ; "@\"Table\""
+.data:01705508 C4 02 00 00                                   DCD stru_2C0.st_value
+     * */
+    table_off = 0x2C4;// getTable
+
     mIsInit = true;
     cheto->mDebug->hookSys();
 }

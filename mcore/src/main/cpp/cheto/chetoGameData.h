@@ -17,6 +17,8 @@ public:
     u_long gameManager_add_off = 0;
 
 
+    u_long table_off = 0;
+
 public:
     bool mIsInit = false;
 

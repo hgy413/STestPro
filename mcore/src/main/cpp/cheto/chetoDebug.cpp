@@ -11,23 +11,45 @@ chetoDebug::~chetoDebug() {
 
 }
 
+// 对应calc_oneloop
+HOOK_DEF(bool, process_visualsRequired, u_long a1, double oneLoopTime, bool isSpin) {
+    RLOGE("process_visualsRequired:a1:%08x, oneLoopTime:%f, isSpin:%d", a1, oneLoopTime, isSpin);
+    bool ret = orig_process_visualsRequired(a1, oneLoopTime, isSpin);
+    //RLOGE("process_visualsRequired ret:%d", ret);
+    return ret;// 返回true表示继续循环，返回false表示结束计算
+}
+
 std::set<u_long> logOnceSet;
 HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
     u_long funAddr = orig_getClassFunc(param, funOffset);
     std::string strFunName = (char *) (*(u_long *) funOffset);
     u_long realAddr = funAddr - cheto->mCGF->mCGD->sobase;
+//    if (logOnceSet.find(realAddr) == logOnceSet.end()) {
+//        logOnceSet.insert(realAddr);
+//        RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+//    }
     if (logOnceSet.find(realAddr) == logOnceSet.end()) {
-        logOnceSet.insert(realAddr);
-        RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        u_long gameManager_v = cheto->mCGF->gameManager();
+        bool isInsert = true;
+        if (param == gameManager_v) {
+            RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else {
+            isInsert = false;
+        }
+        if (isInsert) {
+            logOnceSet.insert(realAddr);
+        }
     }
     return funAddr;
 }
 
 u_long getClassFunc_off = 0;
+u_long process_visualsRequired_off = 0;
 void chetoDebug::initHookSys() {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
+        //process_visualsRequired_off = 0xF31FB8;
     }
 }
 
@@ -48,4 +70,9 @@ void chetoDebug::hookSys() {
                        (void **) &orig_getClassFunc);
     }
 
+    if (process_visualsRequired_off) {
+        shadowhook_hook_func_addr((void *) (sobase + process_visualsRequired_off),
+                       (void *) new_process_visualsRequired,
+                       (void **) &orig_process_visualsRequired);
+    }
 }

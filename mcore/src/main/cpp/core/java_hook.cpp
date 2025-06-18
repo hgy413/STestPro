@@ -44,10 +44,7 @@ jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLo
             if (cheto == nullptr) {
                 cheto = new chetoCalc(0, 0);// 先TMD初始化吧
             }
-            cheto->mCGF->mCGD->sobase = so_base;
-            cheto->mCGF->mCGD->soname = targetSoName;
-            cheto->mDebug->hookSys();
-            RLOGE("sobase: 0x%lx, soname:%s", cheto->mCGF->mCGD->sobase, cheto->mCGF->mCGD->soname.c_str());
+            cheto->mCGF->mCGD->initRemoteData(so_base, targetSoName);
         }
     }
     return ret;

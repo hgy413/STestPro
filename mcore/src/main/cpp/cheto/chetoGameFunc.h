@@ -9,6 +9,8 @@ class chetoGameFunc : public chetoGameFixFunc {
 public:
     chetoGameFunc(chetoCalc* calc);
     ~chetoGameFunc();
+
+    u_long gameManager();
 };
 
 

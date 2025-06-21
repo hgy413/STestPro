@@ -22,16 +22,17 @@ HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
 //        logOnceSet.insert(realAddr);
 //        RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
 //    }
-    if (logOnceSet.find(realAddr) == logOnceSet.end()) {
+    // 只在process_visualsRequired执行期间打印getClassFunc信息
+    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired && logOnceSet.find(realAddr) == logOnceSet.end()) {
         u_long gameManager_v = cheto->mCGF->gameManager();
         u_long table_v = cheto->mCGF->table();
         bool isInsert = true;
         if (gameManager_v != 0 && param == gameManager_v) {
-           // RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+            RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (table_v != 0 && param == table_v) {
             RLOGE("getClassFunc:param:%08x[table_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else {
-            isInsert = false;
+            RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         }
         if (isInsert) {
             logOnceSet.insert(realAddr);
@@ -52,7 +53,7 @@ void chetoDebug::hookSys() {
 
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
-        getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
+        //getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
     }
 
     u_long sobase = mCALC->mCGF->mCGD->sobase;

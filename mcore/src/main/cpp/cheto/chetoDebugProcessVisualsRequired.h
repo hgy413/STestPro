@@ -10,6 +10,7 @@ public:
 public:
     chetoDebug *mDebug;
     chetoCalc* mCALC;
+    bool mIsInProcessVisualsRequired = false;    // 标志是否在process_visualsRequired执行期间
 };
 
 

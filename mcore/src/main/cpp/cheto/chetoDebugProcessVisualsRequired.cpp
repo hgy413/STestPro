@@ -29,6 +29,14 @@ HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *resu
     return ret;
 }
 
+HOOK_DEF(double, time, u_long collision, u_long a2) {
+    double ret = cheto->mCGF->cc_time(collision);
+    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+        RLOGE("time:collision:0x%08lx, ret:%f", collision, ret);
+    }
+    return ret;
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -37,11 +45,13 @@ chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *d
 
 u_long process_visualsRequired_off = 0;
 u_long countByEnumeratingWithState_off = 0;
-void chetoDebugProcessVisualsRequired::hook() {
+u_long time_off = 0;
+void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         process_visualsRequired_off = 0xF31FB8;
         countByEnumeratingWithState_off = 0x11af0b4;
+        time_off = 0x950ee8;
     }
 
     // hook
@@ -56,5 +66,11 @@ void chetoDebugProcessVisualsRequired::hook() {
         shadowhook_hook_func_addr((void *) (sobase + countByEnumeratingWithState_off),
                                   (void *) new_countByEnumeratingWithState,
                                   (void **) &orig_countByEnumeratingWithState);
+    }
+
+    if (time_off) {
+        shadowhook_hook_func_addr((void *) (sobase + time_off),
+                                  (void *) new_time,
+                                  (void **) &orig_time);
     }
 }

@@ -7,7 +7,7 @@ class chetoDebugProcessVisualsRequired {
 public:
     chetoDebugProcessVisualsRequired(chetoDebug *debug);
 
-    void hook();
+    void hook() const;
 public:
     chetoDebug *mDebug;
     chetoCalc* mCALC;

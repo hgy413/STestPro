@@ -44,3 +44,12 @@ u_long chetoGameFunc::cc_countByEnumeratingWithState(u_long a1, u_long* result) 
     }
     return 0;
 }
+
+double chetoGameFunc::cc_time(u_long collision) {
+    if (isValidPtr(collision)) {
+        double time_v = 0;
+        safe_readex(double, time_v, collision, 0x8);
+        return time_v;
+    }
+    return 0;
+}

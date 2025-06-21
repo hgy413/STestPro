@@ -18,7 +18,7 @@ public:
 
     // 自实现
     u_long cc_countByEnumeratingWithState(u_long a1, u_long* a3);
-
+    double cc_time(u_long collision);
 };
 
 

@@ -4,21 +4,14 @@
 
 chetoDebug::chetoDebug(chetoCalc *calc) {
     mCALC = calc;
-
+    mPVR = new chetoDebugProcessVisualsRequired(this);
 }
 
 chetoDebug::~chetoDebug() {
-
+    delete mPVR;
+    mPVR = nullptr;
 }
 
-// 对应calc_oneloop
-HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool isSpin) {
-    u_long table_v = cheto->mCGF->table();
-    RLOGE("process_visualsRequired:table:%08x[%08x], oneLoopTime:%f, isSpin:%d", table, table_v, oneLoopTime, isSpin);
-    bool ret = orig_process_visualsRequired(table, oneLoopTime, isSpin);
-    //RLOGE("process_visualsRequired ret:%d", ret);
-    return ret;// 返回true表示继续循环，返回false表示结束计算
-}
 
 std::set<u_long> logOnceSet;
 HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
@@ -48,15 +41,6 @@ HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
 }
 
 u_long getClassFunc_off = 0;
-u_long process_visualsRequired_off = 0;
-void chetoDebug::initHookSys() {
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
-        //process_visualsRequired_off = 0xF31FB8;
-    }
-}
-
 void chetoDebug::hookSys() {
     if (!mIsEnableDebug && mIsInitHook) {
         return;
@@ -66,7 +50,11 @@ void chetoDebug::hookSys() {
         shadowhook_init(SHADOWHOOK_MODE_UNIQUE, false);
     }
 
-    initHookSys();
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
+        //36.3.4
+        getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
+    }
+
     u_long sobase = mCALC->mCGF->mCGD->sobase;
     if (getClassFunc_off) {
         shadowhook_hook_func_addr((void *) (sobase + getClassFunc_off),
@@ -74,9 +62,5 @@ void chetoDebug::hookSys() {
                        (void **) &orig_getClassFunc);
     }
 
-    if (process_visualsRequired_off) {
-        shadowhook_hook_func_addr((void *) (sobase + process_visualsRequired_off),
-                       (void *) new_process_visualsRequired,
-                       (void **) &orig_process_visualsRequired);
-    }
+    mPVR->hook();
 }

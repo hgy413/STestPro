@@ -1,6 +1,7 @@
 #ifndef CHETO_DEBUG_H
 #define CHETO_DEBUG_H
 #include "sk_jni.h"
+#include "chetoDebugProcessVisualsRequired.h"
 
 class chetoCalc;
 class chetoDebug {
@@ -8,14 +9,14 @@ public:
     chetoDebug(chetoCalc* calc);
     ~chetoDebug();
 
-    void initHookSys();
     void hookSys();
 
 public:
     bool mIsEnableDebug = true;                  // 总开关
     bool mIsInitHook = false;
+
+    chetoDebugProcessVisualsRequired* mPVR;     // 处理process_visualsRequired这个函数内部的所有hook
     chetoCalc* mCALC;
 };
-
 
 #endif //CHETO_DEBUG_H

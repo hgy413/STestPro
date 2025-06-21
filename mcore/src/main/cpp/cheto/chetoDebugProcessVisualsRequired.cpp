@@ -31,9 +31,9 @@ HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *resu
 
 HOOK_DEF(double, time, u_long collision, u_long a2) {
     double ret = cheto->mCGF->cc_time(collision);
-    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
-        RLOGE("time:collision:0x%08lx, ret:%f", collision, ret);
-    }
+//    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+//        RLOGE("time:collision:0x%08lx, ret:%f", collision, ret);
+//    }
     return ret;
 }
 

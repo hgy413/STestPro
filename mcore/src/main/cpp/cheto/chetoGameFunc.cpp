@@ -30,10 +30,28 @@ u_long chetoGameFunc::table() {
     return 0;
 }
 
+u_long chetoGameFunc::getGlobalClass(char* clzName) {
+    u_long (*GetGlobalClass_func)(char*);
+    *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);
+    return GetGlobalClass_func(clzName);
+}
+
+/*
+u_long fun_addr = mCGF->getClassFunc(ball, mCGF->mCGD->sobase + 0x2F90FD8);
+LOGE("getClassFunc-fun_offset:%p[%s]", fun_addr - mCGF->mCGD->sobase, (char *) (*(u_long *) (mCGF->mCGD->sobase + 0x2F90FD8)));
+ LOGE("getClassFunc-fun_offset:%p[%s]", fun_addr - mCGF->mCGD->sobase, (char **) (cheto->mCGF->mCGD->sobase + 0x2F90FD8));
+ * */
+u_long chetoGameFunc::getClassFunc(u_long a1, u_long funNameOffset) {
+    if (a1 != 0) { // 防止某些时候对象没有初始化
+        u_long (*getClassFunc_func)(u_long a1, char** a2);// 实际是char**
+        *(u_long *) (&getClassFunc_func) = (u_long) (mCGD->sobase + mCGD->getClassFunc_fun_off);
+        return getClassFunc_func(a1, reinterpret_cast<char **>(funNameOffset));
+    }
+    return 0;
+}
 
 
-// 自实现
-u_long chetoGameFunc::cc_countByEnumeratingWithState(u_long a1, u_long* result) {
+u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
     safe_read(u_long, count, a1, sizeof(u_long));
     if (result[0] < count) {
         result[0] = count;
@@ -45,6 +63,7 @@ u_long chetoGameFunc::cc_countByEnumeratingWithState(u_long a1, u_long* result) 
     return 0;
 }
 
+// 自实现
 double chetoGameFunc::cc_time(u_long collision) {
     if (isValidPtr(collision)) {
         double time_v = 0;

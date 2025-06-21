@@ -21,7 +21,7 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
 
 HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *result) {
     //u_long ret = orig_countByEnumeratingWithState(a1, a2, a3);
-    u_long ret = cheto->mCGF->cc_countByEnumeratingWithState(a1, result);
+    u_long ret = cheto->mCGF->countByEnumeratingWithState(a1, result);
 //    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
 //        RLOGE("countByEnumeratingWithState:ret:%lu-a1:0x%08lx---result[0]:%lu--result[1]:0x%08lx--result[2]:0x%08lx",
 //              ret, a1, result[0], result[1], result[2]);

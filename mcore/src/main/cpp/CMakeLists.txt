@@ -62,6 +62,7 @@ file(GLOB SUBSTRATE_SRC Substrate/*.cpp Substrate/*.c)
 file(GLOB JNIHOOK_SRC   JniHook/*.cpp)
 file(GLOB CORE_SRC      core/*.cpp core/*.c core/syscall/*.cpp)
 file(GLOB XDL_SRC       core/xdl/*.c)
+file(GLOB XUNWIND_SRC 		core/xunwind/*.c)
 file(GLOB SH_SRC        core/sh/arch/${ARCH}/*.c core/sh/*.c core/sh/common/*.c)
 file(GLOB HASHLIB_SRC   hashlibrary/*.cpp)
 
@@ -80,6 +81,7 @@ add_library(
         ${CHETO_SRC}
         ${SUBSTRATE_SRC}
         ${XDL_SRC}
+        ${XUNWIND_SRC}
         ${SH_SRC}
 )
 

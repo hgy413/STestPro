@@ -1,5 +1,6 @@
 #include "chetoDebug.h"
 #include "chetoCalc.h"
+#include "mystack.h"
 
 
 chetoDebug::chetoDebug(chetoCalc *calc) {
@@ -14,9 +15,9 @@ chetoDebug::~chetoDebug() {
 
 
 std::set<u_long> logOnceSet;
-HOOK_DEF(u_long, getClassFunc, u_long param, u_long funOffset) {
+HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
     u_long funAddr = orig_getClassFunc(param, funOffset);
-    std::string strFunName = (char *) (*(u_long *) funOffset);
+    std::string strFunName = *funOffset;
     u_long realAddr = funAddr - cheto->mCGF->mCGD->sobase;
 //    if (logOnceSet.find(realAddr) == logOnceSet.end()) {
 //        logOnceSet.insert(realAddr);

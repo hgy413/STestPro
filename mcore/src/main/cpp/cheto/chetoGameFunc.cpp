@@ -29,3 +29,18 @@ u_long chetoGameFunc::table() {
     }
     return 0;
 }
+
+
+
+// 自实现
+u_long chetoGameFunc::cc_countByEnumeratingWithState(u_long a1, u_long* result) {
+    safe_read(u_long, count, a1, sizeof(u_long));
+    if (result[0] < count) {
+        result[0] = count;
+        safe_readex(u_long, result[1], a1, 3 * sizeof(u_long));
+        //result[1] = *(u_long *) (a1 + 3 * sizeof(u_long)); // indexOfObject的首地址
+        result[2] = a1;
+        return count;
+    }
+    return 0;
+}

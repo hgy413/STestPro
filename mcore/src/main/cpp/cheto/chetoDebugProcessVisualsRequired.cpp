@@ -1,6 +1,7 @@
 #include "chetoDebugProcessVisualsRequired.h"
 #include "chetoCalc.h"
 #include "chetoDebug.h"
+#include "chetoGameFunc.h"
 
 // 对应calc_oneloop
 HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool isSpin) {
@@ -18,17 +19,29 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
     return ret;// 返回true表示继续循环，返回false表示结束计算
 }
 
+HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *result) {
+    //u_long ret = orig_countByEnumeratingWithState(a1, a2, a3);
+    u_long ret = cheto->mCGF->cc_countByEnumeratingWithState(a1, result);
+//    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+//        RLOGE("countByEnumeratingWithState:ret:%lu-a1:0x%08lx---result[0]:%lu--result[1]:0x%08lx--result[2]:0x%08lx",
+//              ret, a1, result[0], result[1], result[2]);
+//    }
+    return ret;
+}
 
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
+    mCGF = mCALC->mCGF;
 }
 
 u_long process_visualsRequired_off = 0;
+u_long countByEnumeratingWithState_off = 0;
 void chetoDebugProcessVisualsRequired::hook() {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         process_visualsRequired_off = 0xF31FB8;
+        countByEnumeratingWithState_off = 0x11af0b4;
     }
 
     // hook
@@ -37,5 +50,11 @@ void chetoDebugProcessVisualsRequired::hook() {
         shadowhook_hook_func_addr((void *) (sobase + process_visualsRequired_off),
                                   (void *) new_process_visualsRequired,
                                   (void **) &orig_process_visualsRequired);
+    }
+
+    if (countByEnumeratingWithState_off) {
+        shadowhook_hook_func_addr((void *) (sobase + countByEnumeratingWithState_off),
+                                  (void *) new_countByEnumeratingWithState,
+                                  (void **) &orig_countByEnumeratingWithState);
     }
 }

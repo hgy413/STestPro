@@ -2,6 +2,7 @@
 
 class chetoDebug;
 class chetoCalc;
+class chetoGameFunc;
 class chetoDebugProcessVisualsRequired {
 public:
     chetoDebugProcessVisualsRequired(chetoDebug *debug);
@@ -10,6 +11,7 @@ public:
 public:
     chetoDebug *mDebug;
     chetoCalc* mCALC;
+    chetoGameFunc* mCGF;
     bool mIsInProcessVisualsRequired = false;    // 标志是否在process_visualsRequired执行期间
 };
 

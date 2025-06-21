@@ -14,6 +14,11 @@ public:
 
     // table
     u_long table();
+
+
+    // 自实现
+    u_long cc_countByEnumeratingWithState(u_long a1, u_long* a3);
+
 };
 
 

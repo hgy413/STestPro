@@ -22,6 +22,7 @@ public:
 
     // 自实现
     double cc_time(u_long collision);
+    u_long cc_objectAtIndex(u_long a1, int index);
 };
 
 

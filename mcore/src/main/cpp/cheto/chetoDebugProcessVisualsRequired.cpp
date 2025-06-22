@@ -37,6 +37,15 @@ HOOK_DEF(double, time, u_long collision, u_long a2) {
     return ret;
 }
 
+HOOK_DEF(u_long, objectAtIndex, u_long a1, u_long a2, int index) {
+    //u_long ret = orig_objectAtIndex(a1, a2, index);
+    u_long ret = cheto->mCGF->cc_objectAtIndex(a1, index);
+//    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+//        RLOGE("objectAtIndex:ret:0x%08lx-a1:0x%08lx--index:%d", ret, a1, index);
+//    }
+    return ret;
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -46,12 +55,14 @@ chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *d
 u_long process_visualsRequired_off = 0;
 u_long countByEnumeratingWithState_off = 0;
 u_long time_off = 0;
+u_long objectAtIndex_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         process_visualsRequired_off = 0xF31FB8;
         countByEnumeratingWithState_off = 0x11af0b4;
         time_off = 0x950ee8;
+        objectAtIndex_off = 0x11ae518;
     }
 
     // hook
@@ -72,5 +83,11 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + time_off),
                                   (void *) new_time,
                                   (void **) &orig_time);
+    }
+
+    if (objectAtIndex_off) {
+        shadowhook_hook_func_addr((void *) (sobase + objectAtIndex_off),
+                                  (void *) new_objectAtIndex,
+                                  (void **) &orig_objectAtIndex);
     }
 }

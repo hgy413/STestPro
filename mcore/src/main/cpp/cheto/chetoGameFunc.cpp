@@ -98,3 +98,28 @@ bool chetoGameFunc::cc_isMoving(u_long ball) {
     }
     return false;
 }
+
+bool chetoGameFunc::cc_isMovingOrSpinning(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return false;
+    }
+
+    safe_read(double, velocityX, ball, mCGD->Ball_velocity_off);      // 0x18
+    safe_read(double, velocityY, ball, mCGD->Ball_velocity_off + 8);  // 0x20
+
+    safe_read(double, spinX, ball, mCGD->Ball_spin_off);        // 0x28
+    safe_read(double, spinY, ball, mCGD->Ball_spin_off + 8);    // 0x30
+    safe_read(double, spinZ, ball, mCGD->Ball_spin_off + 16);   // 0x38
+
+    // 如果球的速度和前两个自旋方向都为0
+    if (velocityX == 0.0 &&
+        velocityY == 0.0 &&
+        spinX == 0.0 &&
+        spinY == 0.0 &&
+        spinZ == 0.0) {
+        return false;
+    }
+
+    // 任一速度或前两个自旋分量不为0，即认为球在运动
+    return true;
+}

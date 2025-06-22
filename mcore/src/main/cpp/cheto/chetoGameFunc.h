@@ -24,6 +24,7 @@ public:
     double cc_time(u_long collision);
     u_long cc_objectAtIndex(u_long a1, int index);
     bool cc_isMoving(u_long ball);
+    bool cc_isMovingOrSpinning(u_long ball);
 };
 
 

@@ -56,6 +56,15 @@ HOOK_DEF(bool, isMoving, u_long a1, char** a2) {
     return ret;
 }
 
+HOOK_DEF(bool, isMovingOrSpinning, u_long a1, char** a2) {
+    //u_long ret = orig_isMovingOrSpinning(a1, a2);
+    bool ret = cheto->mCGF->cc_isMovingOrSpinning(a1);
+//    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+//        RLOGE("isMovingOrSpinning:ball:0x%08lx[%s], ret:%d", a1, *a2, ret);
+//    }
+    return ret;
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -67,6 +76,7 @@ u_long countByEnumeratingWithState_off = 0;
 u_long time_off = 0;
 u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
+u_long isMovingOrSpinning_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -75,6 +85,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         time_off = 0x950ee8;
         objectAtIndex_off = 0x11ae518;
         isMoving_off = 0x90a310;
+        isMovingOrSpinning_off = 0x90a340;
     }
 
     // hook
@@ -107,5 +118,11 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + isMoving_off),
                                   (void *) new_isMoving,
                                   (void **) &orig_isMoving);
+    }
+
+    if (isMovingOrSpinning_off) {
+        shadowhook_hook_func_addr((void *) (sobase + isMovingOrSpinning_off),
+                                  (void *) new_isMovingOrSpinning,
+                                  (void **) &orig_isMovingOrSpinning);
     }
 }

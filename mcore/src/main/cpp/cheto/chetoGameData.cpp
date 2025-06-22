@@ -29,6 +29,21 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
      * */
     table_off = 0x2C4;// getTable
 
+    /*
+.data:016B2330 5C 61 72 00                                   DCD aPosition           ; "position"
+.data:016B2334 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016B2338 08 00 00 00                                   DCD 8
+     */
+    Ball_position_off = 0x08;
+    Ball_velocity_off = 0x18;
+    Ball_spin_off = 0x28;
+    Ball_radius_off = 0x40;
+    Ball_number_off = 0x58;
+    Ball_state_off = 0x5c;
+    Ball_modified_off = 0x60;
+    Ball_movable_off = 0x61;
+
+
     mIsInit = true;
     cheto->mDebug->hookSys();
 }

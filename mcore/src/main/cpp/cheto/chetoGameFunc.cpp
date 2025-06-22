@@ -85,3 +85,16 @@ u_long chetoGameFunc::cc_objectAtIndex(u_long a1, int index) {
     }
     return 0;
 }
+
+bool chetoGameFunc::cc_isMoving(u_long ball) {
+    if (isValidPtr(ball)) {
+        safe_read(double, velocityX, ball, mCGD->Ball_velocity_off);
+        safe_read(double, velocityY, ball, mCGD->Ball_velocity_off + 8);
+
+        bool isMovingInX = (velocityX != 0.0);
+        bool isMovingInY = (velocityY != 0.0);
+
+        return isMovingInX || isMovingInY;
+    }
+    return false;
+}

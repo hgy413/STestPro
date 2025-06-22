@@ -1,0 +1,338 @@
+1.ball结构体结构体定位？
+猜0x5c是state的变量，因为在 chetoDebugProcessVisualsRequired中有  v17 = *(_DWORD *)(ball + 0x5C);  ，搜索  00 5C 00 00 00,
+然后查看.data，发现
+好像还可以这样搜，先搜 aBall，查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+
+.data:016B2330 5C 61 72 00                                   DCD aPosition           ; "position"
+.data:016B2334 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016B2338 08                                            DCB    8
+.data:016B2339 00                                            DCB    0
+.data:016B233A 00                                            DCB    0
+.data:016B233B 00                                            DCB    0
+.data:016B233C 00 E0 77 00                                   DCD aVelocity           ; "velocity"
+.data:016B2340 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016B2344 18                                            DCB 0x18
+.data:016B2345 00                                            DCB    0
+.data:016B2346 00                                            DCB    0
+.data:016B2347 00                                            DCB    0
+.data:016B2348 EB 20 69 00                                   DCD aSpin               ; "spin"
+.data:016B234C BB A1 80 00                                   DCD aXDYDZD             ; "{?=\"x\"d\"y\"d\"z\"d}"
+.data:016B2350 28 00 00 00                                   DCD word_28
+.data:016B2354 D6 C5 7F 00                                   DCD aRadius_0           ; "radius"
+.data:016B2358 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:016B235C 40 00 00 00                                   DCD dword_40
+.data:016B2360 2C F0 73 00                                   DCD aVolume             ; "volume"
+.data:016B2364 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:016B2368 48 00 00 00                                   DCD dword_48
+.data:016B236C 3F 69 79 00                                   DCD aMass               ; "mass"
+.data:016B2370 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:016B2374 50 00 00 00                                   DCD dword_50
+.data:016B2378 F0 20 69 00                                   DCD aNumber             ; "number"
+.data:016B237C 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:016B2380 58 00 00 00                                   DCD dword_58
+.data:016B2384 6E 5A 70 00                                   DCD aState              ; "state"
+.data:016B2388 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:016B238C 5C 00 00 00                                   DCD dword_5C
+.data:016B2390 D8 16 7D 00                                   DCD aModified           ; "modified"
+.data:016B2394 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016B2398 60 00 00 00                                   DCD dword_60
+.data:016B239C 01 43 68 00                                   DCD aMovable            ; "movable"
+.data:016B23A0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016B23A4 61 00 00 00                                   DCD dword_60+1
+.data:016B23A8 59 28 7F 00                                   DCD aSettings           ; "settings"
+.data:016B23AC B9 5F 6B 00                                   DCD aNsobjectBallse     ; "@\"NSObject<BallSettingsProtocol>\""
+.data:016B23B0 64 00 00 00                                   DCD dword_64
+.data:016B23B4 C5 72 75 00                                   DCD aUsealternative     ; "useAlternativeVisual"
+.data:016B23B8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016B23BC 68 00 00 00                                   DCD dword_68
+.data:016B23C0 DA 72 75 00                                   DCD aVisualball         ; "visualBall"
+.data:016B23C4 45 C5 79 00                                   DCD aVisualpuck_1       ; "@\"VisualPuck\""
+.data:016B23C8 6C 00 00 00                                   DCD dword_6C
+.data:016B23CC A5 91 6F 00                                   DCD aTeam               ; "team"
+.data:016B23D0 C8 94 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:016B23D4 70 00 00 00                                   DCD dword_70
+.data:016B23D8 81 34 7C 00                                   DCD aMselectablespr_0   ; "mSelectableSprite"
+.data:016B23DC 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:016B23E0 74 00 00 00                                   DCD dword_74
+.data:016B23E4 EA 94 7A 00                                   DCD aMselectablespr     ; "mSelectableSpriteName"
+.data:016B23E8 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:016B23EC 78 00 00 00                                   DCD dword_78
+.data:016B23F0 74 5A 70 00                                   DCD aSelectablespri     ; "_selectableSpriteRotationAction"
+.data:016B23F4 90 26 6E 00                                   DCD aCcaction           ; "@\"CCAction\""
+.data:016B23F8 7C 00 00 00                                   DCD off_7C
+.data:016B23FC A8 F3 76 00                                   DCD aSelectablefade     ; "_selectableFadeInTime"
+.data:016B2400 88 5D 6B 00                                   DCD aF_1                ; "f"
+.data:016B2404 80 00 00 00                                   DCD dword_80
+.data:016B2408 00                            unk_16B2408     DCB    0                ; DATA XREF: .data:off_16B2450↓o
+.data:016B2409 00                                            DCB    0
+.data:016B240A 00                                            DCB    0
+.data:016B240B 00                                            DCB    0
+.data:016B240C 00                                            DCB    0
+.data:016B240D 00                                            DCB    0
+.data:016B240E 00                                            DCB    0
+.data:016B240F 00                                            DCB    0
+.data:016B2410 F6 DC 77 00                                   DCD aBall               ; "Ball"
+
+
+
+2.搜 aTable，查看它的所有引用，然后查看.data相关的引用：
+.data:0188C7BC 52 36 73 00                                   DCD aCxxConstruct       ; ".cxx_construct"
+.data:0188C7C0 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:0188C7C4 34 71 F3 00                                   DCD cxx_construct_f37134
+.data:0188C7C8 27                            unk_188C7C8     DCB 0x27 ; '            ; DATA XREF: .data:0188CA00↓o
+.data:0188C7C9 00                                            DCB    0
+.data:0188C7CA 00                                            DCB    0
+.data:0188C7CB 00                                            DCB    0
+.data:0188C7CC DA F7 6A 00                                   DCD aMtablesettings     ; "mTableSettings"
+.data:0188C7D0 03 C1 7B 00                                   DCD aNsobjectTables     ; "@\"NSObject<TableSettingsProtocol>\""
+.data:0188C7D4 84 02 00 00                                   DCD stru_280.st_value
+.data:0188C7D8 AA 9F 7C 00                                   DCD aMteam1             ; "mTeam1"
+.data:0188C7DC C8 94 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:0188C7E0 88 02 00 00                                   DCD stru_280.st_size
+.data:0188C7E4 74 62 7D 00                                   DCD aMteam2             ; "mTeam2"
+.data:0188C7E8 C8 94 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:0188C7EC 8C 02 00 00                                   DCD stru_280.st_info
+.data:0188C7F0 8A AB 72 00                                   DCD aMbackgroundnod     ; "mBackgroundNode"
+.data:0188C7F4 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:0188C7F8 90 02 00 00                                   DCD stru_290
+.data:0188C7FC 97 B3 70 00                                   DCD aMplaygroundnod     ; "mPlaygroundNode"
+.data:0188C800 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:0188C804 94 02 00 00                                   DCD stru_290.st_value
+.data:0188C808 8D 41 80 00                                   DCD aMforegroundnod     ; "mForegroundNode"
+.data:0188C80C F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:0188C810 98 02 00 00                                   DCD stru_290.st_size
+.data:0188C814 E3 71 6D 00                                   DCD aMvisualcontrol     ; "mVisualControlsBackground"
+.data:0188C818 1C D6 6C 00                                   DCD aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0188C81C 9C 02 00 00                                   DCD stru_290.st_info
+.data:0188C820 64 02 72 00                                   DCD aMvisualcontrol_0   ; "mVisualControlsForeground"
+.data:0188C824 1C D6 6C 00                                   DCD aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0188C828 A0 02 00 00                                   DCD stru_2A0
+.data:0188C82C 39 70 71 00                                   DCD aMballs             ; "mBalls"
+.data:0188C830 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0188C834 A4 02 00 00                                   DCD stru_2A0.st_value
+.data:0188C838 91 3B 74 00                                   DCD aMselectedball      ; "mSelectedBall"
+.data:0188C83C 44 DC 6E 00                                   DCD aBall_0             ; "@\"Ball\""
+.data:0188C840 A8 02 00 00                                   DCD stru_2A0.st_size
+.data:0188C844 94 0A 75 00                                   DCD aMtableshape        ; "mTableShape"
+.data:0188C848 53 F3 80 00                                   DCD aVectorMcnumber_2   ; "{vector<MCNumberPoint, std::allocator<M"...
+.data:0188C84C AC 02 00 00                                   DCD stru_2A0.st_info
+.data:0188C850 04 CE 75 00                                   DCD aMballballcolli     ; "mBallBallCollisionEvent"
+.data:0188C854 9F 01 7B 00                                   DCD aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:0188C858 B8 02 00 00                                   DCD stru_2B0.st_size
+.data:0188C85C 5E FB 80 00                                   DCD aMballcushionco     ; "mBallCushionCollisionEvent"
+.data:0188C860 9F 01 7B 00                                   DCD aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:0188C864 BC 02 00 00                                   DCD stru_2B0.st_info
+.data:0188C868 FD 71 6D 00                                   DCD aMwasballmoving     ; "mWasBallMoving"
+.data:0188C86C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C870 C0 02 00 00                                   DCD stru_2C0
+.data:0188C874 7E 02 72 00                                   DCD aMwassomethingm     ; "mWasSomethingMoving"
+.data:0188C878 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C87C C1 02 00 00                                   DCD stru_2C0.st_name+1
+.data:0188C880 7C 9F 69 00                                   DCD aManimating         ; "mAnimating"
+.data:0188C884 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C888 C2                                            DCB 0xC2
+.data:0188C889 02                                            DCB    2
+.data:0188C88A 00                                            DCB    0
+.data:0188C88B 00                                            DCB    0
+.data:0188C88C A7 B3 70 00                                   DCD aMdeltatimeaccu     ; "mDeltaTimeAccumulator"
+.data:0188C890 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0188C894 C8 02 00 00                                   DCD stru_2C0.st_size
+.data:0188C898 23 48 6A 00                                   DCD aMballshadow        ; "mBallShadow"
+.data:0188C89C 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:0188C8A0 D0 02 00 00                                   DCD stru_2D0
+.data:0188C8A4 1C CE 75 00                                   DCD aMhasvisualrepr     ; "mHasVisualRepresentationActive"
+.data:0188C8A8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C8AC D4 02 00 00                                   DCD stru_2D0.st_value
+.data:0188C8B0 62 9D 76 00                                   DCD aHasbackgroundv     ; "_hasBackgroundVisualRepresentationActiv"...
+.data:0188C8B4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C8B8 D5                                            DCB 0xD5
+.data:0188C8B9 02                                            DCB    2
+.data:0188C8BA 00                                            DCB    0
+.data:0188C8BB 00                                            DCB    0
+.data:0188C8BC E9 F7 6A 00                                   DCD aMflipped           ; "mFlipped"
+.data:0188C8C0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C8C4 D6                                            DCB 0xD6
+.data:0188C8C5 02                                            DCB    2
+.data:0188C8C6 00                                            DCB    0
+.data:0188C8C7 00                                            DCB    0
+.data:0188C8C8 40 70 71 00                                   DCD aMgoalcallback      ; "mGoalCallback"
+.data:0188C8CC B2 F3 73 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:0188C8D0 D8 02 00 00                                   DCD stru_2D0.st_size
+.data:0188C8D4 81 B3 72 00                                   DCD aMballstoppedca     ; "mBallStoppedCallback"
+.data:0188C8D8 B2 F3 73 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:0188C8DC DC 02 00 00                                   DCD stru_2D0.st_info
+.data:0188C8E0 9D 41 80 00                                   DCD aBallheadingtog_3   ; "_ballHeadingToGoalCallback"
+.data:0188C8E4 B2 F3 73 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:0188C8E8 E0 02 00 00                                   DCD stru_2E0
+.data:0188C8EC BB CA 7E 00                                   DCD aBallheadingtog_2   ; "_ballHeadingToGoalFailCallback"
+.data:0188C8F0 B2 F3 73 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:0188C8F4 E4 02 00 00                                   DCD stru_2E0.st_value
+.data:0188C8F8 22 1B 7A 00                                   DCD aShotwaiting        ; "shotWaiting"
+.data:0188C8FC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C900 E8 02 00 00                                   DCD stru_2E0.st_size
+.data:0188C904 4C 81 6E 00                                   DCD aDelayedplaysou     ; "delayedPlaySound"
+.data:0188C908 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C90C E9                                            DCB 0xE9
+.data:0188C90D 02                                            DCB    2
+.data:0188C90E 00                                            DCB    0
+.data:0188C90F 00                                            DCB    0
+.data:0188C910 DA CA 7E 00                                   DCD aDelayedpower       ; "delayedPower"
+.data:0188C914 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0188C918 F0 02 00 00                                   DCD stru_2F0
+.data:0188C91C 7B 62 7D 00                                   DCD aDelayedangle       ; "delayedAngle"
+.data:0188C920 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0188C924 F8 02 00 00                                   DCD stru_2F0.st_size
+.data:0188C928 88 62 7D 00                                   DCD aDelayedspin        ; "delayedSpin"
+.data:0188C92C 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0188C930 00 03 00 00                                   DCD stru_300
+.data:0188C934 0F 16 7E 00                                   DCD aDelayedshotbal     ; "delayedShotBall"
+.data:0188C938 44 DC 6E 00                                   DCD aBall_0             ; "@\"Ball\""
+.data:0188C93C 10 03 00 00                                   DCD stru_310
+.data:0188C940 2E D6 6C 00                                   DCD aMlasttimeballw     ; "mLastTimeBallWasHeadingGoal"
+.data:0188C944 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C948 14 03 00 00                                   DCD stru_310.st_value
+.data:0188C94C 26 C1 7B 00                                   DCD aDocushionparti     ; "doCushionParticles"
+.data:0188C950 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C954 15                                            DCB 0x15
+.data:0188C955 03                                            DCB    3
+.data:0188C956 00                                            DCB    0
+.data:0188C957 00                                            DCB    0
+.data:0188C958 0C 72 6D 00                                   DCD aInnershapes        ; "innerShapes"
+.data:0188C95C AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:0188C960 18 03 00 00                                   DCD stru_310.st_size
+.data:0188C964 8E FE 78 00                                   DCD aShotgoalstate      ; "_shotGoalState"
+.data:0188C968 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0188C96C 1C 03 00 00                                   DCD stru_310.st_info
+.data:0188C970 51 49 6E 00                                   DCD aMinpower           ; "_minPower"
+.data:0188C974 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0188C978 20 03 00 00                                   DCD stru_320
+.data:0188C97C 41 3E 7F 00                                   DCD aMaxpower_0         ; "_maxPower"
+.data:0188C980 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0188C984 28 03 00 00                                   DCD stru_320.st_size
+.data:0188C988 FE CD 7D 00                                   DCD aClock              ; "_clock"
+.data:0188C98C A4 1F 6F 00                                   DCD aSteadyClock        ; "{steady_clock=}"
+.data:0188C990 30 03 00 00                                   DCD stru_330
+.data:0188C994 AD 0D 7E 00                                   DCD aLines              ; "_lines"
+.data:0188C998 13 6C 6D 00                                   DCD aMcdrawobject       ; "@\"MCDrawObject\""
+.data:0188C99C 34 03 00 00                                   DCD stru_330.st_value
+.data:0188C9A0 00                            unk_188C9A0     DCB    0                ; DATA XREF: .data:off_188C9E8↓o
+.data:0188C9A1 00                                            DCB    0
+.data:0188C9A2 00                                            DCB    0
+.data:0188C9A3 00                                            DCB    0
+.data:0188C9A4 00                                            DCB    0
+.data:0188C9A5 00                                            DCB    0
+.data:0188C9A6 00                                            DCB    0
+.data:0188C9A7 00                                            DCB    0
+.data:0188C9A8 16 80 7A 00                                   DCD aTable              ; "Table"
+
+
+3.搜 aGameplaymanage，查看它的所有引用，然后查看.data相关的引用：
+.data:0170543C 21 00 00 00                   off_170543C     DCD dword_20+1          ; DATA XREF: .data:01705638↓o
+.data:01705440 0D 3E 7F 00                                   DCD aToplayer           ; "_topLayer"
+.data:01705444 9C 77 6B 00                                   DCD aCclayer            ; "@\"CCLayer\""
+.data:01705448 84 02 00 00                                   DCD stru_280.st_value
+.data:0170544C 7C F2 7F 00                                   DCD aMmenustatemana     ; "mMenuStateManager"
+.data:01705450 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
+.data:01705454 88 02 00 00                                   DCD stru_280.st_size
+.data:01705458 0B 16 6A 00                                   DCD aMfadesprite        ; "mFadeSprite"
+.data:0170545C 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:01705460 8C 02 00 00                                   DCD stru_280.st_info
+.data:01705464 CC 52 68 00                                   DCD aMingamesetting     ; "mIngameSettingsMenu"
+.data:01705468 17 3E 7F 00                                   DCD aMenusettings_0     ; "@\"MenuSettings\""
+.data:0170546C 90 02 00 00                                   DCD stru_290
+.data:01705470 41 D3 79 00                                   DCD aMleaveconfirma     ; "mLeaveConfirmationPopup"
+.data:01705474 27 3E 7F 00                                   DCD aLeaveconfirmat_1   ; "@\"LeaveConfirmationPopup\""
+.data:01705478 94 02 00 00                                   DCD stru_290.st_value
+.data:0170547C D0 85 75 00                                   DCD aMmultitouchhin     ; "mMultitouchHintPopup"
+.data:01705480 17 16 6A 00                                   DCD aMultitouchhint     ; "@\"MultitouchHintPopup\""
+.data:01705484 98 02 00 00                                   DCD stru_290.st_size
+.data:01705488 A6 D4 71 00                                   DCD aMhotseatgameov     ; "mHotSeatGameOverPopUp"
+.data:0170548C E5 85 75 00                                   DCD aHotseatgameove     ; "@\"HotSeatGameOverPopup\""
+.data:01705490 9C 02 00 00                                   DCD stru_290.st_info
+.data:01705494 C3 46 6D 00                                   DCD aMnotenoughcoin     ; "mNotEnoughCoinsPopUp"
+.data:01705498 07 0B 77 00                                   DCD aMenunotenoughc_2   ; "@\"MenuNotEnoughCoins\""
+.data:0170549C A0 02 00 00                                   DCD stru_2A0
+.data:017054A0 7F 27 71 00                                   DCD aMmenuuserprofi     ; "mMenuUserProfileMini"
+.data:017054A4 94 27 71 00                                   DCD aMenuuserprofil     ; "@\"MenuUserProfileMini\""
+.data:017054A8 A4 02 00 00                                   DCD stru_2A0.st_value
+.data:017054AC 37 BC 6A 00                                   DCD aReportuserpopu     ; "_reportUserPopup"
+.data:017054B0 A9 54 76 00                                   DCD aReportuserpopu_0   ; "@\"ReportUserPopup\""
+.data:017054B4 A8 02 00 00                                   DCD stru_2A0.st_size
+.data:017054B8 4B 86 7B 00                                   DCD aMbackgroundsha_1   ; "mBackgroundShadowSprite"
+.data:017054BC 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:017054C0 AC 02 00 00                                   DCD stru_2A0.st_info
+.data:017054C4 8E C9 7A 00                                   DCD aGameplaycontro_12  ; "_gameplayController"
+.data:017054C8 6A F8 6E 00                                   DCD aGameplaycontro_5   ; "@\"GameplayController\""
+.data:017054CC B0 02 00 00                                   DCD stru_2B0
+.data:017054D0 6B 38 6C 00                                   DCD aGameplayrules_0    ; "_gameplayRules"
+.data:017054D4 DB 36 6D 00                                   DCD aGameplayrules_1    ; "@\"GameplayRules\""
+.data:017054D8 B4 02 00 00                                   DCD stru_2B0.st_value
+.data:017054DC ED 07 77 00                                   DCD aGameplayanimat_0   ; "_gameplayAnimationNode"
+.data:017054E0 35 AE 80 00                                   DCD aGameplayanimat_1   ; "@\"GameplayAnimationNode\""
+.data:017054E4 B8 02 00 00                                   DCD stru_2B0.st_size
+.data:017054E8 F7 6B 70 00                                   DCD aGameplayhud        ; "_gameplayHUD"
+.data:017054EC A0 49 73 00                                   DCD aGameplayhud_0      ; "@\"GameplayHUD\""
+.data:017054F0 BC 02 00 00                                   DCD stru_2B0.st_info
+.data:017054F4 04 08 77 00                                   DCD aPopupqueue_1       ; "_popupQueue"
+.data:017054F8 42 C6 7A 00                                   DCD aPopupqueue_2       ; "@\"PopupQueue\""
+.data:017054FC C0 02 00 00                                   DCD stru_2C0
+.data:01705500 4C DC 6E 00                                   DCD aTable_1            ; "_table"
+.data:01705504 F9 33 73 00                                   DCD aTable_3            ; "@\"Table\""
+.data:01705508 C4 02 00 00                                   DCD stru_2C0.st_value
+.data:0170550C 7E 6E 72 00                                   DCD aMsoccercontrol     ; "mSoccerControls"
+.data:01705510 2E 16 6A 00                                   DCD aSoccercontrols     ; "@\"SoccerControls\""
+.data:01705514 C8 02 00 00                                   DCD stru_2C0.st_size
+.data:01705518 CE BB 80 00                                   DCD unk_80BBCE
+.data:0170551C DF BB 80 00                                   DCD aMcinputdispatc_0   ; "@\"MCInputDispatcher\""
+.data:01705520 CC 02 00 00                                   DCD stru_2C0.st_info
+.data:01705524 C0 FA 77 00                                   DCD aGamemode           ; "_gameMode"
+.data:01705528 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0170552C D0 02 00 00                                   DCD stru_2D0
+.data:01705530 8E F2 7F 00                                   DCD aMcurrenttouche     ; "mCurrentTouches"
+.data:01705534 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:01705538 D4 02 00 00                                   DCD stru_2D0.st_value
+.data:0170553C 45 BF 74 00                                   DCD aMnumcurrenttou     ; "mNumCurrentTouches"
+.data:01705540 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:01705544 D8 02 00 00                                   DCD stru_2D0.st_size
+.data:01705548 76 B9 78 00                                   DCD aPreviousgoals      ; "_previousGoals"
+.data:0170554C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:01705550 DC 02 00 00                                   DCD stru_2D0.st_info
+.data:01705554 2D 46 69 00                                   DCD aHaspuckselecte     ; "_hasPuckSelectedEvent"
+.data:01705558 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0170555C E0 02 00 00                                   DCD stru_2E0
+.data:01705560 31 05 74 00                                   DCD aHasaimchangede     ; "_hasAimChangedEvent"
+.data:01705564 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:01705568 E1 02 00 00                                   DCD stru_2E0.st_name+1
+.data:0170556C 45 05 74 00                                   DCD aMaimeventqueue     ; "mAimEventQueueFlushTimeAccum"
+.data:01705570 88 5D 6B 00                                   DCD aF_1                ; "f"
+.data:01705574 E4 02 00 00                                   DCD stru_2E0.st_value
+.data:01705578 82 37 6C 00                                   DCD aIschallenge        ; "_isChallenge"
+.data:0170557C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:01705580 E8 02 00 00                                   DCD stru_2E0.st_size
+.data:01705584 0B 72 6B 00                                   DCD aIsrematch          ; "_isRematch"
+.data:01705588 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0170558C E9 02 00 00                                   DCD 0x2E9
+.data:01705590 CA FA 77 00                                   DCD aOngoinggamemom_0   ; "_ongoingGameMoment"
+.data:01705594 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:01705598 F0 02 00 00                                   DCD stru_2F0
+.data:0170559C E0 52 68 00                                   DCD aGamestartingti     ; "_gameStartingTimeoutCounter"
+.data:017055A0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:017055A4 F8 02 00 00                                   DCD stru_2F0.st_size
+.data:017055A8 51 49 6E 00                                   DCD aMinpower           ; "_minPower"
+.data:017055AC 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:017055B0 00 03 00 00                                   DCD stru_300
+.data:017055B4 41 3E 7F 00                                   DCD aMaxpower_0         ; "_maxPower"
+.data:017055B8 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:017055BC 08 03 00 00                                   DCD stru_300.st_size
+.data:017055C0 98 8E 7E 00                                   DCD aMatchid            ; "_matchId"
+.data:017055C4 EC A5 74 00                                   DCD aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
+.data:017055C8 10 03 00 00                                   DCD stru_310
+.data:017055CC 00                            unk_17055CC     DCB    0                ; DATA XREF: .data:off_1705620↓o
+.data:017055CD 00                                            DCB    0
+.data:017055CE 00                                            DCB    0
+.data:017055CF 00                                            DCB    0
+.data:017055D0 00                                            DCB    0
+.data:017055D1 00                                            DCB    0
+.data:017055D2 00                                            DCB    0
+.data:017055D3 00                                            DCB    0
+.data:017055D4 38 3F 68 00                                   DCD aGameplaymanage     ; "GameplayManager"

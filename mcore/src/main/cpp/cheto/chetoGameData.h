@@ -21,6 +21,16 @@ public:
 
     u_long table_off = 0;
 
+    // Ball
+    u_long Ball_position_off = 0;
+    u_long Ball_velocity_off = 0;
+    u_long Ball_spin_off = 0;
+    u_long Ball_radius_off = 0;
+    u_long Ball_number_off = 0;
+    u_long Ball_state_off = 0;
+    u_long Ball_modified_off = 0;
+    u_long Ball_movable_off = 0;
+
 public:
     bool mIsInit = false;
 

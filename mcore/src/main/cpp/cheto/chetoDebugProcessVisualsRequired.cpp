@@ -2,6 +2,7 @@
 #include "chetoCalc.h"
 #include "chetoDebug.h"
 #include "chetoGameFunc.h"
+#include "mystack.h"
 
 // 对应calc_oneloop
 HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool isSpin) {
@@ -46,6 +47,15 @@ HOOK_DEF(u_long, objectAtIndex, u_long a1, u_long a2, int index) {
     return ret;
 }
 
+HOOK_DEF(bool, isMoving, u_long a1, char** a2) {
+    //u_long ret = orig_isMoving(a1, a2);
+    bool ret = cheto->mCGF->cc_isMoving(a1);
+//    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
+//        RLOGE("isMoving:ball:0x%08lx[%s], ret:%d", a1, *a2, ret);
+//    }
+    return ret;
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -56,6 +66,7 @@ u_long process_visualsRequired_off = 0;
 u_long countByEnumeratingWithState_off = 0;
 u_long time_off = 0;
 u_long objectAtIndex_off = 0;
+u_long isMoving_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -63,6 +74,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         countByEnumeratingWithState_off = 0x11af0b4;
         time_off = 0x950ee8;
         objectAtIndex_off = 0x11ae518;
+        isMoving_off = 0x90a310;
     }
 
     // hook
@@ -89,5 +101,11 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + objectAtIndex_off),
                                   (void *) new_objectAtIndex,
                                   (void **) &orig_objectAtIndex);
+    }
+
+    if (isMoving_off) {
+        shadowhook_hook_func_addr((void *) (sobase + isMoving_off),
+                                  (void *) new_isMoving,
+                                  (void **) &orig_isMoving);
     }
 }

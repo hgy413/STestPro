@@ -73,10 +73,14 @@ HOOK_DEF(void, nodeToParentTransform, Gl_type *Transform_out, u_long node_v, cha
     }
 }
 
-HOOK_DEF(void, nodeToWorldTransform, Gl_type *Transform, u_long PlaygroundNode) {
+HOOK_DEF(void, nodeToWorldTransform, Gl_type *Transform, u_long PlaygroundNode, char** a3) {
     cheto->mCGF->nodeToWorldTransform(Transform, PlaygroundNode);
-    RLOGE("nodeToWorldTransform:PlaygroundNode:0x%08lx, Transform:[%f--%f--%f--%f--%f--%f]",
-          PlaygroundNode, Transform[0], Transform[1], Transform[2], Transform[3], Transform[4], Transform[5]);
+    u_long table_v = cheto->mCGF->table();
+    safe_read(u_long, mPlaygroundNode, table_v, cheto->mCGF->mCGD->table_mPlaygroundNode_off);
+    if (mPlaygroundNode == PlaygroundNode) {
+        RLOGE("nodeToWorldTransform:PlaygroundNode:0x%08lx[0x%08lx], Transform:[%f--%f--%f--%f--%f--%f]",
+              PlaygroundNode, mPlaygroundNode, Transform[0], Transform[1], Transform[2], Transform[3], Transform[4], Transform[5]);
+    }
 }
 
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {

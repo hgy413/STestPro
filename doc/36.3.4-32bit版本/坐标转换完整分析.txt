@@ -55,3 +55,37 @@ nodeToWorldTransform
 convertToGL
 
 
+
+我们先来自实现
+nodeToWorldTransform
+
+
+int __fastcall initWithNumber_settings_(int a1, int a2, int a3, int a4)
+{
+  int (__fastcall *v7)(int, char **); // r0
+  int v8; // r4
+  int (__fastcall *ClassFunc)(); // r0
+  int (__fastcall *v10)(); // r0
+  double v11; // r0
+  int (__fastcall *v12)(); // r0
+  __int64 v13; // d8
+  int (__fastcall *v14)(); // r0
+  int v16[2]; // [sp+4h] [bp-2Ch] BYREF
+
+  v16[1] = (int)off_16B2454[0];
+  v16[0] = a1;
+  v7 = (int (__fastcall *)(int, char **))sub_11A69E0(v16, &off_16B255C);
+  v8 = v7(a1, &off_16B255C);
+  if ( v8 )
+  {
+    ClassFunc = getClassFunc(a4, off_16B25A4);
+    *(_DWORD *)(v8 + 0x64) = ((int (__fastcall *)(int, char **))ClassFunc)(a4, off_16B25A4);
+    *(_DWORD *)(v8 + 0x58) = a3;
+    if ( a4 )
+    {
+      v10 = getClassFunc(a4, of_radius);
+      v11 = COERCE_DOUBLE(((__int64 (__fastcall *)(int, char **))v10)(a4, of_radius));
+      *(double *)(v8 + 0x40) = v11;
+      *(double *)(v8 + 0x48) = pow(v11, 3.0) * 4.1887902;
+      v12 = getClassFunc(a4, of_mass);
+      v13 = ((__int64 (__fastcall *)(int, char **))v12)(a4, of_mass);

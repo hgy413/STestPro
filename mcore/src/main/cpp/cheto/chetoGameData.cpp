@@ -30,6 +30,13 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     table_off = 0x2C4;// getTable
 
     /*
+.data:0188C7FC 97 B3 70 00                                   DCD aMplaygroundnod     ; "mPlaygroundNode"
+.data:0188C800 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:0188C804 94 02 00 00                                   DCD stru_290.st_value
+     * */
+    table_mPlaygroundNode_off = 0x294;
+
+    /*
 .data:016B2330 5C 61 72 00                                   DCD aPosition           ; "position"
 .data:016B2334 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
 .data:016B2338 08 00 00 00                                   DCD 8

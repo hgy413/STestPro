@@ -109,16 +109,16 @@ void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNo
         nodeToParentTransform(parent_transform, i); // 使用父节点i，而非mPlaygroundNode
 
         // 1.000000, 0.000000, -0.000000, 1.000000, 0.000000, 0.000000
-        RLOGE("parent_transform with i: %f, %f, %f, %f, %f, %f",
-              parent_transform[0], parent_transform[1], parent_transform[2],
-              parent_transform[3], parent_transform[4], parent_transform[5]);
-
-        // 使用mPlaygroundNode作为节点再次调用并打印结果
-        Gl_type new_parent_transform[6] = {0.0};
-        nodeToParentTransform(new_parent_transform, PlaygroundNode);
-        RLOGE("parent_transform with PlaygroundNode: %f, %f, %f, %f, %f, %f",
-              new_parent_transform[0], new_parent_transform[1], new_parent_transform[2],
-              new_parent_transform[3], new_parent_transform[4], new_parent_transform[5]);
+//        RLOGE("parent_transform with i: %f, %f, %f, %f, %f, %f",
+//              parent_transform[0], parent_transform[1], parent_transform[2],
+//              parent_transform[3], parent_transform[4], parent_transform[5]);
+//
+//        // 使用mPlaygroundNode作为节点再次调用并打印结果
+//        Gl_type new_parent_transform[6] = {0.0};
+//        nodeToParentTransform(new_parent_transform, PlaygroundNode);
+//        RLOGE("parent_transform with PlaygroundNode: %f, %f, %f, %f, %f, %f",
+//              new_parent_transform[0], new_parent_transform[1], new_parent_transform[2],
+//              new_parent_transform[3], new_parent_transform[4], new_parent_transform[5]);
 
         // 计算复合变换
         node_sub(

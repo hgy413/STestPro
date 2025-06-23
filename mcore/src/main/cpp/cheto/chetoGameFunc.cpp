@@ -106,7 +106,7 @@ void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNo
 
         // 获取父节点的变换
         Gl_type parent_transform[6] = {0.0};
-        nodeToParentTransform(parent_transform, i); // 使用父节点i，而非mPlaygroundNode
+        nodeToParentTransform(parent_transform, i); // 使用父节点i，而非mPlaygroundNode, 特别注意，carrom中这里传了 mPlaygroundNode
 
         // 1.000000, 0.000000, -0.000000, 1.000000, 0.000000, 0.000000
 //        RLOGE("parent_transform with i: %f, %f, %f, %f, %f, %f",

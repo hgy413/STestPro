@@ -1,4 +1,5 @@
 #include "chetoGameFunc.h"
+#include "core/log.h"
 
 chetoGameFunc::chetoGameFunc(chetoCalc* calc) : chetoGameFixFunc(calc) {
     mCGD = new chetoGameData();
@@ -64,13 +65,80 @@ u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
 }
 
 // 坐标系
+void chetoGameFunc::node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_type A2, Gl_type A3,
+                             Gl_type A4, Gl_type A5,
+                             Gl_type B0, Gl_type B1, Gl_type B2, Gl_type B3, Gl_type B4,
+                             Gl_type B5) {
+    *Transform_out = (A0 * B0) + (A1 * B2);
+    Transform_out[1] = (A0 * B1) + (A1 * B3);
+    Transform_out[2] = (A2 * B0) + (A3 * B2);
+    Transform_out[3] = (A2 * B1) + (A3 * B3);
+    Transform_out[4] = B4 + ((A4 * B0) + (A5 * B2));
+    Transform_out[5] = B5 + ((A4 * B1) + (A5 * B3));
+}
+
+void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode) {
+    // 从打印来看，实际函数 可能传入tableContainer_v，也可能传入其他
+    if (PlaygroundNode) {
+        // 获取当前节点的变换
+        nodeToParentTransform(Transform, PlaygroundNode);
+    } else {
+        // 初始化为零矩阵
+        Transform[0] = 0.0;
+        Transform[1] = 0.0;
+        Transform[2] = 0.0;
+        Transform[3] = 0.0;
+        Transform[4] = 0.0;
+        Transform[5] = 0.0;
+        return;
+    }
+    // 遍历父节点链
+    for (u_long i = *(u_long *) (mCGD->_parent_off + PlaygroundNode); isValidPtr(i);
+         i = *(u_long *) (mCGD->_parent_off + i)) { // 对应 parent 0xbe0ad8 这个函数
+        // 保存当前变换
+        Gl_type temp[6];
+        temp[0] = Transform[0];
+        temp[1] = Transform[1];
+        temp[2] = Transform[2];
+        temp[3] = Transform[3];
+        temp[4] = Transform[4];
+        temp[5] = Transform[5];
+
+        // 获取父节点的变换
+        Gl_type parent_transform[6] = {0.0};
+        nodeToParentTransform(parent_transform, i); // 使用父节点i，而非mPlaygroundNode
+
+        // 1.000000, 0.000000, -0.000000, 1.000000, 0.000000, 0.000000
+        RLOGE("parent_transform with i: %f, %f, %f, %f, %f, %f",
+              parent_transform[0], parent_transform[1], parent_transform[2],
+              parent_transform[3], parent_transform[4], parent_transform[5]);
+
+        // 使用mPlaygroundNode作为节点再次调用并打印结果
+        Gl_type new_parent_transform[6] = {0.0};
+        nodeToParentTransform(new_parent_transform, PlaygroundNode);
+        RLOGE("parent_transform with PlaygroundNode: %f, %f, %f, %f, %f, %f",
+              new_parent_transform[0], new_parent_transform[1], new_parent_transform[2],
+              new_parent_transform[3], new_parent_transform[4], new_parent_transform[5]);
+
+        // 计算复合变换
+        node_sub(
+                Transform,
+                temp[0], temp[1], temp[2], temp[3], temp[4], temp[5],
+                parent_transform[0], parent_transform[1], parent_transform[2],
+                parent_transform[3], parent_transform[4], parent_transform[5]
+        );
+    }
+}
+
 void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v) {
     Gl_type *_Transform = 0;
     if (!isValidPtr(node_v)) {
         return;
     }
     if (*(unsigned char *) (node_v + mCGD->_isTransformDirty_off)) {
-        //
+        u_long (*nodeToParentTransform_func)(Gl_type *Transform_out, u_long node_v, u_long unused);
+        *(u_long *) (&nodeToParentTransform_func) = (u_long) (mCGD->sobase + 0x12984e0);
+        nodeToParentTransform_func(Transform_out, node_v, 0);
     } else {
         _Transform = (Gl_type *) (node_v + mCGD->_transform_off);
         if (isValidPtr((u_long) _Transform)) {
@@ -83,7 +151,6 @@ void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v)
         }
     }
 }
-
 
 // 自实现
 double chetoGameFunc::cc_time(u_long collision) {

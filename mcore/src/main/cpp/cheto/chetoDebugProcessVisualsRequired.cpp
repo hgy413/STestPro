@@ -73,6 +73,12 @@ HOOK_DEF(void, nodeToParentTransform, Gl_type *Transform_out, u_long node_v, cha
     }
 }
 
+HOOK_DEF(void, nodeToWorldTransform, Gl_type *Transform, u_long PlaygroundNode) {
+    cheto->mCGF->nodeToWorldTransform(Transform, PlaygroundNode);
+    RLOGE("nodeToWorldTransform:PlaygroundNode:0x%08lx, Transform:[%f--%f--%f--%f--%f--%f]",
+          PlaygroundNode, Transform[0], Transform[1], Transform[2], Transform[3], Transform[4], Transform[5]);
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -86,6 +92,7 @@ u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
 u_long nodeToParentTransform_off = 0;
+u_long nodeToWorldTransform_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -95,7 +102,8 @@ void chetoDebugProcessVisualsRequired::hook() const {
         objectAtIndex_off = 0x11ae518;
         isMoving_off = 0x90a310;
         isMovingOrSpinning_off = 0x90a340;
-        nodeToParentTransform_off = 0x12984e0;
+        //nodeToParentTransform_off = 0x12984e0;
+        nodeToWorldTransform_off = 0x12988f4;
     }
 
     // hook
@@ -142,5 +150,9 @@ void chetoDebugProcessVisualsRequired::hook() const {
                                   (void **) &orig_nodeToParentTransform);
     }
 
-
+    if (nodeToWorldTransform_off) {
+        shadowhook_hook_func_addr((void *) (sobase + nodeToWorldTransform_off),
+                                  (void *) new_nodeToWorldTransform,
+                                  (void **) &orig_nodeToWorldTransform);
+    }
 }

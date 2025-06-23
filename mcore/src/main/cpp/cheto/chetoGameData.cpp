@@ -45,6 +45,8 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
 
     //
     _transform_off = 0x1a8;
+    _position_off = 0x1d8;
+    _parent_off = 0x1fc;
     /*
 .data:01987CE4 15 33 70 00                                   DCD aIstransformdir     ; "_isTransformDirty"
 .data:01987CE8 4A A2 78 00                                   DCD aC_2                ; "c"

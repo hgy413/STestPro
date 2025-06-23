@@ -63,6 +63,28 @@ u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
     return 0;
 }
 
+// 坐标系
+void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v) {
+    Gl_type *_Transform = 0;
+    if (!isValidPtr(node_v)) {
+        return;
+    }
+    if (*(unsigned char *) (node_v + mCGD->_isTransformDirty_off)) {
+        //
+    } else {
+        _Transform = (Gl_type *) (node_v + mCGD->_transform_off);
+        if (isValidPtr((u_long) _Transform)) {
+            Transform_out[0] = _Transform[0];
+            Transform_out[1] = _Transform[1];
+            Transform_out[2] = _Transform[2];
+            Transform_out[3] = _Transform[3];
+            Transform_out[4] = _Transform[4];
+            Transform_out[5] = _Transform[5];
+        }
+    }
+}
+
+
 // 自实现
 double chetoGameFunc::cc_time(u_long collision) {
     if (isValidPtr(collision)) {

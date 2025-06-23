@@ -20,6 +20,9 @@ public:
 
     u_long countByEnumeratingWithState(u_long a1, u_long* result);
 
+    // 坐标转换，sub命名以carrom_6.0.8坐标命名
+    void nodeToParentTransform(Gl_type *Transform_out, u_long node_v);
+
     // 自实现
     double cc_time(u_long collision);
     u_long cc_objectAtIndex(u_long a1, int index);

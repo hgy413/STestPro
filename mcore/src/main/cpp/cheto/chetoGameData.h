@@ -31,6 +31,10 @@ public:
     u_long Ball_modified_off = 0;
     u_long Ball_movable_off = 0;
 
+    // transform
+    u_long _transform_off = 0;
+    u_long _isTransformDirty_off = 0;
+
 public:
     bool mIsInit = false;
 

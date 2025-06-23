@@ -65,6 +65,14 @@ HOOK_DEF(bool, isMovingOrSpinning, u_long a1, char** a2) {
     return ret;
 }
 
+HOOK_DEF(void, nodeToParentTransform, Gl_type *Transform_out, u_long node_v, char** a3) {
+    if (*(unsigned char *) (node_v + cheto->mCGF->mCGD->_isTransformDirty_off)) {
+        orig_nodeToParentTransform(Transform_out, node_v, a3);
+    } else {
+        cheto->mCGF->nodeToParentTransform(Transform_out, node_v);
+    }
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -77,6 +85,7 @@ u_long time_off = 0;
 u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
+u_long nodeToParentTransform_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -86,6 +95,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         objectAtIndex_off = 0x11ae518;
         isMoving_off = 0x90a310;
         isMovingOrSpinning_off = 0x90a340;
+        nodeToParentTransform_off = 0x12984e0;
     }
 
     // hook
@@ -125,4 +135,12 @@ void chetoDebugProcessVisualsRequired::hook() const {
                                   (void *) new_isMovingOrSpinning,
                                   (void **) &orig_isMovingOrSpinning);
     }
+
+    if (nodeToParentTransform_off) {
+        shadowhook_hook_func_addr((void *) (sobase + nodeToParentTransform_off),
+                                  (void *) new_nodeToParentTransform,
+                                  (void **) &orig_nodeToParentTransform);
+    }
+
+
 }

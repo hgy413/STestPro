@@ -43,6 +43,15 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_modified_off = 0x60;
     Ball_movable_off = 0x61;
 
+    //
+    _transform_off = 0x1a8;
+    /*
+.data:01987CE4 15 33 70 00                                   DCD aIstransformdir     ; "_isTransformDirty"
+.data:01987CE8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:01987CEC 4C 02 00 00                                   DCD stru_240.st_info
+     */
+    _isTransformDirty_off = 0x24c;
+
 
     mIsInit = true;
     cheto->mDebug->hookSys();

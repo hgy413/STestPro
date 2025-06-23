@@ -1,0 +1,57 @@
+参考carrom或8 ball的坐标系
+
+1.carrom分析
+假定传入0, 0坐标，会转换成：
+Gl_type visualTableOrigin[2] = {0.0f, 0.0f};
+mCGF->visualTableOrigin(visualTableOrigin);
+
+float pts_gl[2] = {0, 0};
+mCGF->TableNode_Positon_2_GL_Position(&pts_gl[0], &pts_gl[1],
+									  0,
+									  0,
+									  visualTableOrigin[0], visualTableOrigin[1]);
+RLOGE("visualTableOrigin: %f, %f", visualTableOrigin[0], visualTableOrigin[1]);
+RLOGE("pts_gl: %f, %f", pts_gl[0], pts_gl[1]);
+float pts_screen[2] = {-1, -1};
+mCGF->GL_Positon_2_Screen_Position(&pts_screen[0], &pts_screen[1], pts_gl[0],
+								   pts_gl[1], mWidth, mHeight);
+RLOGE("pts_screen: %f, %f", pts_screen[0], pts_screen[1]);  
+
+日志如下：
+// lucky
+visualTableOrigin: 270.000000, 570.500000
+pts_gl: 270.000000, 570.500000
+mWidth: 1080.000000, mHeight: 2282.000000
+pts_screen: 540.000000, 1141.000000
+
+570.5 * 4 = 2282， 2282 / 2 = 1141
+
+// 练习和网络桌
+visualTableOrigin: 270.000000, 559.090027
+pts_gl: 270.000000, 559.090027
+mWidth: 1080.000000, mHeight: 2282.000000
+pts_screen: 540.000000, 1118.180054
+
+559.090027 * 4 = 2236.360108, 2236.360108/ 2 = 1118.180054
+
+所以关键是得到 visualTableOrigin，内部还有个  float visualRotation_v = visualRotation();
+
+以18.2.0-beta2--arm32为例：
+2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  visualTableOrigin: 270.000000, 599.890015
+2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  pts_gl: 270.000000, 599.890015
+2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  mWidth: 1080.000000, mHeight: 2282.000000
+2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  pts_screen: 540.000000, 1199.780151
+
+
+我们试着一步步替换
+convertToWorldSpace_ 0x01336B90
+
+尝试hook convertToWorldSpace_End, 在table中查看它的调用栈：
+calculateViewInWorld
+
+nodeToWorldTransform
+
+
+convertToGL
+
+

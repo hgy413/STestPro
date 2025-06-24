@@ -169,6 +169,16 @@ void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long Playgroun
                WorldTransform[5]);
 }
 
+void chetoGameFunc::GL_Positon_2_Screen_Position(float *Screen_x, float *Screen_y,
+                                                 float Gl_X, float Gl_Y,
+                                                 float Screen_width, float Screen_height) {
+    safe_read(Gl_type, GL_width, mCGD->sobase, mCGD->GL_width_off);
+    safe_read(Gl_type, GL_height, mCGD->sobase, mCGD->GL_height_off);
+
+    *Screen_x = Gl_X / GL_width * Screen_width;
+    *Screen_y = (Gl_Y / GL_height * Screen_height);
+}
+
 // 自实现
 double chetoGameFunc::cc_time(u_long collision) {
     if (isValidPtr(collision)) {

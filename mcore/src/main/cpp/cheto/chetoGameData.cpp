@@ -51,6 +51,8 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_movable_off = 0x61;
 
     //
+    GL_width_off = 0x19ABBBC;
+    GL_height_off = GL_width_off + 0x4;
     _transform_off = 0x1a8;
     _position_off = 0x1d8;
     _parent_off = 0x1fc;

@@ -35,6 +35,8 @@ public:
     u_long Ball_movable_off = 0;
 
     // transform
+    u_long GL_width_off  = 0;
+    u_long GL_height_off = 0;
     u_long _transform_off = 0;
     u_long _position_off = 0;
     u_long _parent_off = 0;

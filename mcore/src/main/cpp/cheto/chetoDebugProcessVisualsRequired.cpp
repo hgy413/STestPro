@@ -92,6 +92,13 @@ HOOK_DEF(void, convertToWorldSpace, Gl_type *World_positon, u_long PlaygroundNod
 //        callstackLogcat(ANDROID_LOG_WARN, "convertToWorldSpace");
         RLOGE("convertToWorldSpace:PlaygroundNode:0x%08lx[0x%08lx], World_positon:[%f--%f], Table_X:%f, Table_Y:%f",
               PlaygroundNode, mPlaygroundNode, World_positon[0], World_positon[1], Table_X, Table_Y);
+
+        Gl_type Screen_position[2] = {0.0};
+        cheto->mCGF->GL_Positon_2_Screen_Position(&Screen_position[0], &Screen_position[1],
+                                                  World_positon[0], World_positon[1],
+                                                  cheto->mWidth,
+                                                  cheto->mHeight);
+        RLOGE("convertToWorldSpace:Screen_position:[%f--%f]", Screen_position[0], Screen_position[1]);
     }
 }
 

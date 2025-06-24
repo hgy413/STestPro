@@ -7,11 +7,16 @@ chetoCalc::chetoCalc(double width, double height) {
 
     //
     mCGF = new chetoGameFunc(this);
+    mBK = new chetoCalcBackUp();
     mDebug = new chetoDebug(this);
+
+    mTableBD = new chetoNativeBall();
+    mScreenBD = new chetoNativeBall();
 }
 
 chetoCalc::~chetoCalc() {
     delete mCGF;
+    delete mBK;
     delete mDebug;
 }
 

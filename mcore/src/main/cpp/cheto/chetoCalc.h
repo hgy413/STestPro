@@ -4,6 +4,8 @@
 #include "chetoGameData.h"
 #include "chetoGameFunc.h"
 #include "chetoDebug.h"
+#include "chetoNativeBall.h"
+#include "chetoCalcBackUp.h"
 
 class chetoCalc {
 public:
@@ -15,7 +17,11 @@ public:
 
 public:
     chetoGameFunc* mCGF;
+    chetoCalcBackUp* mBK;
     chetoDebug* mDebug;
+
+    chetoNativeBall* mTableBD;
+    chetoNativeBall* mScreenBD;
 
     double mWidth;
     double mHeight;

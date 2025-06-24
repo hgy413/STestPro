@@ -30,6 +30,15 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     table_off = 0x2C4;// getTable
 
     /*
+通过 ballPositionInPoints 定位到
+int *sub_133F2F4()
+{
+  return &dword_1A7F3F4;
+}
+     * */
+    key_add_off = 0x1A7F3F4;
+
+    /*
 .data:0188C7FC 97 B3 70 00                                   DCD aMplaygroundnod     ; "mPlaygroundNode"
 .data:0188C800 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
 .data:0188C804 94 02 00 00                                   DCD stru_290.st_value

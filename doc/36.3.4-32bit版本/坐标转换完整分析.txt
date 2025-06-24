@@ -46,6 +46,27 @@ pts_screen: 540.000000, 1118.180054
 nodeToWorldTransform
 发现使用的是 mPlaygroundNode，也就是它用的是carrom的旧方案转换
 
+再自实现 convertToWorldSpace，查看它是 mPlaygroundNode 的调用栈
+W  #03 pc 00f358c3  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+W  #04 pc 00f35807  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+W  #05 pc 009c1c33  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+E  convertToWorldSpace:PlaygroundNode:0xe26b57d8[0xe26b57d8], World_positon:[474.264618--204.829102], Table_X:136.190552, Table_Y:67.829102
+E  convertToWorldSpace:Screen_position:[1600.643188--691.298218]
+
+W  #03 pc 00f358c3
+-->
+int __fastcall ballPositionInPoints_(float *World_positon, int table, int a3, int a4)
++8是球的x坐标,0x10是球y坐标，然后根据v8, v10的不同转换成当前table的坐标，再调用 convertToWorldSpace转换成游戏世界坐标，最后从游戏世界坐标转换成屏幕坐标
+
+#04 pc 00f35807 
+-->
+int __fastcall ballPositionInPointsWithBallIndex_(float *World_positon, int table, int a3, int index)
+
+
+int *sub_133F2F4()
+{
+  return &dword_1A7F3F4;
+}
 
 
 

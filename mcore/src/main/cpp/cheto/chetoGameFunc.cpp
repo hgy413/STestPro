@@ -1,4 +1,5 @@
 #include "chetoGameFunc.h"
+#include "chetoCalc.h"
 #include "core/log.h"
 
 chetoGameFunc::chetoGameFunc(chetoCalc* calc) : chetoGameFixFunc(calc) {
@@ -238,4 +239,30 @@ bool chetoGameFunc::cc_isMovingOrSpinning(u_long ball) {
 
     // 任一速度或前两个自旋分量不为0，即认为球在运动
     return true;
+}
+
+void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball) {
+    double ballPositionX = *(double *)(ball + mCGD->Ball_position_off);
+    double ballPositionY = *(double *)(ball + mCGD->Ball_position_off + 8);
+    int number = *(int *)(ball + mCGD->Ball_number_off);
+    safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
+    safe_read(u_long, playgroundNode, table_v, mCGD->table_mPlaygroundNode_off);
+    if (isValidPtr(playgroundNode)) {
+        double proportion = 1.7007874;
+        if (key == 1) {
+            proportion = 3.26689707;
+        }
+        Gl_type Table_X = ballPositionX * proportion;
+        Gl_type Table_Y = ballPositionY * proportion;
+        convertToWorldSpace(World_positon, playgroundNode, Table_X, Table_Y);
+    } else {
+        World_positon[0] = 0.0;
+        World_positon[1] = 0.0;
+    }
+    Gl_type Screen_position[2] = {0.0};
+    GL_Positon_2_Screen_Position(&Screen_position[0], &Screen_position[1],
+                                 World_positon[0], World_positon[1],
+                                 mCalc->mWidth,mCalc->mHeight);
+    RLOGE("cc_ballPositionInPoints:ballPosition[%d]:[%f--%f], key:%d, World_positon:[%f--%f], Screen_position:[%f--%f]",
+          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }

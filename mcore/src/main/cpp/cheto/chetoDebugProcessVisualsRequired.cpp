@@ -89,17 +89,13 @@ HOOK_DEF(void, convertToWorldSpace, Gl_type *World_positon, u_long PlaygroundNod
     u_long table_v = cheto->mCGF->table();
     safe_read(u_long, mPlaygroundNode, table_v, cheto->mCGF->mCGD->table_mPlaygroundNode_off);
     if (mPlaygroundNode == PlaygroundNode) {
-//        callstackLogcat(ANDROID_LOG_WARN, "convertToWorldSpace");
         RLOGE("convertToWorldSpace:PlaygroundNode:0x%08lx[0x%08lx], World_positon:[%f--%f], Table_X:%f, Table_Y:%f",
               PlaygroundNode, mPlaygroundNode, World_positon[0], World_positon[1], Table_X, Table_Y);
-
-        Gl_type Screen_position[2] = {0.0};
-        cheto->mCGF->GL_Positon_2_Screen_Position(&Screen_position[0], &Screen_position[1],
-                                                  World_positon[0], World_positon[1],
-                                                  cheto->mWidth,
-                                                  cheto->mHeight);
-        RLOGE("convertToWorldSpace:Screen_position:[%f--%f]", Screen_position[0], Screen_position[1]);
     }
+}
+
+HOOK_DEF(void, ballPositionInPoints, Gl_type *World_positon, u_long table_v, char** a3, u_long ball) {
+    cheto->mCGF->cc_ballPositionInPoints(World_positon, table_v, ball);
 }
 
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
@@ -117,6 +113,7 @@ u_long isMovingOrSpinning_off = 0;
 u_long nodeToParentTransform_off = 0;
 u_long nodeToWorldTransform_off = 0;
 u_long convertToWorldSpace_off = 0;
+u_long ballPositionInPoints_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -129,6 +126,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         //nodeToParentTransform_off = 0x12984e0;
         nodeToWorldTransform_off = 0x12988f4;
         convertToWorldSpace_off = 0x1298c50;
+        ballPositionInPoints_off = 0xf35820;
     }
 
     // hook
@@ -185,5 +183,11 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + convertToWorldSpace_off),
                                   (void *) new_convertToWorldSpace,
                                   (void **) &orig_convertToWorldSpace);
+    }
+
+    if (ballPositionInPoints_off) {
+        shadowhook_hook_func_addr((void *) (sobase + ballPositionInPoints_off),
+                                  (void *) new_ballPositionInPoints,
+                                  (void **) &orig_ballPositionInPoints);
     }
 }

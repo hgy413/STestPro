@@ -37,6 +37,7 @@ public:
     u_long cc_objectAtIndex(u_long a1, int index);
     bool cc_isMoving(u_long ball);
     bool cc_isMovingOrSpinning(u_long ball);
+    void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
 };
 
 

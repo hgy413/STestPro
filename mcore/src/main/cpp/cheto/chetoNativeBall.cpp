@@ -63,6 +63,7 @@ chetoBall::~chetoBall() {
 
 void chetoBall::reset() {
     mIndex = mNumber = -1; // 这里和8 ball不同，改为-1
+    mRadius = 0.0;
     for (int i = 0; i < mPts.size(); ++i) {
         delete mPts[i];
     }
@@ -82,6 +83,10 @@ cJSON* chetoBall::toJson() {
         cJSON_AddItemToArray(array_pts, mPts[i]->toJson());
     }
     cJSON_AddItemToObject(obj, "f", array_pts);
+
+    cJSON* item_radius = cJSON_CreateNumber(mRadius);
+    cJSON_AddItemToObject(obj, "g", item_radius);
+
     return obj;
 }
 
@@ -96,12 +101,14 @@ void chetoNativeBall::reset() {
     mBallCount = 0;
 }
 
-void chetoNativeBall::addPosition(int index, int number, double x, double y) {
+void chetoNativeBall::addPosition(int index, int number, double radius, double x, double y) {
     if (number >= 0 && number < 30 && index >= 0 && index < 30) { // 这里只能用30限制，因为可能mPuckCount还没初始化
         if (x != 0.0 || y != 0.0) { // 增加一层过滤
             mBalls[index].mIndex = index;
             mBalls[index].mNumber = number;
+            mBalls[index].mRadius = radius;
             mBalls[index].mPts.push_back(new chetoPoint(x, y));
+            //RLOGE("chetoNativeBall::addPosition: size:%d index:%d, number:%d, x:%f, y:%f", mBalls[index].mPts.size(), index, number, x, y);
         }
     }
 }

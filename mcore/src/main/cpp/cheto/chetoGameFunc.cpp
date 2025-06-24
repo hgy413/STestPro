@@ -191,9 +191,31 @@ void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long Playgroun
                WorldTransform[5]);
 }
 
-void chetoGameFunc::GL_Positon_2_Screen_Position(float *Screen_x, float *Screen_y,
-                                                 float Gl_X, float Gl_Y,
-                                                 float Screen_width, float Screen_height) {
+void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y) {
+    u_long table_v = table();
+    safe_read(u_long, playgroundNode, table_v, mCGD->table_mPlaygroundNode_off);
+    if (!isValidPtr(playgroundNode)) {
+        *GL_x = 0.0f;
+        *GL_y = 0.0f;
+        return;
+    }
+    safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
+    double proportion = 1.7007874;
+    if (key == 1) {
+        proportion = 3.26689707;
+    }
+    Gl_type Table_X = Node_x * proportion;
+    Gl_type Table_Y = Node_y * proportion;
+    Gl_type World_positon[2] = {0.0, 0.0};
+    convertToWorldSpace(World_positon, playgroundNode, Table_X, Table_Y);
+
+    *GL_x = World_positon[0];
+    *GL_y = World_positon[1];
+}
+
+void chetoGameFunc::GL_Positon_2_Screen_Position(Gl_type *Screen_x, Gl_type *Screen_y,
+                                                 Gl_type Gl_X, Gl_type Gl_Y,
+                                                 double Screen_width, double Screen_height) {
     safe_read(Gl_type, GL_width, mCGD->sobase, mCGD->GL_width_off);
     safe_read(Gl_type, GL_height, mCGD->sobase, mCGD->GL_height_off);
 

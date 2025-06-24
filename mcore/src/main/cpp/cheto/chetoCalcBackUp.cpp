@@ -24,6 +24,9 @@ double* chetoBkBall::getBallPosition() {
     return mPosition;
 }
 
+double chetoBkBall::getBallRadius() {
+    return mRadius;
+}
 
 chetoCalcBackUp::chetoCalcBackUp() {
     initCopy();

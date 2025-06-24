@@ -30,9 +30,9 @@ public:
     void nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode);
     void nodeToParentTransform(Gl_type *Transform_out, u_long node_v);
     void convertToWorldSpace(Gl_type *World_positon, u_long PlaygroundNode, Gl_type Table_X, Gl_type Table_Y);
-
-    void GL_Positon_2_Screen_Position(float *Screen_x, float *Screen_y, float Gl_X, float Gl_Y,
-                                      float Screen_width, float Screen_height);
+    void Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y);
+    void GL_Positon_2_Screen_Position(Gl_type *Screen_x, Gl_type *Screen_y, Gl_type Gl_X, Gl_type Gl_Y,
+                                      double Screen_width, double Screen_height);
 
     // 自实现
     double cc_time(u_long collision);

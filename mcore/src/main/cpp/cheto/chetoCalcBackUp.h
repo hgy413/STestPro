@@ -13,6 +13,7 @@ public:
 
     int getBallNumber();
     double* getBallPosition();
+    double getBallRadius();
 
 public:
     double mPosition[2];

@@ -44,13 +44,14 @@ public:
     int mIndex;                     // 在 mPuck中的索引
     int mNumber;                    // 球的编号
     std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
+    double mRadius;                 // 球的半径
 };
 
 class chetoNativeBall {
 public:
     chetoNativeBall();
     void reset();
-    void addPosition(int index, int number, double x, double y);
+    void addPosition(int index, int number, double radius, double x, double y);
     char* toJson(); // 注意外部要free
 
 public:

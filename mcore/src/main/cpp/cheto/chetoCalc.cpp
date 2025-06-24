@@ -103,7 +103,8 @@ void chetoCalc::exitLoop(u_long ret) {
 void chetoCalc::addBallPosition(chetoBkBallPtr ball, int index) {
     int number = ball->getBallNumber();
     double *position = ball->getBallPosition();
-    mTableBD->addPosition(index, number, position[0], position[1]);
+    double radius = ball->getBallRadius();
+    mTableBD->addPosition(index, number, radius, position[0], position[1]);
 }
 
 void chetoCalc::addAllBallPosition() {
@@ -114,7 +115,48 @@ void chetoCalc::addAllBallPosition() {
 }
 
 void chetoCalc::tableBD2ScreenBD() {
-    // todo
+    if (mWidth != 0.0f && mHeight != 0.0f && mCuePty->mIsCalcFinished) {
+        for (int i = 0; i < mBK->mCopyCount; ++i) {
+            mScreenBD->mBalls[i].reset(); // 只清 ball
+            double zeroPos[2] = {0.0, 0.0};
+            Gl_type zero_gl[2] = {0, 0};
+            mCGF->Table_Positon_2_GL_Position(&zero_gl[0], &zero_gl[1],
+                                              zeroPos[0],
+                                              zeroPos[1]);
+            Gl_type zero_screen[2] = {-1, -1};
+            mCGF->GL_Positon_2_Screen_Position(&zero_screen[0], &zero_screen[1], zero_gl[0],
+                                               zero_gl[1], mWidth, mHeight);
+            double radiusPos[2] = {0.0, mTableBD->mBalls[i].mRadius};
+            Gl_type radius_gl[2] = {0, 0};
+            mCGF->Table_Positon_2_GL_Position(&radius_gl[0], &radius_gl[1],
+                                              radiusPos[0],
+                                              radiusPos[1]);
+            Gl_type radius_screen[2] = {-1, -1};
+            mCGF->GL_Positon_2_Screen_Position(&radius_screen[0], &radius_screen[1], radius_gl[0],
+                                               radius_gl[1], mWidth, mHeight);
+            // 使用欧几里得距离计算半径，更准确地表示两点间距离,这样无论坐标系如何旋转或变换，都能正确计算出半径在屏幕上的实际大小
+            double ball_radius_screen = sqrt(pow(radius_screen[0] - zero_screen[0], 2) +
+                                 pow(radius_screen[1] - zero_screen[1], 2));
+            // ball[0]:[1141.000000--540.000000], radius:22.386597， radius2:22.386597
+            // ball[1]:[1141.000000--540.000000], radius:45.002808， radius2:45.002808
+//            RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f--%f], ball_radius_screen:%f",
+//                  mTableBD->mBalls[i].mIndex, zero_screen[0], zero_screen[1], ball_radius_screen);
+            for (int ptIndx = 0; ptIndx < mTableBD->mBalls[i].mPts.size(); ++ptIndx) {
+                Gl_type pts_gl[2] = {0, 0};
+                mCGF->Table_Positon_2_GL_Position(&pts_gl[0], &pts_gl[1],
+                                                  mTableBD->mBalls[i].mPts[ptIndx]->x,
+                                                  mTableBD->mBalls[i].mPts[ptIndx]->y);
+                Gl_type pts_screen[2] = {-1, -1};
+                mCGF->GL_Positon_2_Screen_Position(&pts_screen[0], &pts_screen[1], pts_gl[0],
+                                                   pts_gl[1], mWidth, mHeight);
+                mScreenBD->addPosition(mTableBD->mBalls[i].mIndex, mTableBD->mBalls[i].mNumber, ball_radius_screen,
+                                       pts_screen[0], pts_screen[1]);
+//                RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f][%f--%f]",
+//                      mTableBD->mBalls[i].mIndex, ball_radius_screen, pts_screen[0], pts_screen[1]);
+            }
+        }
+        mScreenBD->mBallCount = mTableBD->mBallCount = mBK->mCopyCount;
+    }
 }
 
 void chetoCalc::setScreenInfo(double width, double height) {
@@ -122,5 +164,9 @@ void chetoCalc::setScreenInfo(double width, double height) {
         RLOGE("cheto change screen:{%f-%f},{%f-%f}", mWidth, mHeight, width, height);
         mWidth = width;
         mHeight = height;
+        mScreenBD->reset();
+        if (mCuePty->mIsCalcFinished) { // 重新计算
+            tableBD2ScreenBD();
+        }
     }
 }

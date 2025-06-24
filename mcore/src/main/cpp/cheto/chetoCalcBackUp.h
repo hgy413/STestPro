@@ -11,6 +11,9 @@ public:
     chetoBkBall();
     void reset();
 
+    int getBallNumber();
+    double* getBallPosition();
+
 public:
     double mPosition[2];
     double mVelocity[2];

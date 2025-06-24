@@ -16,6 +16,14 @@ void chetoBkBall::reset() {
     mRadius = 0.0;
 }
 
+int chetoBkBall::getBallNumber() {
+    return mNumber;
+}
+
+double* chetoBkBall::getBallPosition() {
+    return mPosition;
+}
+
 
 chetoCalcBackUp::chetoCalcBackUp() {
     initCopy();

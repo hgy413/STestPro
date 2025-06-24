@@ -59,6 +59,11 @@ void chetoCalc::handleCollisionBeforeCond() {
 }
 
 u_long chetoCalc::handleCollisionBefore() {
+    if (!mIsAddFirstPositions) { // 首次添加坐标
+        addAllBallPosition();
+        mIsAddFirstPositions = true;
+    }
+
     usleep(1000 * 160); // 160 毫秒, 加个临时模拟计算时间吧
     return 1;//1表示成功
 }
@@ -69,7 +74,7 @@ bool chetoCalc::isCanCalcCore() {
         return !mCuePty->mIsCalcFinished;// 属性无变化
     }
 
-    exitLoop(2); // 中断退出
+    exitLoop(2); // 中断退出, 如果属性有变化，比如返回1，也会走到这里，所以不用担心mTableBD->reset()没被调用
     if (ret != 1) { // 自己的cue更新
         mScreenBD->reset();
         return false;
@@ -93,6 +98,23 @@ void chetoCalc::exitLoop(u_long ret) {
         //mScreenBD->reset();
         mIsAddFirstPositions = false;
     }
+}
+
+void chetoCalc::addBallPosition(chetoBkBallPtr ball, int index) {
+    int number = ball->getBallNumber();
+    double *position = ball->getBallPosition();
+    mTableBD->addPosition(index, number, position[0], position[1]);
+}
+
+void chetoCalc::addAllBallPosition() {
+    for (int i = 0; i < mBK->mCopyCount; ++i) {
+        chetoBkBallPtr ball = mBK->mCopyBallMap[i];
+        addBallPosition(ball, i);
+    }
+}
+
+void chetoCalc::tableBD2ScreenBD() {
+    // todo
 }
 
 void chetoCalc::setScreenInfo(double width, double height) {

@@ -26,6 +26,9 @@ public:
     void exitLoop(u_long ret);
 
 public:
+    void addBallPosition(chetoBkBallPtr ball, int index);
+    void addAllBallPosition();
+    void tableBD2ScreenBD();
     void setScreenInfo(double width, double height);
 
 public:

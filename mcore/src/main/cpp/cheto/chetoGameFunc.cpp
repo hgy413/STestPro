@@ -10,6 +10,18 @@ chetoGameFunc::~chetoGameFunc() {
     delete mCGD;
 }
 
+u_long chetoGameFunc::mainManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+    if (mCGD->mainManager_add_off != 0) {
+        safe_read(u_long, mainManager_v, mCGD->sobase, mCGD->mainManager_add_off)
+        return mainManager_v;
+    }
+
+    return 0;
+}
+
 u_long chetoGameFunc::gameManager() {
     if (!mCGD->mIsInit) {
         return 0;

@@ -18,6 +18,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     soname = so_name;
     RLOGE("initRemoteData sobase: 0x%lx, soname:%s", sobase, soname.c_str());
 
+    mainManager_add_off = 0x1A27380; // sharedMainManager
     gameManager_add_off = 0x1A1D350; // sharedGameplayManager
     getGlobalClass_fun_off = 0x11A4FE4;
     getClassFunc_fun_off = 0x11A6808;

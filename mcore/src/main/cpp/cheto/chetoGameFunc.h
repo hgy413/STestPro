@@ -10,6 +10,7 @@ public:
     chetoGameFunc(chetoCalc* calc);
     ~chetoGameFunc();
 
+    u_long mainManager();
     u_long gameManager();
 
     // table

@@ -177,7 +177,19 @@ void chetoGameFunc::GL_Positon_2_Screen_Position(float *Screen_x, float *Screen_
     safe_read(Gl_type, GL_height, mCGD->sobase, mCGD->GL_height_off);
 
     *Screen_x = Gl_X / GL_width * Screen_width;
+    // todo
+    /*
+在OpenGL到屏幕坐标转换中，通常需要考虑Y轴方向问题：
+OpenGL中Y轴通常向上为正
+屏幕坐标系中Y轴通常向下为正
+根据日志输出分析，目前你的实现假设原点和轴向已经对齐，这在某些情况下是正确的（如使用了正交投影）。  如果发现屏幕上物体位置不准确，可能需要修改Y轴计算：
+*Screen_y = Screen_height - (Gl_Y / GL_height * Screen_height);
+     * */
     *Screen_y = (Gl_Y / GL_height * Screen_height);
+//
+//    RLOGE("GL_Positon_2_Screen_Position:Gl_X:%f, Gl_Y:%f, GL_width:%f, GL_height:%f, "
+//          "Screen_width:%f, Screen_height:%f, Screen_x:%f, Screen_y:%f",
+//          Gl_X, Gl_Y, GL_width, GL_height, Screen_width, Screen_height, *Screen_x, *Screen_y);
 }
 
 // 自实现

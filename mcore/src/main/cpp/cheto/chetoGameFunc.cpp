@@ -32,6 +32,15 @@ u_long chetoGameFunc::table() {
     return 0;
 }
 
+u_long chetoGameFunc::balls() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
+        return balls_v;
+    }
+    return 0;
+}
+
 u_long chetoGameFunc::getGlobalClass(char* clzName) {
     u_long (*GetGlobalClass_func)(char*);
     *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);

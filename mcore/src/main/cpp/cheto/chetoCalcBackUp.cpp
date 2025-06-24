@@ -25,22 +25,80 @@ chetoCalcBackUp::~chetoCalcBackUp() {
     unInitCopy();
 }
 
+bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
+    chetoGameFunc* CGF = CALC->mCGF;
+    u_long balls_v = CGF->balls();
+    if (!isValidPtr(balls_v)) {
+        return false;
+    }
+
+    resetCopy();
+    u_long v20[16] = {0};
+    u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
+
+    if (count) {
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (!isValidPtr(ball)) {
+                    return false;
+                }
+                chetoBkBallPtr ptr = mCopyBallMap[i];
+                ptr->mIndex = i; // 快速记录
+                copy2ChetoBkBall(CALC, ptr, ball);
+                mCopyCount++;
+            }
+            count = CGF->countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+
+    // 在最后循环打印
+    if (CALC->mDebug->mIsEnableDebug) {
+        RLOGE("ccb--copyBalls start count:%d", mCopyCount);
+//        for (int i = 0; i < mCopyCount; ++i) {
+//            chetoBkBallPtr ptr = mCopyBallMap[i];
+//            RLOGE("ccb--copyBalls ball[%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
+//                  ptr->mNumber, ptr->mPosition[0], ptr->mPosition[1],
+//                  ptr->mVelocity[0], ptr->mVelocity[1],
+//                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2]);
+//        }
+    }
+    return true;
+}
+
+void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball) {
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    // 没有ptr->index
+    ptr->mNumber = *(int *) (ball + CGD->Ball_number_off);// number
+    ptr->mPosition[0] = *(double *) (ball + CGD->Ball_position_off);// position[0]
+    ptr->mPosition[1] = *(double *) (ball + CGD->Ball_position_off + 8);// position[1]
+    ptr->mVelocity[0] = *(double *) (ball + CGD->Ball_velocity_off);// velocity[0]
+    ptr->mVelocity[1] = *(double *) (ball + CGD->Ball_velocity_off + 8);// velocity[1]
+    ptr->mSpin[0] = *(double *) (ball + CGD->Ball_spin_off);// spin[0]
+    ptr->mSpin[1] = *(double *) (ball + CGD->Ball_spin_off + 8);// spin[1]
+    ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
+    ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
+}
+
 void chetoCalcBackUp::initCopy() {
     for (int i = 0; i < 30; ++i) {
         chetoBkBallPtr ptr = new chetoBkBall();
-        mPuckBallMap.insert(pair<int, chetoBkBallPtr>(i, ptr));
+        mCopyBallMap.insert(pair<int, chetoBkBallPtr>(i, ptr));
     }
+    mCopyCount = 0;
 }
 
 void chetoCalcBackUp::unInitCopy() {
-    for (map<int, chetoBkBallPtr>::iterator it = mPuckBallMap.begin(); it != mPuckBallMap.end(); it++) {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
         delete it->second;
     }
-    mPuckBallMap.clear();
+    mCopyBallMap.clear();
+    mCopyCount = 0;
 }
 
 void chetoCalcBackUp::resetCopy() {
-    for (map<int, chetoBkBallPtr>::iterator it = mPuckBallMap.begin(); it != mPuckBallMap.end(); it++) {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
         it->second->reset();
     }
+    mCopyCount = 0;
 }

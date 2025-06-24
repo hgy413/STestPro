@@ -54,6 +54,6 @@ public:
     char* toJson(); // 注意外部要free
 
 public:
-    chetoBall mPuck[30];            // 24个球的数据, 球的索引就是number
-    int mPuckCount;                 // 最多24个球，
+    chetoBall mBalls[30];            // 24个球的数据, 球的索引就是number
+    int mBallCount;                  // 最多24个球，
 };

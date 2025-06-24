@@ -28,12 +28,15 @@ public:
     chetoCalcBackUp();
     ~chetoCalcBackUp();
 
+    bool copyBalls(chetoCalc* CALC);
+    void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
+
 public:
     void initCopy();
     void unInitCopy();
     void resetCopy();
 
 public:
-    std::map<int, chetoBkBallPtr> mPuckBallMap;
-    int mPuckCount;
+    std::map<int, chetoBkBallPtr> mCopyBallMap;
+    int mCopyCount;
 };

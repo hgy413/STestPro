@@ -14,6 +14,7 @@ public:
 
     // table
     u_long table();
+    u_long balls(); // mBalls
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);

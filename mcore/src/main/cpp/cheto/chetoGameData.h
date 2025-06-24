@@ -21,10 +21,13 @@ public:
 
     u_long table_off = 0;
 
-    // 方案一, carrom旧方案
-    u_long table_mPlaygroundNode_off = 0;
     // pad
     u_long key_add_off = 0;
+
+    // Table
+    // 方案一, carrom旧方案
+    u_long table_mPlaygroundNode_off = 0;
+    u_long Table_mBalls_off = 0;
 
     // Ball
     u_long Ball_position_off = 0;

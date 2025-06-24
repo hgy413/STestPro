@@ -13,6 +13,11 @@ public:
     ~chetoCalc();
 
 public:
+    static void* s_routine_calc(void* arg);
+    void routine_calc();
+    virtual void routine_calc_ex();
+
+public:
     void setScreenInfo(double width, double height);
 
 public:

@@ -71,7 +71,7 @@ void callstackDump(int prio, const char *tag, void **buffer, size_t max) {
 }
 
 void callstackLogcat(int prio, const char* tag) {
-    const size_t max = 30; // 调用的层数
+    const size_t max = 5; // 调用的层数
     void *buffer[max];
     callstackDump(prio, tag, buffer, max);
 }

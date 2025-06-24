@@ -21,10 +21,13 @@ public:
     u_long countByEnumeratingWithState(u_long a1, u_long* result);
 
     // 坐标转换，sub命名以carrom_6.0.8坐标命名
+    Gl_type *convert_sub(Gl_type *result, Gl_type a2, Gl_type a3, Gl_type a4, Gl_type a5, Gl_type a6,
+                        Gl_type a7, Gl_type a8, Gl_type a9);
     void node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_type A2, Gl_type A3, Gl_type A4, Gl_type A5,
                   Gl_type B0, Gl_type B1, Gl_type B2, Gl_type B3, Gl_type B4, Gl_type B5);
     void nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode);
     void nodeToParentTransform(Gl_type *Transform_out, u_long node_v);
+    void convertToWorldSpace(Gl_type *World_positon, u_long PlaygroundNode, Gl_type Table_X, Gl_type Table_Y);
 
     // 自实现
     double cc_time(u_long collision);

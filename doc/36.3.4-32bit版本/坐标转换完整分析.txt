@@ -42,6 +42,13 @@ pts_screen: 540.000000, 1118.180054
 2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  mWidth: 1080.000000, mHeight: 2282.000000
 2025-06-23 11:13:31.196 11842-11979 CKingLib                pid-11842                            E  pts_screen: 540.000000, 1199.780151
 
+我们先来自实现
+nodeToWorldTransform
+发现使用的是 mPlaygroundNode，也就是它用的是carrom的旧方案转换
+
+
+
+
 
 我们试着一步步替换
 convertToWorldSpace_ 0x01336B90
@@ -56,8 +63,15 @@ convertToGL
 
 
 
-我们先来自实现
-nodeToWorldTransform
+
+
+
+
+
+
+
+
+
 
 
 int __fastcall initWithNumber_settings_(int a1, int a2, int a3, int a4)

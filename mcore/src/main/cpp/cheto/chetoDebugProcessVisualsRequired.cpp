@@ -78,8 +78,20 @@ HOOK_DEF(void, nodeToWorldTransform, Gl_type *Transform, u_long PlaygroundNode, 
     u_long table_v = cheto->mCGF->table();
     safe_read(u_long, mPlaygroundNode, table_v, cheto->mCGF->mCGD->table_mPlaygroundNode_off);
     if (mPlaygroundNode == PlaygroundNode) {
-        RLOGE("nodeToWorldTransform:PlaygroundNode:0x%08lx[0x%08lx], Transform:[%f--%f--%f--%f--%f--%f]",
-              PlaygroundNode, mPlaygroundNode, Transform[0], Transform[1], Transform[2], Transform[3], Transform[4], Transform[5]);
+//        callstackLogcat(ANDROID_LOG_WARN, "nodeToWorldTransform");
+//        RLOGE("nodeToWorldTransform1:PlaygroundNode:0x%08lx[0x%08lx], Transform:[%f--%f--%f--%f--%f--%f]",
+//              PlaygroundNode, mPlaygroundNode, Transform[0], Transform[1], Transform[2], Transform[3], Transform[4], Transform[5]);
+    }
+}
+
+HOOK_DEF(void, convertToWorldSpace, Gl_type *World_positon, u_long PlaygroundNode, char** a3, Gl_type Table_X, Gl_type Table_Y) {
+    cheto->mCGF->convertToWorldSpace(World_positon, PlaygroundNode, Table_X, Table_Y);
+    u_long table_v = cheto->mCGF->table();
+    safe_read(u_long, mPlaygroundNode, table_v, cheto->mCGF->mCGD->table_mPlaygroundNode_off);
+    if (mPlaygroundNode == PlaygroundNode) {
+//        callstackLogcat(ANDROID_LOG_WARN, "convertToWorldSpace");
+        RLOGE("convertToWorldSpace:PlaygroundNode:0x%08lx[0x%08lx], World_positon:[%f--%f], Table_X:%f, Table_Y:%f",
+              PlaygroundNode, mPlaygroundNode, World_positon[0], World_positon[1], Table_X, Table_Y);
     }
 }
 
@@ -97,6 +109,7 @@ u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
 u_long nodeToParentTransform_off = 0;
 u_long nodeToWorldTransform_off = 0;
+u_long convertToWorldSpace_off = 0;
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -108,6 +121,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         isMovingOrSpinning_off = 0x90a340;
         //nodeToParentTransform_off = 0x12984e0;
         nodeToWorldTransform_off = 0x12988f4;
+        convertToWorldSpace_off = 0x1298c50;
     }
 
     // hook
@@ -158,5 +172,11 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + nodeToWorldTransform_off),
                                   (void *) new_nodeToWorldTransform,
                                   (void **) &orig_nodeToWorldTransform);
+    }
+
+    if (convertToWorldSpace_off) {
+        shadowhook_hook_func_addr((void *) (sobase + convertToWorldSpace_off),
+                                  (void *) new_convertToWorldSpace,
+                                  (void **) &orig_convertToWorldSpace);
     }
 }

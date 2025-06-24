@@ -65,6 +65,13 @@ u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
 }
 
 // 坐标系
+Gl_type* chetoGameFunc::convert_sub(Gl_type *result, Gl_type a2, Gl_type a3, Gl_type a4, Gl_type a5, Gl_type a6,
+                                   Gl_type a7, Gl_type a8, Gl_type a9) {
+    *result = a8 + (Gl_type) ((Gl_type) (a2 * a4) + (Gl_type) (a3 * a6));
+    result[1] = a9 + (Gl_type) ((Gl_type) (a2 * a5) + (Gl_type) (a3 * a7));
+    return result;
+}
+
 void chetoGameFunc::node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_type A2, Gl_type A3,
                              Gl_type A4, Gl_type A5,
                              Gl_type B0, Gl_type B1, Gl_type B2, Gl_type B3, Gl_type B4,
@@ -150,6 +157,16 @@ void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v)
             Transform_out[5] = _Transform[5];
         }
     }
+}
+
+void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long PlaygroundNode, Gl_type Table_X, Gl_type Table_Y) {
+    Gl_type WorldTransform[6] = {0.0};
+    if (isValidPtr(PlaygroundNode)) {
+        nodeToWorldTransform(WorldTransform, PlaygroundNode);
+    }
+    convert_sub(World_positon, Table_X, Table_Y, WorldTransform[0],
+               WorldTransform[1], WorldTransform[2], WorldTransform[3], WorldTransform[4],
+               WorldTransform[5]);
 }
 
 // 自实现

@@ -5,6 +5,7 @@
 #include "chetoGameFunc.h"
 #include "chetoDebug.h"
 #include "chetoNativeBall.h"
+#include "chetoCueProperty.h"
 #include "chetoCalcBackUp.h"
 
 class chetoCalc {
@@ -17,11 +18,19 @@ public:
     void routine_calc();
     virtual void routine_calc_ex();
 
+    virtual void handleCollisionBeforeCond();
+    u_long handleCollisionBefore();
+
+    bool isCanCalcCore();
+    bool isCanCalc(); // 为真继续，为false执行还原，清空
+    void exitLoop(u_long ret);
+
 public:
     void setScreenInfo(double width, double height);
 
 public:
     chetoGameFunc* mCGF;
+    chetoCueProperty* mCuePty;
     chetoCalcBackUp* mBK;
     chetoDebug* mDebug;
 
@@ -30,6 +39,9 @@ public:
 
     double mWidth;
     double mHeight;
+
+    double mDeltaAllSecond = 0.0f;
+    bool mIsAddFirstPositions = false;
 };
 
 #endif // CHETO_CALC_H

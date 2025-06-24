@@ -7,6 +7,7 @@ chetoCalc::chetoCalc(double width, double height) {
 
     //
     mCGF = new chetoGameFunc(this);
+    mCuePty = new chetoCueProperty();
     mBK = new chetoCalcBackUp();
     mDebug = new chetoDebug(this);
 
@@ -19,6 +20,7 @@ chetoCalc::chetoCalc(double width, double height) {
 
 chetoCalc::~chetoCalc() {
     delete mCGF;
+    delete mCuePty;
     delete mBK;
     delete mDebug;
 }
@@ -39,9 +41,57 @@ void chetoCalc::routine_calc_ex() {
             usleep(1000 * 16);
             continue;
         }
-        mBK->copyBalls(this);
+        if (isCanCalc() && !mCuePty->mIsCalcFinished) {
+            handleCollisionBeforeCond();
+        } else {
+            usleep(1000 * 16); // 16 毫秒, 这个就是在属性变化时的间隔值
+        }
+    }
+}
 
-        usleep(1000 * 16);
+void chetoCalc::handleCollisionBeforeCond() {
+    if (mBK->copyBalls(this)) {
+        mDeltaAllSecond = 100.0f;
+        u_long ret = handleCollisionBefore();
+        // LOGE("cheto-handle:ret:%d", ret);
+        exitLoop(ret); // ret为0在exitLoop不处理
+    }
+}
+
+u_long chetoCalc::handleCollisionBefore() {
+    usleep(1000 * 160); // 160 毫秒, 加个临时模拟计算时间吧
+    return 1;//1表示成功
+}
+
+bool chetoCalc::isCanCalcCore() {
+    u_long ret = mCuePty->update(this, mCGF);
+    if (ret == 0) {
+        return !mCuePty->mIsCalcFinished;// 属性无变化
+    }
+
+    exitLoop(2); // 中断退出
+    if (ret != 1) { // 自己的cue更新
+        mScreenBD->reset();
+        return false;
+    }
+    return true;
+}
+
+bool chetoCalc::isCanCalc() {
+    bool canCalc = isCanCalcCore();
+    return canCalc;
+}
+
+void chetoCalc::exitLoop(u_long ret) {
+    if (ret == 1) { // 成功了
+        mCuePty->mIsCalcFinished = true; // 这个放前面，因为 tableBD2ScreenBD 内部判断了
+        tableBD2ScreenBD();
+        mIsAddFirstPositions = false;
+    } else if (ret == 2) { // 中断退出
+        mCuePty->mIsCalcFinished = false;
+        mTableBD->reset();
+        //mScreenBD->reset();
+        mIsAddFirstPositions = false;
     }
 }
 

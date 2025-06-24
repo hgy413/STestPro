@@ -1,0 +1,123 @@
+#include "chetoNativeBall.h"
+#include "core/log.h"
+
+chetoPoint::chetoPoint() {
+    reset();
+}
+
+chetoPoint::chetoPoint(double x, double y) {
+    this->x = x;
+    this->y = y;
+}
+
+void chetoPoint::setPoint(double x, double y) {
+    this->x = x;
+    this->y = y;
+}
+
+void chetoPoint::reset() {
+    x = y = 0.0;
+}
+
+cJSON* chetoPoint::toJson() {
+    cJSON* obj = cJSON_CreateObject();
+    cJSON* item_x = cJSON_CreateNumber(x);
+    cJSON* item_y = cJSON_CreateNumber(y);
+    cJSON_AddItemToObject(obj, "a", item_x);
+    cJSON_AddItemToObject(obj, "b", item_y);
+    return obj;
+}
+
+chetoRect::chetoRect() {
+    reset();
+}
+
+void chetoRect::setRect(double l, double t, double r, double b) {
+    left = l; top = t; right = r; bottom = b;
+}
+
+void chetoRect::reset() {
+    left = top = right = bottom = 0.0;
+}
+
+cJSON* chetoRect::toJson() {
+    cJSON* obj = cJSON_CreateObject();
+    cJSON* item_left = cJSON_CreateNumber(left);
+    cJSON* item_top = cJSON_CreateNumber(top);
+    cJSON* item_right = cJSON_CreateNumber(right);
+    cJSON* item_bottom = cJSON_CreateNumber(bottom);
+    cJSON_AddItemToObject(obj, "a", item_left);
+    cJSON_AddItemToObject(obj, "b", item_top);
+    cJSON_AddItemToObject(obj, "c", item_right);
+    cJSON_AddItemToObject(obj, "d", item_bottom);
+    return obj;
+}
+
+chetoBall::chetoBall() {
+    reset();
+}
+
+chetoBall::~chetoBall() {
+    reset();
+}
+
+void chetoBall::reset() {
+    mIndex = mNumber = -1; // 这里和8 ball不同，改为-1
+    for (int i = 0; i < mPts.size(); ++i) {
+        delete mPts[i];
+    }
+    mPts.clear();
+}
+
+cJSON* chetoBall::toJson() {
+    cJSON* obj = cJSON_CreateObject();
+    cJSON* item_index = cJSON_CreateNumber(mIndex);
+    cJSON* item_number = cJSON_CreateNumber(mNumber);
+
+    cJSON_AddItemToObject(obj, "a0", item_index);
+    cJSON_AddItemToObject(obj, "a", item_number);
+
+    cJSON* array_pts = cJSON_CreateArray();
+    for (int i = 0; i < mPts.size(); ++i) {
+        cJSON_AddItemToArray(array_pts, mPts[i]->toJson());
+    }
+    cJSON_AddItemToObject(obj, "f", array_pts);
+    return obj;
+}
+
+chetoNativeBall::chetoNativeBall() {
+    reset();
+}
+
+void chetoNativeBall::reset() {
+    for (int i = 0; i < 30; ++i) {
+        mPuck[i].reset();
+    }
+    mPuckCount = 0;
+}
+
+void chetoNativeBall::addPosition(int index, int number, double x, double y) {
+    if (number >= 0 && number < 30 && index >= 0 && index < 30) { // 这里只能用30限制，因为可能mPuckCount还没初始化
+        if (x != 0.0 || y != 0.0) { // 增加一层过滤
+            mPuck[index].mIndex = index;
+            mPuck[index].mNumber = number;
+            mPuck[index].mPts.push_back(new chetoPoint(x, y));
+        }
+    }
+}
+
+char* chetoNativeBall::toJson() {
+    cJSON* obj = cJSON_CreateObject();
+    cJSON* array_pucks = cJSON_CreateArray();
+    for (int i = 0; i < 30; ++i) {
+        cJSON_AddItemToArray(array_pucks, mPuck[i].toJson());
+    }
+    cJSON* item_puckCount = cJSON_CreateNumber(mPuckCount);
+
+    cJSON_AddItemToObject(obj, "a", array_pucks);
+    cJSON_AddItemToObject(obj, "b", item_puckCount);
+
+    char* out = cJSON_Print(obj);
+    cJSON_Delete(obj);
+    return out;
+}

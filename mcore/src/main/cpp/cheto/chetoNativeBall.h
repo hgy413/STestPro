@@ -1,0 +1,59 @@
+#pragma once
+
+#include <vector>
+#include "cJSON.h"
+
+
+class chetoPoint {
+public:
+    chetoPoint();
+    chetoPoint(double x, double y);
+    void setPoint(double x, double y);
+    void reset();
+    cJSON* toJson();
+
+public:
+    double x;
+    double y;
+};
+typedef chetoPoint* chetoPtr;
+
+class chetoRect {
+public:
+    chetoRect();
+    void setRect(double l, double t, double r, double b);
+    void reset();
+    cJSON* toJson();
+
+public:
+    double left;
+    double top;
+    double right;
+    double bottom;
+};
+
+// 用于上传给java的一个球数据
+class chetoBall {
+public:
+    chetoBall();
+    ~chetoBall();
+    void reset();
+    cJSON* toJson();
+
+public:
+    int mIndex;                     // 在 mPuck中的索引
+    int mNumber;                    // 球的编号
+    std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
+};
+
+class chetoNativeBall {
+public:
+    chetoNativeBall();
+    void reset();
+    void addPosition(int index, int number, double x, double y);
+    char* toJson(); // 注意外部要free
+
+public:
+    chetoBall mPuck[30];            // 24个球的数据, 球的索引就是number
+    int mPuckCount;                 // 最多24个球，
+};

@@ -90,6 +90,7 @@ int *sub_133F2F4()
     _isTransformDirty_off = 0x24c;
 
     // fun
+    isInGame_fun_off = 0xabfef0;
     getCurrentStateId_fun_off = 0x1192980;
 
 

@@ -83,9 +83,15 @@ u_long chetoGameFunc::getClassFunc(u_long a1, u_long funNameOffset) {
 }
 
 bool chetoGameFunc::isInGame() {
-    // 但好像不能直接hook isInGame替换，有时会崩掉
-    int stateId = getCurrentStateId();
-    return stateId == 4;
+    u_long mainManager_v = mainManager();
+    if (isValidPtr(mainManager_v)) {
+        if (mCGD->isInGame_fun_off != 0) {
+            bool (*isInGame_func)(u_long);
+            *(u_long *) (&isInGame_func) = (u_long) (mCGD->sobase + mCGD->isInGame_fun_off);
+            return isInGame_func(mainManager_v);
+        }
+    }
+    return false;
 }
 
 int chetoGameFunc::getCurrentStateId() {
@@ -95,7 +101,7 @@ int chetoGameFunc::getCurrentStateId() {
             int (*getCurrentStateId_func)(u_long);
             *(u_long *) (&getCurrentStateId_func) = (u_long) (mCGD->sobase + mCGD->getCurrentStateId_fun_off);
             int ret = getCurrentStateId_func(stateManager_v);
-            RLOGE("getCurrentStateId_func ret:%d", ret);
+            //RLOGE("getCurrentStateId_func ret:%d", ret);
             return ret;
         }
     }

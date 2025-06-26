@@ -1,6 +1,7 @@
 #include "sk_jni.h"
 #include "Aim.h"
 #include "chetoCalc.h"
+#include "mystack.h"
 
 void detachCurrentThread() {
     vm->DetachCurrentThread();
@@ -21,6 +22,10 @@ static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jstring hostApkPat
     g_hostPkgName = env->GetStringUTFChars(hostPackageName,NULL);
     g_appPkgName = env->GetStringUTFChars(appPackageName,NULL);
     g_pluginNativeLibraryDir = env->GetStringUTFChars(pluginNativeLibraryDir,NULL);
+
+    captureEmptySignal(ANDROID_LOG_ERROR, TAG);// 捕获空指针异常
+
+
 
 // 打开 hookAndroidVM 可以监听so加载，已确认可行，只是暂时没必要
     hookAndroidVM(env, javaMethods, appPackageName, isArt, apiLevel);

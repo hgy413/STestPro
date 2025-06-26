@@ -29,12 +29,15 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
         ) {
         u_long mainManager_v = cheto->mCGF->mainManager();
         u_long gameManager_v = cheto->mCGF->gameManager();
+        u_long stateManager_v = cheto->mCGF->stateManager();
         u_long table_v = cheto->mCGF->table();
         bool isInsert = true;
         if (mainManager_v !=0 && param == mainManager_v) {
             RLOGE("getClassFunc:param:%08x[mainManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (gameManager_v != 0 && param == gameManager_v) {
             RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else if (stateManager_v != 0 && param == stateManager_v) {
+            RLOGE("getClassFunc:param:%08x[stateManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (table_v != 0 && param == table_v) {
             RLOGE("getClassFunc:param:%08x[table_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else {

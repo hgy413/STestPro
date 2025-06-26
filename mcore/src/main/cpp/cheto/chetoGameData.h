@@ -50,6 +50,7 @@ public:
     u_long _isTransformDirty_off = 0;
 
     // fun
+    u_long isInGame_fun_off = 0;
     u_long getCurrentStateId_fun_off = 0;
 
 public:

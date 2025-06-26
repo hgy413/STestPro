@@ -94,6 +94,7 @@ int *sub_133F2F4()
     // fun
     isInGame_fun_off = 0xabfef0;
     getCurrentStateId_fun_off = 0x1192980;
+    getMenuStateId_fun_off = 0xb813f4; //有多个menuStateId,要注意区分
 
 
     mIsInit = true;

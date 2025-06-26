@@ -57,11 +57,31 @@ u_long chetoGameFunc::stateManager() {
     return 0;
 }
 
+int chetoGameFunc::getMenuStateId() {
+    u_long menuManager_v = menuManager();
+    if (isValidPtr(menuManager_v) && mCGD->getMenuStateId_fun_off != 0) { // 兼容旧版本
+        int (*getMenuStateId_func)(u_long a1);
+        *(u_long *) (&getMenuStateId_func) = (u_long) (mCGD->sobase + mCGD->getMenuStateId_fun_off);
+        return getMenuStateId_func(menuManager_v);
+    }
+
+    return 0; // 从 onBackButtonPressed_sub的switch来看，没有为0的处理
+}
+
 u_long chetoGameFunc::table() {
     u_long GameManager_v = gameManager();
     if (isValidPtr(GameManager_v)) {
         safe_read(u_long, table_v, GameManager_v, mCGD->table_off)
         return table_v;
+    }
+    return 0;
+}
+
+u_long chetoGameFunc::playgroundNode() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, playgroundNode_v, table_v, mCGD->Table_mPlaygroundNode_off)
+        return playgroundNode_v;
     }
     return 0;
 }
@@ -155,7 +175,7 @@ void chetoGameFunc::node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_
 
 void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode) {
     // 从打印来看，实际函数 可能传入tableContainer_v，也可能传入其他
-    if (PlaygroundNode) {
+    if (isValidPtr(PlaygroundNode)) {
         // 获取当前节点的变换
         nodeToParentTransform(Transform, PlaygroundNode);
     } else {
@@ -239,9 +259,8 @@ void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long Playgroun
 }
 
 void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y) {
-    u_long table_v = table();
-    safe_read(u_long, playgroundNode, table_v, mCGD->Table_mPlaygroundNode_off);
-    if (!isValidPtr(playgroundNode)) {
+    u_long playgroundNode_v = playgroundNode();
+    if (!isValidPtr(playgroundNode_v)) {
         *GL_x = 0.0f;
         *GL_y = 0.0f;
         return;
@@ -254,7 +273,7 @@ void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, do
     Gl_type Table_X = Node_x * proportion;
     Gl_type Table_Y = Node_y * proportion;
     Gl_type World_positon[2] = {0.0, 0.0};
-    convertToWorldSpace(World_positon, playgroundNode, Table_X, Table_Y);
+    convertToWorldSpace(World_positon, playgroundNode_v, Table_X, Table_Y);
 
     *GL_x = World_positon[0];
     *GL_y = World_positon[1];
@@ -349,15 +368,15 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
     double ballPositionY = *(double *)(ball + mCGD->Ball_position_off + 8);
     int number = *(int *)(ball + mCGD->Ball_number_off);
     safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
-    safe_read(u_long, playgroundNode, table_v, mCGD->Table_mPlaygroundNode_off);
-    if (isValidPtr(playgroundNode)) {
+    u_long playgroundNode_v = playgroundNode();
+    if (isValidPtr(playgroundNode_v)) {
         double proportion = 1.7007874;
         if (key == 1) {
             proportion = 3.26689707;
         }
         Gl_type Table_X = ballPositionX * proportion;
         Gl_type Table_Y = ballPositionY * proportion;
-        convertToWorldSpace(World_positon, playgroundNode, Table_X, Table_Y);
+        convertToWorldSpace(World_positon, playgroundNode_v, Table_X, Table_Y);
     } else {
         World_positon[0] = 0.0;
         World_positon[1] = 0.0;

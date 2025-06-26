@@ -15,14 +15,18 @@ public:
     u_long menuManager();
     u_long stateManager();
 
+    // menu
+    int getMenuStateId();
+
     // table
     u_long table();
+    u_long playgroundNode(); // mTableNode
     u_long balls(); // mBalls
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);
 
-    bool isInGame(); // 保证在对局中
+    bool isInGame(); // 保证在对局中，可能会崩，建议使用 getMenuStateId判断
     int getCurrentStateId();
 
     u_long countByEnumeratingWithState(u_long a1, u_long* result);

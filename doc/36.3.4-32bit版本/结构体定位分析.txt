@@ -578,3 +578,289 @@
 .data:0174B2BE 00                                            DCB    0
 .data:0174B2BF 00                                            DCB    0
 .data:0174B2C0 DE A2 78 00                                   DCD aMainmanager        ; "MainManager"
+
+
+6.MenuManager定位
+.data:0178B8B8 4D 00 00 00                   off_178B8B8     DCD dword_4C+1          ; DATA XREF: .data:0178BCC4↓o
+.data:0178B8BC E9 6B 70 00                                   DCD aMstatemanager      ; "mStateManager"
+.data:0178B8C0 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
+.data:0178B8C4 78 02 00 00                                   DCD stru_270.st_size
+.data:0178B8C8 3C 3B 71 00                                   DCD aMmenuhud           ; "mMenuHud"
+.data:0178B8CC 65 77 76 00                                   DCD aMainmenuhud_0      ; "@\"MainMenuHUD\""
+.data:0178B8D0 7C 02 00 00                                   DCD stru_270.st_info
+.data:0178B8D4 F3 D1 78 00                                   DCD aMmenuhudview       ; "mMenuHudView"
+.data:0178B8D8 1E 35 7D 00                                   DCD aMainmenuhudvie_0   ; "@\"MainMenuHUDView\""
+.data:0178B8DC 80 02 00 00                                   DCD stru_280
+.data:0178B8E0 28 BC 6F 00                                   DCD aMstateentries      ; "mStateEntries"
+.data:0178B8E4 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:0178B8E8 84 02 00 00                                   DCD stru_280.st_value
+.data:0178B8EC 0B 3D 7D 00                                   DCD aPreviousstate_0    ; "previousState"
+.data:0178B8F0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B8F4 88 02 00 00                                   DCD stru_280.st_size
+.data:0178B8F8 0F 86 70 00                                   DCD aMlastmainmenus     ; "mLastMainMenuState"
+.data:0178B8FC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B900 8C 02 00 00                                   DCD stru_280.st_info
+.data:0178B904 46 9C 7B 00                                   DCD aMrequestedauth     ; "mRequestedAuthenticationType"
+.data:0178B908 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B90C 90 02 00 00                                   DCD stru_290
+.data:0178B910 75 27 6A 00                                   DCD aLastappleuseri     ; "_lastAppleUserId"
+.data:0178B914 EC A5 74 00                                   DCD aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
+.data:0178B918 94 02 00 00                                   DCD stru_290.st_value
+.data:0178B91C E5 AE 6C 00                                   DCD aMlastmatchinfo     ; "mLastMatchInfo"
+.data:0178B920 E6 5D 69 00                                   DCD aMatchinfo_1        ; "@\"MatchInfo\""
+.data:0178B924 A0 02 00 00                                   DCD stru_2A0
+.data:0178B928 6C 5A 6E 00                                   DCD aMlastotherplay     ; "mLastOtherPlayerTournamentWinInfo"
+.data:0178B92C E6 5D 69 00                                   DCD aMatchinfo_1        ; "@\"MatchInfo\""
+.data:0178B930 A4 02 00 00                                   DCD stru_2A0.st_value
+.data:0178B934 45 3B 71 00                                   DCD aMtournamentsta_0   ; "mTournamentStartTier"
+.data:0178B938 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:0178B93C A8 02 00 00                                   DCD stru_2A0.st_size
+.data:0178B940 5A 3B 71 00                                   DCD aMtournamentsta_1   ; "mTournamentStartLevel"
+.data:0178B944 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:0178B948 B0 02 00 00                                   DCD stru_2B0
+.data:0178B94C 86 27 6A 00                                   DCD aMtournamentsta     ; "mTournamentStartCoins"
+.data:0178B950 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:0178B954 B8 02 00 00                                   DCD stru_2B0.st_size
+.data:0178B958 6F A5 7E 00                                   DCD aMtournamentsta_3   ; "mTournamentStartHasAwardTeam"
+.data:0178B95C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B960 C0 02 00 00                                   DCD stru_2C0
+.data:0178B964 EE E4 79 00                                   DCD aNotificationpo_1   ; "_notificationPopUp"
+.data:0178B968 32 71 68 00                                   DCD aNotificationpo     ; "@\"NotificationPopUp\""
+.data:0178B96C C4 02 00 00                                   DCD stru_2C0.st_value
+.data:0178B970 04 85 6B 00                                   DCD aMmessagepopup      ; "mMessagePopUp"
+.data:0178B974 0B 20 74 00                                   DCD aIcontextpopup_0    ; "@\"IconTextPopUp\""
+.data:0178B978 C8 02 00 00                                   DCD stru_2C0.st_size
+.data:0178B97C 1C 20 74 00                                   DCD aMmessagepopupq     ; "mMessagePopUpQueue"
+.data:0178B980 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0178B984 CC 02 00 00                                   DCD stru_2C0.st_info
+.data:0178B988 9D 54 6D 00                                   DCD aMcurrentsingle     ; "mCurrentSingleMatchTier"
+.data:0178B98C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B990 D0 02 00 00                                   DCD stru_2D0
+.data:0178B994 2E 4C 7F 00                                   DCD aMcurrenttourna     ; "mCurrentTournamentTier"
+.data:0178B998 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B99C D4 02 00 00                                   DCD stru_2D0.st_value
+.data:0178B9A0 8E 5A 6E 00                                   DCD aMgotoselecteds     ; "mGoToSelectedSingleMatchTier"
+.data:0178B9A4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9A8 D8 02 00 00                                   DCD stru_2D0.st_size
+.data:0178B9AC 74 77 76 00                                   DCD aMgotoselectedt     ; "mGoToSelectedTournamentTier"
+.data:0178B9B0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9B4 D9                                            DCB 0xD9
+.data:0178B9B5 02                                            DCB    2
+.data:0178B9B6 00                                            DCB    0
+.data:0178B9B7 00                                            DCB    0
+.data:0178B9B8 41 1F 77 00                                   DCD aEnterthroughgi     ; "_enterThroughGiftCenter"
+.data:0178B9BC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9C0 DA                                            DCB 0xDA
+.data:0178B9C1 02                                            DCB    2
+.data:0178B9C2 00                                            DCB    0
+.data:0178B9C3 00                                            DCB    0
+.data:0178B9C4 97 99 75 00                                   DCD aMawardfacebook     ; "mAwardFacebookBonus"
+.data:0178B9C8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9CC DB                                            DCB 0xDB
+.data:0178B9CD 02                                            DCB    2
+.data:0178B9CE 00                                            DCB    0
+.data:0178B9CF 00                                            DCB    0
+.data:0178B9D0 3B 10 78 00                                   DCD aMawardupgradeb     ; "mAwardUpgradeBonus"
+.data:0178B9D4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9D8 DC 02 00 00                                   DCD stru_2D0.st_info
+.data:0178B9DC 4F ED 7D 00                                   DCD aMawardfriendre     ; "mAwardFriendReferral"
+.data:0178B9E0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178B9E4 DD                                            DCB 0xDD
+.data:0178B9E5 02                                            DCB    2
+.data:0178B9E6 00                                            DCB    0
+.data:0178B9E7 00                                            DCB    0
+.data:0178B9E8 64 ED 7D 00                                   DCD aMloginbonus        ; "mLoginBonus"
+.data:0178B9EC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B9F0 E0 02 00 00                                   DCD stru_2E0
+.data:0178B9F4 22 86 70 00                                   DCD aMsinglematchti     ; "mSingleMatchTierSelected"
+.data:0178B9F8 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178B9FC E4 02 00 00                                   DCD stru_2E0.st_value
+.data:0178BA00 AB 99 75 00                                   DCD aMtournamenttie     ; "mTournamentTierSelected"
+.data:0178BA04 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BA08 E8 02 00 00                                   DCD stru_2E0.st_size
+.data:0178BA0C B5 54 6D 00                                   DCD aMfindingoppone     ; "mFindingOpponentPostTutorial"
+.data:0178BA10 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BA14 EC 02 00 00                                   DCD stru_2E0.st_info
+.data:0178BA18 B5 74 7C 00                                   DCD aMcurrentoppone     ; "mCurrentOpponentId"
+.data:0178BA1C 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BA20 F0 02 00 00                                   DCD stru_2F0
+.data:0178BA24 47 71 68 00                                   DCD aMbackgroundspr     ; "mBackgroundSprite"
+.data:0178BA28 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:0178BA2C F4 02 00 00                                   DCD stru_2F0.st_value
+.data:0178BA30 00 D2 78 00                                   DCD aMlogosprite        ; "mLogoSprite"
+.data:0178BA34 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:0178BA38 F8 02 00 00                                   DCD stru_2F0.st_size
+.data:0178BA3C 45 4C 7F 00                                   DCD aMmenuslidestac     ; "mMenuSlideStack"
+.data:0178BA40 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0178BA44 FC 02 00 00                                   DCD stru_2F0.st_info
+.data:0178BA48 74 86 72 00                                   DCD aMmenutohideons     ; "mMenuToHideOnSlide"
+.data:0178BA4C F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:0178BA50 00 03 00 00                                   DCD stru_300
+.data:0178BA54 12 85 6B 00                                   DCD aMwaitingfacebo     ; "mWaitingFacebookAuthentication"
+.data:0178BA58 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BA5C 04 03 00 00                                   DCD stru_300.st_value
+.data:0178BA60 D9 E3 71 00                                   DCD aMwaitingserver     ; "mWaitingServerAuthentication"
+.data:0178BA64 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BA68 05                                            DCB    5
+.data:0178BA69 03                                            DCB    3
+.data:0178BA6A 00                                            DCB    0
+.data:0178BA6B 00                                            DCB    0
+.data:0178BA6C CC CC 6A 00                                   DCD aMapplicationin     ; "mApplicationInBackground"
+.data:0178BA70 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BA74 06                                            DCB    6
+.data:0178BA75 03                                            DCB    3
+.data:0178BA76 00                                            DCB    0
+.data:0178BA77 00                                            DCB    0
+.data:0178BA78 AB 5A 6E 00                                   DCD aMreloadbasecom     ; "mReloadBaseComponents"
+.data:0178BA7C 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BA80 07                                            DCB    7
+.data:0178BA81 03                                            DCB    3
+.data:0178BA82 00                                            DCB    0
+.data:0178BA83 00                                            DCB    0
+.data:0178BA84 0B 16 6A 00                                   DCD aMfadesprite        ; "mFadeSprite"
+.data:0178BA88 15 25 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:0178BA8C 08 03 00 00                                   DCD stru_300.st_size
+.data:0178BA90 63 9C 7B 00                                   DCD aMupgradinggues_1   ; "mUpgradingGuestToFacebook"
+.data:0178BA94 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BA98 0C 03 00 00                                   DCD stru_300.st_info
+.data:0178BA9C 59 71 68 00                                   DCD aMupgradinggues     ; "mUpgradingGuestToGooglePlus"
+.data:0178BAA0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BAA4 0D                                            DCB  0xD
+.data:0178BAA5 03                                            DCB    3
+.data:0178BAA6 00                                            DCB    0
+.data:0178BAA7 00                                            DCB    0
+.data:0178BAA8 C3 99 75 00                                   DCD aMupgradinggues_0   ; "mUpgradingGuestToApple"
+.data:0178BAAC 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BAB0 0E                                            DCB  0xE
+.data:0178BAB1 03                                            DCB    3
+.data:0178BAB2 00                                            DCB    0
+.data:0178BAB3 00                                            DCB    0
+.data:0178BAB4 31 85 6B 00                                   DCD aMrequestuserin     ; "mRequestUserInfo"
+.data:0178BAB8 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BABC 0F                                            DCB  0xF
+.data:0178BABD 03                                            DCB    3
+.data:0178BABE 00                                            DCB    0
+.data:0178BABF 00                                            DCB    0
+.data:0178BAC0 7A 07 80 00                                   DCD aMuseridtodispl     ; "mUserIdToDisplay"
+.data:0178BAC4 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BAC8 10 03 00 00                                   DCD stru_310
+.data:0178BACC C8 74 7C 00                                   DCD aMsilentauthent     ; "mSilentAuthenticationRetryAtempt"
+.data:0178BAD0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BAD4 14 03 00 00                                   DCD stru_310.st_value
+.data:0178BAD8 71 DF 7A 00                                   DCD aMisoffline         ; "mIsOffline"
+.data:0178BADC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BAE0 18 03 00 00                                   DCD stru_310.st_size
+.data:0178BAE4 E5 CC 6A 00                                   DCD aMisonofflinemo     ; "mIsOnOfflineMode"
+.data:0178BAE8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BAEC 19                                            DCB 0x19
+.data:0178BAED 03                                            DCB    3
+.data:0178BAEE 00                                            DCB    0
+.data:0178BAEF 00                                            DCB    0
+.data:0178BAF0 D0 57 73 00                                   DCD aMhasdailyrewar     ; "mHasDailyReward"
+.data:0178BAF4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BAF8 1A                                            DCB 0x1A
+.data:0178BAF9 03                                            DCB    3
+.data:0178BAFA 00                                            DCB    0
+.data:0178BAFB 00                                            DCB    0
+.data:0178BAFC F3 5D 69 00                                   DCD aMshouldshowpla     ; "mShouldShowPlayOnlineButton"
+.data:0178BB00 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BB04 1B                                            DCB 0x1B
+.data:0178BB05 03                                            DCB    3
+.data:0178BB06 00                                            DCB    0
+.data:0178BB07 00                                            DCB    0
+.data:0178BB08 F6 E3 71 00                                   DCD aMapplymenugame     ; "mApplyMenuGameTypeLeaveDelay"
+.data:0178BB0C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BB10 1C 03 00 00                                   DCD stru_310.st_info
+.data:0178BB14 7D 9C 7B 00                                   DCD aMwaitingtransa     ; "mWaitingTransactionsForOffers"
+.data:0178BB18 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:0178BB1C 20 03 00 00                                   DCD stru_320
+.data:0178BB20 42 85 6B 00                                   DCD aMminiclipusern     ; "mMiniclipUsername"
+.data:0178BB24 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB28 24 03 00 00                                   DCD stru_320.st_value
+.data:0178BB2C 36 BC 6F 00                                   DCD aMminiclippassw     ; "mMiniclipPassword"
+.data:0178BB30 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB34 28 03 00 00                                   DCD stru_320.st_size
+.data:0178BB38 9B 9C 7B 00                                   DCD aMupdatelanguag_0   ; "mUpdatelanguageParametersArray"
+.data:0178BB3C F1 61 70 00                                   DCD aNsarray_1          ; "@\"NSArray\""
+.data:0178BB40 2C 03 00 00                                   DCD stru_320.st_info
+.data:0178BB44 90 77 76 00                                   DCD aMupdatelanguag     ; "mUpdateLanguageUserId"
+.data:0178BB48 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB4C 30 03 00 00                                   DCD stru_330
+.data:0178BB50 59 1F 77 00                                   DCD aMpendingchalle     ; "mPendingChallengeOpponentID"
+.data:0178BB54 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB58 34 03 00 00                                   DCD stru_330.st_value
+.data:0178BB5C BA 9C 7B 00                                   DCD aMshowstore         ; "mShowStore"
+.data:0178BB60 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BB64 38 03 00 00                                   DCD stru_330.st_size
+.data:0178BB68 DA 99 75 00                                   DCD aMshowstoreappi     ; "mShowStoreAppId"
+.data:0178BB6C 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB70 3C 03 00 00                                   DCD stru_330.st_info
+.data:0178BB74 9C EB 74 00                                   DCD aMglobalbuffere     ; "mGlobalBufferedTasksScheduler"
+.data:0178BB78 E9 74 7C 00                                   DCD aBufferedtaskss_1   ; "@\"BufferedTasksScheduler\""
+.data:0178BB7C 40 03 00 00                                   DCD stru_340
+.data:0178BB80 4E 10 78 00                                   DCD aMfriendfbjoine     ; "mFriendFBJoinerId"
+.data:0178BB84 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BB88 44 03 00 00                                   DCD stru_340.st_value
+.data:0178BB8C C5 9C 7B 00                                   DCD aMhasnewfbfrien     ; "mHasNewFBFriendToChallenge"
+.data:0178BB90 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BB94 48 03 00 00                                   DCD stru_340.st_size
+.data:0178BB98 7C DF 7A 00                                   DCD aMstoredsession     ; "mStoredSessionState"
+.data:0178BB9C 04 6C 70 00                                   DCD aPoolnetworkpar_0   ; "@\"PoolNetworkParams\""
+.data:0178BBA0 4C 03 00 00                                   DCD stru_340.st_info
+.data:0178BBA4 60 10 78 00                                   DCD aMreloadstatede     ; "mReloadStateDestination"
+.data:0178BBA8 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BBAC 50 03 00 00                                   DCD stru_350
+.data:0178BBB0 0D 3E 7F 00                                   DCD aToplayer           ; "_topLayer"
+.data:0178BBB4 9C 77 6B 00                                   DCD aCclayer            ; "@\"CCLayer\""
+.data:0178BBB8 54 03 00 00                                   DCD stru_350.st_value
+.data:0178BBBC 75 1F 77 00                                   DCD aMwebupgradetyp     ; "mWebUpgradeType"
+.data:0178BBC0 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BBC4 58 03 00 00                                   DCD stru_350.st_size
+.data:0178BBC8 0C D2 78 00                                   DCD aMwebupgradebon     ; "mWebUpgradeBonus"
+.data:0178BBCC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BBD0 5C 03 00 00                                   DCD stru_350.st_info
+.data:0178BBD4 E0 57 73 00                                   DCD aPendingfbnotif_0   ; "_pendingFBNotificationIds"
+.data:0178BBD8 F1 61 70 00                                   DCD aNsarray_1          ; "@\"NSArray\""
+.data:0178BBDC 60 03 00 00                                   DCD stru_360
+.data:0178BBE0 FF 0C 6F 00                                   DCD aEntergiftcente     ; "_enterGiftCenterOnMenu"
+.data:0178BBE4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BBE8 64 03 00 00                                   DCD stru_360.st_value
+.data:0178BBEC 70 ED 7D 00                                   DCD aMsysteminitdat     ; "mSystemInitDate"
+.data:0178BBF0 F4 AE 6C 00                                   DCD aNsdate_0           ; "@\"NSDate\""
+.data:0178BBF4 68 03 00 00                                   DCD stru_360.st_size
+.data:0178BBF8 D2 54 6D 00                                   DCD aMserverinitdat     ; "mServerInitDate"
+.data:0178BBFC F4 AE 6C 00                                   DCD aNsdate_0           ; "@\"NSDate\""
+.data:0178BC00 6C 03 00 00                                   DCD stru_360.st_info
+.data:0178BC04 9C 27 6A 00                                   DCD aFreespinvideop     ; "_freeSpinVideoPending"
+.data:0178BC08 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BC0C 70 03 00 00                                   DCD stru_370
+.data:0178BC10 78 10 78 00                                   DCD aNumberofretrie     ; "_numberOfRetries"
+.data:0178BC14 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BC18 74 03 00 00                                   DCD stru_370.st_value
+.data:0178BC1C 0F 5E 69 00                                   DCD aServerversion      ; "_serverVersion"
+.data:0178BC20 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0178BC24 78 03 00 00                                   DCD stru_370.st_size
+.data:0178BC28 1D D2 78 00                                   DCD aPurchasecomple_3   ; "_purchaseCompleteWithPromoState"
+.data:0178BC2C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:0178BC30 7C 03 00 00                                   DCD stru_370.st_info
+.data:0178BC34 54 85 6B 00                                   DCD aMusicstatelist     ; "_musicStateList"
+.data:0178BC38 01 E5 79 00                                   DCD aUnorderedMapIn_2   ; "{unordered_map<int, GameMusic *, std::h"...
+.data:0178BC3C 80 03 00 00                                   DCD stru_380
+.data:0178BC40 90 DF 7A 00                                   DCD aAdconsentisoff     ; "_adConsentIsOfferwall"
+.data:0178BC44 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0178BC48 94 03 00 00                                   DCD stru_390.st_value
+.data:0178BC4C 3D D2 78 00                                   DCD aIsappleloginav_0   ; "_isAppleLoginAvailable"
+.data:0178BC50 36 1E 69 00                                   DCD aB                  ; "B"
+.data:0178BC54 95                                            DCB 0x95
+.data:0178BC55 03                                            DCB    3
+.data:0178BC56 00                                            DCB    0
+.data:0178BC57 00                                            DCB    0
+.data:0178BC58 00                            unk_178BC58     DCB    0                ; DATA XREF: .data:off_178BCAC↓o
+.data:0178BC59 00                                            DCB    0
+.data:0178BC5A 00                                            DCB    0
+.data:0178BC5B 00                                            DCB    0
+.data:0178BC5C 00                                            DCB    0
+.data:0178BC5D 00                                            DCB    0
+.data:0178BC5E 00                                            DCB    0
+.data:0178BC5F 00                                            DCB    0
+.data:0178BC60 76 C1 79 00                                   DCD aMenumanager        ; "MenuManager"

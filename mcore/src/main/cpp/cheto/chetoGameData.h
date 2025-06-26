@@ -54,6 +54,7 @@ public:
     // fun
     u_long isInGame_fun_off = 0;
     u_long getCurrentStateId_fun_off = 0;
+    u_long getMenuStateId_fun_off = 0;
 
 public:
     bool mIsInit = false;

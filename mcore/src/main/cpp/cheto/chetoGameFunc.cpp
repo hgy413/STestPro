@@ -193,7 +193,7 @@ void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long Playgroun
 
 void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y) {
     u_long table_v = table();
-    safe_read(u_long, playgroundNode, table_v, mCGD->table_mPlaygroundNode_off);
+    safe_read(u_long, playgroundNode, table_v, mCGD->Table_mPlaygroundNode_off);
     if (!isValidPtr(playgroundNode)) {
         *GL_x = 0.0f;
         *GL_y = 0.0f;
@@ -302,7 +302,7 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
     double ballPositionY = *(double *)(ball + mCGD->Ball_position_off + 8);
     int number = *(int *)(ball + mCGD->Ball_number_off);
     safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
-    safe_read(u_long, playgroundNode, table_v, mCGD->table_mPlaygroundNode_off);
+    safe_read(u_long, playgroundNode, table_v, mCGD->Table_mPlaygroundNode_off);
     if (isValidPtr(playgroundNode)) {
         double proportion = 1.7007874;
         if (key == 1) {

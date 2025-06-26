@@ -1,0 +1,19 @@
+carrom:
+isNoMoving,这是通过球是否在固定位置来判断，
+旧版carrom通过 
+safe_read(unsigned char, mWasSomethingMoving, Table_add, mWasSomethingMoving_offs);
+判断
+
+
+8 ball
+bool chetoGameFunc::isNoMoving() {
+    u_long visualGuide_v = visualGuide();
+    if (!isValidPtr(visualGuide_v)) {
+        return false;
+    }
+    safe_read(Byte, isNoMoving, visualGuide_v, mCGD->isNoMoving_off)
+    if (!isNoMoving) {
+        return false;
+    }
+    return true;
+}

@@ -44,7 +44,7 @@ int *sub_133F2F4()
 .data:0188C800 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
 .data:0188C804 94 02 00 00                                   DCD stru_290.st_value
      * */
-    table_mPlaygroundNode_off = 0x294;
+    Table_mPlaygroundNode_off = 0x294;
 
     /*
 .data:0188C82C 39 70 71 00                                   DCD aMballs             ; "mBalls"

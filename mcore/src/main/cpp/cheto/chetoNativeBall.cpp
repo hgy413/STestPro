@@ -78,14 +78,13 @@ cJSON* chetoBall::toJson() {
     cJSON_AddItemToObject(obj, "a0", item_index);
     cJSON_AddItemToObject(obj, "a", item_number);
 
+    cJSON* item_radius = cJSON_CreateNumber(mRadius);
+    cJSON_AddItemToObject(obj, "f0", item_radius);
     cJSON* array_pts = cJSON_CreateArray();
     for (int i = 0; i < mPts.size(); ++i) {
         cJSON_AddItemToArray(array_pts, mPts[i]->toJson());
     }
     cJSON_AddItemToObject(obj, "f", array_pts);
-
-    cJSON* item_radius = cJSON_CreateNumber(mRadius);
-    cJSON_AddItemToObject(obj, "g", item_radius);
 
     return obj;
 }
@@ -119,10 +118,10 @@ char* chetoNativeBall::toJson() {
     for (int i = 0; i < 30; ++i) {
         cJSON_AddItemToArray(array_pucks, mBalls[i].toJson());
     }
-    cJSON* item_puckCount = cJSON_CreateNumber(mBallCount);
+    cJSON* item_ballCount = cJSON_CreateNumber(mBallCount);
 
     cJSON_AddItemToObject(obj, "a", array_pucks);
-    cJSON_AddItemToObject(obj, "b", item_puckCount);
+    cJSON_AddItemToObject(obj, "b", item_ballCount);
 
     char* out = cJSON_Print(obj);
     cJSON_Delete(obj);

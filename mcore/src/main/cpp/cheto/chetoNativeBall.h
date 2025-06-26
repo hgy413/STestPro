@@ -43,8 +43,8 @@ public:
 public:
     int mIndex;                     // 在 mPuck中的索引
     int mNumber;                    // 球的编号
-    std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
     double mRadius;                 // 球的半径
+    std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
 };
 
 class chetoNativeBall {
@@ -55,6 +55,6 @@ public:
     char* toJson(); // 注意外部要free
 
 public:
-    chetoBall mBalls[30];            // 24个球的数据, 球的索引就是number
-    int mBallCount;                  // 最多24个球，
+    chetoBall mBalls[30];            // 30个球的数据, 球的索引就是number
+    int mBallCount;                  // 最多30个球，
 };

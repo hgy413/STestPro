@@ -20,6 +20,7 @@ public:
 
 
     u_long table_off = 0;
+    u_long stateManager_off = 0;
 
     // pad
     u_long key_add_off = 0;
@@ -47,6 +48,9 @@ public:
     u_long _position_off = 0;
     u_long _parent_off = 0;
     u_long _isTransformDirty_off = 0;
+
+    // fun
+    u_long getCurrentStateId_fun_off = 0;
 
 public:
     bool mIsInit = false;

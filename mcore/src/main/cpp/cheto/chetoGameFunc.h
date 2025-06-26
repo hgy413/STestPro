@@ -12,6 +12,7 @@ public:
 
     u_long mainManager();
     u_long gameManager();
+    u_long stateManager();
 
     // table
     u_long table();
@@ -19,6 +20,9 @@ public:
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);
+
+    bool isInGame(); // 保证在对局中
+    int getCurrentStateId();
 
     u_long countByEnumeratingWithState(u_long a1, u_long* result);
 

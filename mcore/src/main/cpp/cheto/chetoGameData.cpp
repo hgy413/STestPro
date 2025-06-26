@@ -31,6 +31,13 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     table_off = 0x2C4;// getTable
 
     /*
+.data:0174B210 E9 6B 70 00                                   DCD aMstatemanager      ; "mStateManager"
+.data:0174B214 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
+.data:0174B218 84 02 00 00                                   DCD stru_280.st_value
+     * */
+    stateManager_off = 0x284; // 注意，它和 8 ball不同，8 ball是从gameManager中获得，它是从mainManager中获得
+
+    /*
 通过 ballPositionInPoints 定位到
 int *sub_133F2F4()
 {
@@ -54,6 +61,7 @@ int *sub_133F2F4()
 
     Table_mWasSomethingMoving_off = 0x2C1;
 
+    // Ball
     /*
 .data:016B2330 5C 61 72 00                                   DCD aPosition           ; "position"
 .data:016B2334 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
@@ -68,7 +76,7 @@ int *sub_133F2F4()
     Ball_modified_off = 0x60;
     Ball_movable_off = 0x61;
 
-    //
+    // transform
     GL_width_off = 0x19ABBBC;
     GL_height_off = GL_width_off + 0x4;
     _transform_off = 0x1a8;
@@ -80,6 +88,9 @@ int *sub_133F2F4()
 .data:01987CEC 4C 02 00 00                                   DCD stru_240.st_info
      */
     _isTransformDirty_off = 0x24c;
+
+    // fun
+    getCurrentStateId_fun_off = 0x1192980;
 
 
     mIsInit = true;

@@ -35,6 +35,15 @@ u_long chetoGameFunc::gameManager() {
     return 0;
 }
 
+u_long chetoGameFunc::stateManager() {
+    u_long mainManager_v = mainManager();
+    if (isValidPtr(mainManager_v)) {
+        safe_read(u_long, stateManager_v, mainManager_v, mCGD->stateManager_off)
+        return stateManager_v;
+    }
+    return 0;
+}
+
 u_long chetoGameFunc::table() {
     u_long GameManager_v = gameManager();
     if (isValidPtr(GameManager_v)) {
@@ -73,6 +82,25 @@ u_long chetoGameFunc::getClassFunc(u_long a1, u_long funNameOffset) {
     return 0;
 }
 
+bool chetoGameFunc::isInGame() {
+    // 但好像不能直接hook isInGame替换，有时会崩掉
+    int stateId = getCurrentStateId();
+    return stateId == 4;
+}
+
+int chetoGameFunc::getCurrentStateId() {
+    u_long stateManager_v = stateManager();
+    if (isValidPtr(stateManager_v)) {
+        if (mCGD->getCurrentStateId_fun_off != 0) {
+            int (*getCurrentStateId_func)(u_long);
+            *(u_long *) (&getCurrentStateId_func) = (u_long) (mCGD->sobase + mCGD->getCurrentStateId_fun_off);
+            int ret = getCurrentStateId_func(stateManager_v);
+            RLOGE("getCurrentStateId_func ret:%d", ret);
+            return ret;
+        }
+    }
+    return -1;
+}
 
 u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
     safe_read(u_long, count, a1, sizeof(u_long));

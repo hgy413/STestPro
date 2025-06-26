@@ -35,6 +35,19 @@ u_long chetoGameFunc::gameManager() {
     return 0;
 }
 
+u_long chetoGameFunc::menuManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+
+    if (mCGD->menuManager_add_off) {
+        safe_read(u_long, menuManager_v, mCGD->sobase, mCGD->menuManager_add_off)
+        return menuManager_v;
+    }
+
+    return 0;
+}
+
 u_long chetoGameFunc::stateManager() {
     u_long mainManager_v = mainManager();
     if (isValidPtr(mainManager_v)) {

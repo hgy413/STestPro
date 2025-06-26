@@ -15,6 +15,8 @@ public:
     u_long sobase = 0;
     u_long mainManager_add_off = 0;
     u_long gameManager_add_off = 0;
+    u_long menuManager_add_off = 0;
+
     u_long getGlobalClass_fun_off = 0;
     u_long getClassFunc_fun_off = 0;
 

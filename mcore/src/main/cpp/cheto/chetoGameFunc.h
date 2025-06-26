@@ -12,6 +12,7 @@ public:
 
     u_long mainManager();
     u_long gameManager();
+    u_long menuManager();
     u_long stateManager();
 
     // table

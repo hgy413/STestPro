@@ -14,8 +14,11 @@ jstring jni_getChetoData(JNIEnv *env, jclass instance, jdouble screenWidth, jdou
     }
     if (cheto != nullptr) {
         cheto->setScreenInfo(screenWidth, screenheight); // 发现传入的宽度会变
+        hello = cheto->mScreenBD->toJson();
+        jstring ret = env->NewStringUTF(hello);
+        free(hello);
+        return ret;
     }
-
 
     return env->NewStringUTF(hello);
 }

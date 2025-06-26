@@ -6,6 +6,8 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +21,7 @@ import google.gson.internal.host.HostResource;
 
 import com.aimline.pro.norecord.BallDataNative;
 import com.engine.d.AutoPlayHelper;
+import com.google.gson.Gson;
 import com.hj.assistpro.R;
 import com.hj.assistpro.utils.CustomUtils;
 
@@ -32,9 +35,7 @@ public class LineFragment extends Fragment {
     private int mScreenHeight;
 
     public Handler mHandler;
-    private boolean isRefreshing = false;
-    private int refreshCount = 0;
-    private static final int MAX_REFRESH_ERRORS = 10;
+    public static ChetoBall sChetoBall = null;
 
     private final ViewTreeObserver.OnGlobalLayoutListener mOnGlobalLayoutListener = new ViewTreeObserver.OnGlobalLayoutListener() {
         @Override
@@ -109,51 +110,25 @@ public class LineFragment extends Fragment {
     }
 
     private void refreshLine() {
-        if (isRefreshing) {
-            return;
-        }
-
-        isRefreshing = true;
-        
         try {
-            // 检查屏幕尺寸是否有效
-            if (mScreenWidth <= 0 || mScreenHeight <= 0) {
-                VLog.e(TAG, "Invalid screen dimensions: " + mScreenWidth + "x" + mScreenHeight);
-                return;
-            }
-
             String json = BallDataNative.getUnuseData(mScreenWidth, mScreenHeight);
+            try {
+                if (!TextUtils.isEmpty(json)) {
+                    sChetoBall = new Gson().fromJson(json, ChetoBall.class);
+                } else {
+                    sChetoBall = null;
+                }
+            } catch (Throwable e) {
+                Log.e(TAG, e.toString());
+            }
             if (mLineView != null) {
                 mLineView.invalidate();
             }
-            
-            // 重置错误计数
-            refreshCount = 0;
-            
-        } catch (UnsatisfiedLinkError e) {
-            VLog.e(TAG, "JNI method not found or library not loaded", e);
-            refreshCount++;
-            if (refreshCount > MAX_REFRESH_ERRORS) {
-                VLog.e(TAG, "Too many JNI errors, stopping refresh");
-                return;
-            }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             VLog.e(TAG, "Error in refreshLine", e);
-            refreshCount++;
-            if (refreshCount > MAX_REFRESH_ERRORS) {
-                VLog.e(TAG, "Too many refresh errors, stopping refresh");
-                return;
-            }
-        } finally {
-            isRefreshing = false;
         }
 
-        // 延迟下次刷新，增加到30ms以减少调用频率
-        mHandler.postDelayed(() -> {
-            if (refreshCount <= MAX_REFRESH_ERRORS) {
-                refreshLine();
-            }
-        }, 30);
+        mHandler.postDelayed(() -> refreshLine(), 20);
     }
 
     private void handleAutoPlay() {

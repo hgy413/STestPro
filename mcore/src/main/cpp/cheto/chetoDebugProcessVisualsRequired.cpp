@@ -88,10 +88,10 @@ HOOK_DEF(void, convertToWorldSpace, Gl_type *World_positon, u_long PlaygroundNod
     cheto->mCGF->convertToWorldSpace(World_positon, PlaygroundNode, Table_X, Table_Y);
     u_long table_v = cheto->mCGF->table();
     safe_read(u_long, mPlaygroundNode, table_v, cheto->mCGF->mCGD->Table_mPlaygroundNode_off);
-    if (mPlaygroundNode == PlaygroundNode) {
-        RLOGE("convertToWorldSpace:PlaygroundNode:0x%08lx[0x%08lx], World_positon:[%f--%f], Table_X:%f, Table_Y:%f",
-              PlaygroundNode, mPlaygroundNode, World_positon[0], World_positon[1], Table_X, Table_Y);
-    }
+//    if (mPlaygroundNode == PlaygroundNode) {
+//        RLOGE("convertToWorldSpace:PlaygroundNode:0x%08lx[0x%08lx], World_positon:[%f--%f], Table_X:%f, Table_Y:%f",
+//              PlaygroundNode, mPlaygroundNode, World_positon[0], World_positon[1], Table_X, Table_Y);
+//    }
 }
 
 HOOK_DEF(void, ballPositionInPoints, Gl_type *World_positon, u_long table_v, char** a3, u_long ball) {

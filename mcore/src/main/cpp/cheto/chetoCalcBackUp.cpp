@@ -65,7 +65,7 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 
     // 在最后循环打印
     if (CALC->mDebug->mIsEnableDebug) {
-        RLOGE("ccb--copyBalls start count:%d", mCopyCount);
+//        RLOGE("ccb--copyBalls start count:%d", mCopyCount);
 //        for (int i = 0; i < mCopyCount; ++i) {
 //            chetoBkBallPtr ptr = mCopyBallMap[i];
 //            RLOGE("ccb--copyBalls ball[%d]:{%f--%f},{%f--%f},{%f--%f--%f}",

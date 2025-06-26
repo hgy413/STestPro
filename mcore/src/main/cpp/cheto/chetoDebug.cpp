@@ -24,11 +24,16 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
 //        RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
 //    }
     // 只在process_visualsRequired执行期间打印getClassFunc信息
-    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired && logOnceSet.find(realAddr) == logOnceSet.end()) {
+    if (logOnceSet.find(realAddr) == logOnceSet.end()
+        && cheto->mDebug->mPVR->mIsInProcessVisualsRequired
+        ) {
+        u_long mainManager_v = cheto->mCGF->mainManager();
         u_long gameManager_v = cheto->mCGF->gameManager();
         u_long table_v = cheto->mCGF->table();
         bool isInsert = true;
-        if (gameManager_v != 0 && param == gameManager_v) {
+        if (mainManager_v !=0 && param == mainManager_v) {
+            RLOGE("getClassFunc:param:%08x[mainManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else if (gameManager_v != 0 && param == gameManager_v) {
             RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (table_v != 0 && param == table_v) {
             RLOGE("getClassFunc:param:%08x[table_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);

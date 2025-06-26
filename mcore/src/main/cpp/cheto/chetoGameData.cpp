@@ -52,6 +52,8 @@ int *sub_133F2F4()
 .data:0188C834 A4 02 00 00                                   DCD stru_2A0.st_value*/
     Table_mBalls_off = 0x2A4; // getBalls
 
+    Table_mWasSomethingMoving_off = 0x2C1;
+
     /*
 .data:016B2330 5C 61 72 00                                   DCD aPosition           ; "position"
 .data:016B2334 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"

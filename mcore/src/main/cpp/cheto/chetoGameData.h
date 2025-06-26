@@ -28,6 +28,7 @@ public:
     // 方案一, carrom旧方案
     u_long Table_mPlaygroundNode_off = 0;
     u_long Table_mBalls_off = 0;
+    u_long Table_mWasSomethingMoving_off = 0;
 
     // Ball
     u_long Ball_position_off = 0;

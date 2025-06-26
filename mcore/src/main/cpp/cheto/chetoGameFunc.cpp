@@ -319,6 +319,6 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
     GL_Positon_2_Screen_Position(&Screen_position[0], &Screen_position[1],
                                  World_positon[0], World_positon[1],
                                  mCalc->mWidth,mCalc->mHeight);
-    RLOGE("cc_ballPositionInPoints:ballPosition[%d]:[%f--%f], key:%d, World_positon:[%f--%f], Screen_position:[%f--%f]",
-          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
+//    RLOGE("cc_ballPositionInPoints:ballPosition[%d]:[%f--%f], key:%d, World_positon:[%f--%f], Screen_position:[%f--%f]",
+//          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }

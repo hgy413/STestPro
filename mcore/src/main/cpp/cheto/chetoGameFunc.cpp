@@ -228,7 +228,8 @@ OpenGL中Y轴通常向上为正
 根据日志输出分析，目前你的实现假设原点和轴向已经对齐，这在某些情况下是正确的（如使用了正交投影）。  如果发现屏幕上物体位置不准确，可能需要修改Y轴计算：
 *Screen_y = Screen_height - (Gl_Y / GL_height * Screen_height);
      * */
-    *Screen_y = (Gl_Y / GL_height * Screen_height);
+    //*Screen_y = (Gl_Y / GL_height * Screen_height);
+    *Screen_y = Screen_height - (Gl_Y / GL_height * Screen_height);
 //
 //    RLOGE("GL_Positon_2_Screen_Position:Gl_X:%f, Gl_Y:%f, GL_width:%f, GL_height:%f, "
 //          "Screen_width:%f, Screen_height:%f, Screen_x:%f, Screen_y:%f",

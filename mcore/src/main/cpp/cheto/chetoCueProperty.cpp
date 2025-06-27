@@ -19,11 +19,12 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
 
 u_long chetoCueProperty::getGameState(chetoCalc* CALC, chetoGameFunc* CGF) {
     chetoGameData *CGD = CALC->mCGF->mCGD;
+    chetoGameParam* mGP = CALC->mGP;
     int menuStateId = CGF->getMenuStateId();
     if (0 == menuStateId) { // 目前还没有发现menuStateId为0的
         return 2;
     }
-
+    mGP->initParam(menuStateId);
     if (menuStateId != 8 // 在对战匹配中界面和进入table后都会为8,但匹配界面时，table_v为0
         && menuStateId != 18) {
         return 2;

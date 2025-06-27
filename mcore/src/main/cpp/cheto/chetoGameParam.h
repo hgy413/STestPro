@@ -1,0 +1,47 @@
+#pragma once
+#include "sk_jni.h"
+
+class chetoCalc;
+class chetoGameData;
+class chetoGameParam {
+public:
+    chetoGameParam(chetoCalc *calc);
+    bool initParamGlobal();
+
+    void initParam(int menuStateId);
+
+    void initGameParam(bool isInit);
+
+    void initJavaMethodId();
+
+private:
+    u_long mainManager();
+    u_long gameManager();
+    u_long menuManager();
+    u_long stateManager();
+    u_long table();
+    bool isInGame(int menuStateId);
+    double getCurrentSecond();
+
+public:
+    bool mIsInitGlobal = false;             // 是否初始化全局变量
+    bool mIsInGame = false;                 // 是否在游戏中
+    double mGameEnterTime = 0;              // 记录游戏开始的时间戳（秒）
+
+public:
+    u_long mMainManager = 0;
+    u_long mGameManager = 0;
+    u_long mMenuManager = 0;
+    u_long mStateManager = 0;
+
+public:
+    u_long mTable = 0;
+    int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
+    int mTeam1 = 0;
+    int mTeam2 = 0;
+
+public:
+    chetoCalc *mCalc;
+    chetoGameData *mCGD;
+};
+

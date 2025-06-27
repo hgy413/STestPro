@@ -1,6 +1,7 @@
 #ifndef CHETO_GAMEFIXFUNC_H
 #define CHETO_GAMEFIXFUNC_H
 #include <random>
+#include "chetoGameParam.h"
 #include "chetoGameData.h"
 
 #if defined(__LP64__)
@@ -52,6 +53,7 @@ public:
     bool randomBool(double min, double max); // 为true的概率为[min, max]
 
 public:
+    chetoGameParam *mGP;
     chetoGameData *mCGD;
     chetoCalc* mCalc;
 

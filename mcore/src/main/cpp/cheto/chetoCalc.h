@@ -1,6 +1,7 @@
 #ifndef CHETO_CALC_H
 #define CHETO_CALC_H
 
+#include "chetoGameParam.h"
 #include "chetoGameData.h"
 #include "chetoGameFunc.h"
 #include "chetoDebug.h"
@@ -32,6 +33,7 @@ public:
     void setScreenInfo(double width, double height);
 
 public:
+    chetoGameParam* mGP;
     chetoGameFunc* mCGF;
     chetoCueProperty* mCuePty;
     chetoCalcBackUp* mBK;

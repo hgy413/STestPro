@@ -1,0 +1,168 @@
+#include "chetoGameParam.h"
+#include "chetoCalc.h"
+#include "chetoGameFunc.h"
+#include "chetoGameData.h"
+
+chetoGameParam::chetoGameParam(chetoCalc* calc) {
+    mCalc = calc;
+}
+
+bool chetoGameParam::initParamGlobal() {
+    if (!mIsInitGlobal) {
+        // 不能放在构造函数中，因为这时mCGF还没创建
+        mCGD = mCalc->mCGF->mCGD;
+        mMainManager = mainManager();
+        mGameManager = gameManager();
+        mMenuManager = menuManager();
+        mStateManager = stateManager();
+
+        initJavaMethodId();
+
+        mIsInitGlobal = (mMainManager != 0 && mGameManager != 0 && mMenuManager != 0 && mStateManager != 0);
+        if (mIsInitGlobal) {
+            RLOGE("initParamGlobal:\n"
+                  "mMainManager:%p\n"
+                  "mGameManager:%p\n"
+                  "mMenuManager:%p\n"
+                  "mStateManager:%p\n",
+                  mMainManager,
+                  mGameManager,
+                  mMenuManager,
+                  mStateManager);
+        }
+    }
+    return mIsInitGlobal;
+}
+
+void chetoGameParam::initParam(int menuStateId) {
+    if (isInGame(menuStateId)) {
+        if (!mIsInGame) { // 初始化一次游戏内部的变量
+            initGameParam(true);
+            // 记录进入table的时间
+            mGameEnterTime = getCurrentSecond();
+            RLOGE("游戏开始，记录进入时间: %f", mGameEnterTime);
+        }
+    } else if (mIsInGame) { // 如果已在游戏中但退出
+        mIsInGame = false;
+        // 重置table时间
+        mGameEnterTime = 0;
+        RLOGE("游戏退出，重置进入时间");
+        initGameParam(false); // 重置游戏内部的变量
+    }
+}
+
+
+void chetoGameParam::initGameParam(bool isInit) {
+    if (!isInit) {
+        mTable = 0;
+        mFlipped = 0;
+        mTeam1 = 0;
+        mTeam2 = 0;
+    } else {
+        mTable = table();
+        safe_readex(int, mTeam1, mTable, mCGD->Table_mTeam1_off);
+        safe_readex(int, mTeam2, mTable, mCGD->Table_mTeam2_off);
+        safe_readex(bool, mFlipped, mTable, mCGD->Table_mFlipped_off);
+        mIsInGame = mTable != 0 && mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍都不为0，则认为在游戏中
+    }
+    RLOGE("initGameParam:%d\n"
+          "mTable:%p\n"
+          "mTeam1:0x%lx\n"
+          "mTeam2:0x%lx\n"
+          "mFlipped:%d\n",
+          isInit,
+          mTable,
+          mTeam1,
+          mTeam2,
+          mFlipped);
+}
+
+
+void chetoGameParam::initJavaMethodId() {
+    JNIEnv *env = ensureEnvCreated();
+    // 和游戏计算线程在同一线程中初始化
+    // todo
+}
+
+
+u_long chetoGameParam::mainManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+    if (mCGD->mainManager_add_off != 0) {
+        safe_read(u_long, mainManager_v, mCGD->sobase, mCGD->mainManager_add_off)
+        return mainManager_v;
+    }
+
+    return 0;
+}
+
+u_long chetoGameParam::gameManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+
+    if (mCGD->gameManager_add_off) {
+        safe_read(u_long, gameManager_v, mCGD->sobase, mCGD->gameManager_add_off)
+        return gameManager_v;
+    }
+
+    return 0;
+}
+
+u_long chetoGameParam::menuManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+
+    if (mCGD->menuManager_add_off) {
+        safe_read(u_long, menuManager_v, mCGD->sobase, mCGD->menuManager_add_off)
+        return menuManager_v;
+    }
+
+    return 0;
+}
+
+u_long chetoGameParam::stateManager() {
+    u_long mainManager_v = mainManager();
+    if (isValidPtr(mainManager_v)) {
+        safe_read(u_long, stateManager_v, mainManager_v, mCGD->stateManager_off)
+        return stateManager_v;
+    }
+    return 0;
+}
+
+u_long chetoGameParam::table() {
+    u_long gameManager_v = gameManager();
+    if (isValidPtr(gameManager_v)) {
+        safe_read(u_long, table_v, gameManager_v, mCGD->table_off)
+        return table_v;
+    }
+
+    return 0;
+}
+
+bool chetoGameParam::isInGame(int menuStateId) {
+    if (menuStateId != 8 // 在对战匹配中界面和进入table后都会为8,但匹配界面时，table_v为0
+        && menuStateId != 18) {
+        return false;
+    }
+
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return false;
+    }
+    safe_read(u_long, playgroundNode_v, table_v, mCGD->Table_mPlaygroundNode_off)
+    if (!isValidPtr(playgroundNode_v)) {
+        return false;
+    }
+    safe_readex(int, mTeam1, table_v, mCGD->Table_mTeam1_off);
+    safe_readex(int, mTeam2, table_v, mCGD->Table_mTeam2_off);
+    return mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍id都不为0，则认为在游戏中
+}
+
+double chetoGameParam::getCurrentSecond() {
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    return (double) (1000.0f * (double) tv.tv_sec + (double) tv.tv_usec / 1000.0f) / 1000.0f;
+}

@@ -4,6 +4,7 @@
 
 chetoGameFunc::chetoGameFunc(chetoCalc* calc) : chetoGameFixFunc(calc) {
     mCGD = new chetoGameData();
+    mGP = calc->mGP; // mGP在它之前初始化
 }
 
 chetoGameFunc::~chetoGameFunc() {
@@ -11,50 +12,19 @@ chetoGameFunc::~chetoGameFunc() {
 }
 
 u_long chetoGameFunc::mainManager() {
-    if (!mCGD->mIsInit) {
-        return 0;
-    }
-    if (mCGD->mainManager_add_off != 0) {
-        safe_read(u_long, mainManager_v, mCGD->sobase, mCGD->mainManager_add_off)
-        return mainManager_v;
-    }
-
-    return 0;
+    return mGP->mMainManager;
 }
 
 u_long chetoGameFunc::gameManager() {
-    if (!mCGD->mIsInit) {
-        return 0;
-    }
-
-    if (mCGD->gameManager_add_off) {
-        safe_read(u_long, gameManager_v, mCGD->sobase, mCGD->gameManager_add_off)
-        return gameManager_v;
-    }
-
-    return 0;
+    return mGP->mGameManager;
 }
 
 u_long chetoGameFunc::menuManager() {
-    if (!mCGD->mIsInit) {
-        return 0;
-    }
-
-    if (mCGD->menuManager_add_off) {
-        safe_read(u_long, menuManager_v, mCGD->sobase, mCGD->menuManager_add_off)
-        return menuManager_v;
-    }
-
-    return 0;
+    return mGP->mMenuManager;
 }
 
 u_long chetoGameFunc::stateManager() {
-    u_long mainManager_v = mainManager();
-    if (isValidPtr(mainManager_v)) {
-        safe_read(u_long, stateManager_v, mainManager_v, mCGD->stateManager_off)
-        return stateManager_v;
-    }
-    return 0;
+    return mGP->mStateManager;
 }
 
 int chetoGameFunc::getMenuStateId() {
@@ -69,12 +39,7 @@ int chetoGameFunc::getMenuStateId() {
 }
 
 u_long chetoGameFunc::table() {
-    u_long GameManager_v = gameManager();
-    if (isValidPtr(GameManager_v)) {
-        safe_read(u_long, table_v, GameManager_v, mCGD->table_off)
-        return table_v;
-    }
-    return 0;
+    return mGP->mTable; // 直接从mGP中获取
 }
 
 u_long chetoGameFunc::playgroundNode() {

@@ -5,7 +5,8 @@ chetoCalc::chetoCalc(double width, double height) {
     mWidth = width;
     mHeight = height;
 
-    //
+    // 放在mCGF前面
+    mGP = new chetoGameParam(this);
     mCGF = new chetoGameFunc(this);
     mCuePty = new chetoCueProperty();
     mBK = new chetoCalcBackUp();
@@ -19,6 +20,7 @@ chetoCalc::chetoCalc(double width, double height) {
 }
 
 chetoCalc::~chetoCalc() {
+    delete mGP;
     delete mCGF;
     delete mCuePty;
     delete mBK;
@@ -41,6 +43,11 @@ void chetoCalc::routine_calc_ex() {
             usleep(1000 * 16);
             continue;
         }
+        if (!mGP->initParamGlobal()) { // 在所有计算调用前初始化一次性的全局变量, mGameManager会初始化得有点迟
+            usleep(1000 * 16);
+            continue;
+        }
+
         if (isCanCalc() && !mCuePty->mIsCalcFinished) {
             handleCollisionBeforeCond();
         } else {

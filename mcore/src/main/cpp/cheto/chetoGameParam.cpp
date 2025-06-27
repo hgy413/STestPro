@@ -144,6 +144,7 @@ u_long chetoGameParam::table() {
 
 bool chetoGameParam::isInGame(int menuStateId) {
     if (menuStateId != 8 // 在对战匹配中界面和进入table后都会为8,但匹配界面时，table_v为0
+        && menuStateId != 57 // 特例：在table中退出，第二次启动直接进入table，这时menuStateId为57
         && menuStateId != 18) {
         return false;
     }

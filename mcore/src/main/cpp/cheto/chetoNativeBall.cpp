@@ -69,6 +69,7 @@ void chetoBall::reset() {
     }
     mPts.clear();
     mTeamId = -1; // 默认没有队伍
+    mIsSelected = false;
 }
 
 cJSON* chetoBall::toJson() {
@@ -89,6 +90,9 @@ cJSON* chetoBall::toJson() {
 
     cJSON* item_teamid = cJSON_CreateNumber(mTeamId);
     cJSON_AddItemToObject(obj, "g", item_teamid);
+
+    cJSON* item_isselected = cJSON_CreateBool(mIsSelected);
+    cJSON_AddItemToObject(obj, "h", item_isselected);
     return obj;
 }
 
@@ -128,7 +132,7 @@ void chetoNativeBall::reset() {
     mTableInfo.reset();
 }
 
-void chetoNativeBall::addPosition(int index, int number, double radius, int teamId, double x, double y) {
+void chetoNativeBall::addPosition(int index, int number, double radius, int teamId, bool isSelected,  double x, double y) {
     if (number >= 0 && number < 30 && index >= 0 && index < 30) { // 这里只能用30限制，因为可能mPuckCount还没初始化
         if (x != 0.0 || y != 0.0) { // 增加一层过滤
             mBalls[index].mIndex = index;
@@ -136,6 +140,7 @@ void chetoNativeBall::addPosition(int index, int number, double radius, int team
             mBalls[index].mRadius = radius;
             mBalls[index].mPts.push_back(new chetoPoint(x, y));
             mBalls[index].mTeamId = teamId; // 球的队伍类型
+            mBalls[index].mIsSelected = isSelected; // 是否被选中，作为击球点
             //RLOGE("chetoNativeBall::addPosition: size:%d index:%d, number:%d, x:%f, y:%f", mBalls[index].mPts.size(), index, number, x, y);
         }
     }

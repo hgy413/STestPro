@@ -33,6 +33,7 @@ public:
     u_long Table_mTeam2_off = 0;
     u_long Table_mPlaygroundNode_off = 0;
     u_long Table_mBalls_off = 0;
+    u_long Table_mSelectedBall_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
     u_long Table_mFlipped_off = 0;
 

@@ -27,14 +27,27 @@ public class LineView extends View {
                 ChetoBall.chetoBall ball = sChetoBall.mBalls[i];
                 PointF circlePoint = new PointF(0.0f, 0.0f);
                 float[] pts = sChetoBall.getBallPtsByIndex(i, circlePoint);
-                if (pts != null ) {
+                if (pts != null && !ball.mIsSelected) {
                     int teamType = sChetoBall.getTeamType(i);
                     Paint linePaint = sChetoBall.ballPaints[teamType];
                     Paint circlePaint = sChetoBall.ballCirclePaint[teamType];
                     canvas.drawLines(pts, linePaint);
                     canvas.drawCircle(circlePoint.x, circlePoint.y, (float) ball.mRadius, circlePaint);
                 }
+            }
 
+            onDrawSelectedBall(canvas);
+        }
+    }
+
+    private void onDrawSelectedBall(Canvas canvas) {
+        for (int i = 0; i < sChetoBall.mBallCount; i++) {
+            ChetoBall.chetoBall ball = sChetoBall.mBalls[i];
+            if (ball.mIsSelected && ball.mPts.size() >= 1) {
+                float x = (float) ball.mPts.get(0).x;
+                float y = (float) ball.mPts.get(0).y;
+                canvas.drawCircle(x, y, (float) ball.mRadius, sChetoBall.selBallPaint);
+                break;// 跳出
             }
         }
     }

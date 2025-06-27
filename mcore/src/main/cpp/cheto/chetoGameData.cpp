@@ -63,6 +63,7 @@ int *sub_133F2F4()
 .data:0188C830 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
 .data:0188C834 A4 02 00 00                                   DCD stru_2A0.st_value*/
     Table_mBalls_off = 0x2A4; // getBalls
+    Table_mSelectedBall_off = 0x2A8;
     Table_mWasSomethingMoving_off = 0x2C1;
     Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
 

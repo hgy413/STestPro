@@ -46,6 +46,7 @@ public:
     double mRadius;                 // 球的半径
     std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
     int mTeamId;
+    bool mIsSelected;                // 是否被选中，作为击球点
 };
 
 // 用于上传给java的 table数据
@@ -66,7 +67,7 @@ class chetoNativeBall {
 public:
     chetoNativeBall();
     void reset();
-    void addPosition(int index, int number, double radius, int teamId, double x, double y);
+    void addPosition(int index, int number, double radius, int teamId, bool isSelected, double x, double y);
     char* toJson(); // 注意外部要free
 
 public:

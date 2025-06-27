@@ -24,6 +24,7 @@ public:
     int mIndex;  // 快速记录
     int mNumber; // 64位so显示也是4位，所以是int
     int mTeamId;
+    bool mIsSelected; // 被选中的做为击球点
 };
 typedef chetoBkBall* chetoBkBallPtr;
 

@@ -50,6 +50,8 @@ public class ChetoBall {
         @SerializedName("g")
         public int mTeamId;
 
+        @SerializedName("h")
+        public boolean mIsSelected;                            // 是否被选中，作为击球点
     }
 
     public static class chetoTable {
@@ -119,7 +121,7 @@ public class ChetoBall {
 
     public Paint[] ballPaints = new Paint[3];
     public Paint[] ballCirclePaint = new Paint[3];
-    public Paint miniBallPaint = new Paint();
+    public Paint selBallPaint = new Paint();
     private void initPaints() {
         // 我方的球
         ballPaints[0] = new Paint();
@@ -157,10 +159,10 @@ public class ChetoBall {
         ballCirclePaint[2].setColor(0xFF00CCFF);
         ballCirclePaint[2].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
 
-        miniBallPaint = new Paint();
-        miniBallPaint.setAntiAlias(true);
-        miniBallPaint.setStyle(Paint.Style.STROKE);
-        miniBallPaint.setColor(0xFFff0000);
-        miniBallPaint.setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+        selBallPaint = new Paint();
+        selBallPaint.setAntiAlias(true);
+        selBallPaint.setStyle(Paint.Style.STROKE);
+        selBallPaint.setColor(0xFFff0000);
+        selBallPaint.setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
     }
 }

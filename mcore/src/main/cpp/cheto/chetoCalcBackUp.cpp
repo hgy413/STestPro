@@ -15,6 +15,7 @@ void chetoBkBall::reset() {
     mSpin[0] = mSpin[1] = mSpin[2] = 0.0;
     mRadius = 0.0;
     mTeamId = -1; // 默认没有队伍
+    mIsSelected = false;
 }
 
 int chetoBkBall::getBallNumber() {
@@ -47,8 +48,9 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
     resetCopy();
     u_long v20[16] = {0};
     u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
-
     if (count) {
+        u_long table_v = CGF->table();
+        safe_read(u_long, mSelectedBall, table_v, CGF->mCGD->Table_mSelectedBall_off);
         do {
             for (int i = 0; i < count; ++i) {
                 safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
@@ -58,6 +60,8 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
                 chetoBkBallPtr ptr = mCopyBallMap[i];
                 ptr->mIndex = i; // 快速记录
                 copy2ChetoBkBall(CALC, ptr, ball);
+                // 记录是否被选中,mSelectedBall可能为0，但isValidPtr(ball) 排除了 ball为0的情况
+                ptr->mIsSelected = (ball == mSelectedBall);
                 mCopyCount++;
             }
             count = CGF->countByEnumeratingWithState(balls_v, v20);
@@ -74,8 +78,8 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 //              mCopyCount, mTeam1, mTeam2, mFlipped);
 //        for (int i = 0; i < mCopyCount; ++i) {
 //            chetoBkBallPtr ptr = mCopyBallMap[i];
-//            RLOGE("ccb--copyBalls ball[%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
-//                  ptr->mNumber, ptr->mTeamId, ptr->mPosition[0], ptr->mPosition[1],
+//            RLOGE("ccb--copyBalls ball[%d][%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
+//                  ptr->mNumber, ptr->mTeamId, ptr->mIsSelected, ptr->mPosition[0], ptr->mPosition[1],
 //                  ptr->mVelocity[0], ptr->mVelocity[1],
 //                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2]);
 //        }

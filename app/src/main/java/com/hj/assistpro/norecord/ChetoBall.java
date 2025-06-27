@@ -42,10 +42,26 @@ public class ChetoBall {
         @SerializedName("f")
         public Vector<chetoPoint> mPts = new Vector<>();   // 球在一次运行计算中，所有碰撞的坐标点
 
+        @SerializedName("g")
+        public int mTeamId;
+
+    }
+
+    public static class chetoTable {
+        @SerializedName("a1")
+        public boolean mIsInGame;
+        @SerializedName("a2")
+        public int mFlipped;
+        @SerializedName("a3")
+        public double mTeam1;
+        @SerializedName("a4")
+        public double mTeam2;
     }
 
     @SerializedName("a")
     public chetoBall[] mBalls = new chetoBall[30];       // 30个球的数据, 球的索引就是number
     @SerializedName("b")
     int mBallCount;
+    @SerializedName("d")
+    public chetoTable mTableInfo = new chetoTable();       // table相关信息
 }

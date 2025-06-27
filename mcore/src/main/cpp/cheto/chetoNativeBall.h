@@ -45,16 +45,32 @@ public:
     int mNumber;                    // 球的编号
     double mRadius;                 // 球的半径
     std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
+    int mTeamId;
+};
+
+// 用于上传给java的 table数据
+class chetoTable {
+public:
+    chetoTable();
+    void reset();
+    cJSON* toJson();
+
+public:
+    bool mIsInGame;
+    int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
+    int mTeam1 = 0;
+    int mTeam2 = 0;
 };
 
 class chetoNativeBall {
 public:
     chetoNativeBall();
     void reset();
-    void addPosition(int index, int number, double radius, double x, double y);
+    void addPosition(int index, int number, double radius, int teamId, double x, double y);
     char* toJson(); // 注意外部要free
 
 public:
     chetoBall mBalls[30];            // 30个球的数据, 球的索引就是number
     int mBallCount;                  // 最多30个球，
+    chetoTable mTableInfo;          // table相关信息
 };

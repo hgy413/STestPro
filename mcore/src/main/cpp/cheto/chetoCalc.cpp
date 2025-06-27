@@ -111,7 +111,7 @@ void chetoCalc::addBallPosition(chetoBkBallPtr ball, int index) {
     int number = ball->getBallNumber();
     double *position = ball->getBallPosition();
     double radius = ball->getBallRadius();
-    mTableBD->addPosition(index, number, radius, position[0], position[1]);
+    mTableBD->addPosition(index, number, radius, ball->mTeamId, position[0], position[1]);
 }
 
 void chetoCalc::addAllBallPosition() {
@@ -119,6 +119,9 @@ void chetoCalc::addAllBallPosition() {
         chetoBkBallPtr ball = mBK->mCopyBallMap[i];
         addBallPosition(ball, i);
     }
+    mTableBD->mTableInfo.mFlipped = mGP->mFlipped;
+    mTableBD->mTableInfo.mTeam1 = mGP->mTeam1;
+    mTableBD->mTableInfo.mTeam2 = mGP->mTeam2;
 }
 
 void chetoCalc::tableBD2ScreenBD() {
@@ -156,13 +159,18 @@ void chetoCalc::tableBD2ScreenBD() {
                 Gl_type pts_screen[2] = {-1, -1};
                 mCGF->GL_Positon_2_Screen_Position(&pts_screen[0], &pts_screen[1], pts_gl[0],
                                                    pts_gl[1], mWidth, mHeight);
-                mScreenBD->addPosition(mTableBD->mBalls[i].mIndex, mTableBD->mBalls[i].mNumber, ball_radius_screen,
+                mScreenBD->addPosition(mTableBD->mBalls[i].mIndex, mTableBD->mBalls[i].mNumber,
+                                       ball_radius_screen,
+                                       mTableBD->mBalls[i].mTeamId,
                                        pts_screen[0], pts_screen[1]);
 //                RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f][%f--%f]",
 //                      mTableBD->mBalls[i].mIndex, ball_radius_screen, pts_screen[0], pts_screen[1]);
             }
         }
         mScreenBD->mBallCount = mTableBD->mBallCount = mBK->mCopyCount;
+        mScreenBD->mTableInfo.mFlipped = mTableBD->mTableInfo.mFlipped;
+        mScreenBD->mTableInfo.mTeam1 = mTableBD->mTableInfo.mTeam1;
+        mScreenBD->mTableInfo.mTeam2 = mTableBD->mTableInfo.mTeam2;
     }
 }
 

@@ -68,6 +68,7 @@ void chetoBall::reset() {
         delete mPts[i];
     }
     mPts.clear();
+    mTeamId = -1; // 默认没有队伍
 }
 
 cJSON* chetoBall::toJson() {
@@ -86,6 +87,32 @@ cJSON* chetoBall::toJson() {
     }
     cJSON_AddItemToObject(obj, "f", array_pts);
 
+    cJSON* item_teamid = cJSON_CreateNumber(mTeamId);
+    cJSON_AddItemToObject(obj, "g", item_teamid);
+    return obj;
+}
+
+chetoTable::chetoTable() {
+    reset();
+}
+
+void chetoTable::reset() {
+    mIsInGame = false;
+    mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
+    mTeam1 = 0;
+    mTeam2 = 0;
+}
+
+cJSON* chetoTable::toJson() {
+    cJSON *obj = cJSON_CreateObject();
+    cJSON* item_isInGame = cJSON_CreateBool(mIsInGame);
+    cJSON* item_flipped = cJSON_CreateNumber(mFlipped);
+    cJSON* item_team1 = cJSON_CreateNumber(mTeam1);
+    cJSON* item_team2 = cJSON_CreateNumber(mTeam2);
+    cJSON_AddItemToObject(obj, "a1", item_isInGame);
+    cJSON_AddItemToObject(obj, "a2", item_flipped);
+    cJSON_AddItemToObject(obj, "a3", item_team1);
+    cJSON_AddItemToObject(obj, "a4", item_team2);
     return obj;
 }
 
@@ -98,15 +125,17 @@ void chetoNativeBall::reset() {
         mBalls[i].reset();
     }
     mBallCount = 0;
+    mTableInfo.reset();
 }
 
-void chetoNativeBall::addPosition(int index, int number, double radius, double x, double y) {
+void chetoNativeBall::addPosition(int index, int number, double radius, int teamId, double x, double y) {
     if (number >= 0 && number < 30 && index >= 0 && index < 30) { // 这里只能用30限制，因为可能mPuckCount还没初始化
         if (x != 0.0 || y != 0.0) { // 增加一层过滤
             mBalls[index].mIndex = index;
             mBalls[index].mNumber = number;
             mBalls[index].mRadius = radius;
             mBalls[index].mPts.push_back(new chetoPoint(x, y));
+            mBalls[index].mTeamId = teamId; // 球的队伍类型
             //RLOGE("chetoNativeBall::addPosition: size:%d index:%d, number:%d, x:%f, y:%f", mBalls[index].mPts.size(), index, number, x, y);
         }
     }
@@ -122,6 +151,7 @@ char* chetoNativeBall::toJson() {
 
     cJSON_AddItemToObject(obj, "a", array_pucks);
     cJSON_AddItemToObject(obj, "b", item_ballCount);
+    cJSON_AddItemToObject(obj, "d", mTableInfo.toJson());
 
     char* out = cJSON_Print(obj);
     cJSON_Delete(obj);

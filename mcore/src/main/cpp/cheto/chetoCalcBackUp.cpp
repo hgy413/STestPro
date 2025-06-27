@@ -80,7 +80,7 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 //                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2]);
 //        }
     }
-    return true;
+    return mCopyCount > 0; // 返回是否有球数据
 }
 
 void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball) {

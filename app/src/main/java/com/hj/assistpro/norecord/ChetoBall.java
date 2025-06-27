@@ -1,6 +1,10 @@
 package com.hj.assistpro.norecord;
 
+import android.graphics.Paint;
+import android.graphics.PointF;
+
 import com.google.gson.annotations.SerializedName;
+import com.hj.assistpro.MainApp;
 
 import java.util.Vector;
 
@@ -10,6 +14,7 @@ public class ChetoBall {
             mBalls[i] = new chetoBall();
         }
         mBallCount = 0;
+        initPaints();
     }
 
     public static class chetoPoint {
@@ -53,9 +58,9 @@ public class ChetoBall {
         @SerializedName("a2")
         public int mFlipped;
         @SerializedName("a3")
-        public double mTeam1;
+        public int mTeam1;
         @SerializedName("a4")
-        public double mTeam2;
+        public int mTeam2;
     }
 
     @SerializedName("a")
@@ -64,4 +69,98 @@ public class ChetoBall {
     int mBallCount;
     @SerializedName("d")
     public chetoTable mTableInfo = new chetoTable();       // table相关信息
+
+    // 绘制相关
+    public float[] getBallPtsByIndex(int index, PointF circlePoint) {
+        if (index >= 0 && index < mBallCount
+                && mBalls[index].mPts.size() >= 1) { // 有可能只添加一次，比如lucky shots的简接击球
+            int count = mBalls[index].mPts.size() * 4;
+            float[] pts = new float[count];
+            int size = mBalls[index].mPts.size();
+            for (int i = 0; i < size - 1; i++) {
+                pts[4 * i] = (float) mBalls[index].mPts.get(i).x;
+                pts[4 * i + 1] = (float) mBalls[index].mPts.get(i).y;
+                pts[4 * i + 2] = (float) mBalls[index].mPts.get(i + 1).x;
+                pts[4 * i + 3] = (float) mBalls[index].mPts.get(i + 1).y;
+            }
+            circlePoint.x = (float) mBalls[index].mPts.get(size-1).x;
+            circlePoint.y = (float) mBalls[index].mPts.get(size-1).y;
+            return pts;
+        }
+        return null;
+    }
+
+ public int getTeamType(int index) { //0我方球 1对手球 2小足球
+     if (index >= 0 && index < mBallCount) {
+         int ballTeamId = mBalls[index].mTeamId;
+
+         // 如果是小足球
+         if (ballTeamId == 0) {
+             return 2; // 小足球
+         }
+
+         // 确定我方队伍ID
+         int myTeamId;
+         if (mTableInfo.mFlipped == 0) {
+             myTeamId = mTableInfo.mTeam1; // 我方是team1
+         } else {
+             myTeamId = mTableInfo.mTeam2; // 我方是team2
+         }
+
+         // 判断球是我方还是对手方
+         if (ballTeamId == myTeamId) {
+             return 0; // 我方球
+         } else {
+             return 1; // 对手球
+         }
+     }
+     return 0; // 索引无效，默认返回0
+ }
+
+    public Paint[] ballPaints = new Paint[3];
+    public Paint[] ballCirclePaint = new Paint[3];
+    public Paint miniBallPaint = new Paint();
+    private void initPaints() {
+        // 我方的球
+        ballPaints[0] = new Paint();
+        ballPaints[0].setAntiAlias(true);
+        ballPaints[0].setStyle(Paint.Style.FILL);
+        ballPaints[0].setColor(0xFFFF0000);
+        ballPaints[0].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+        ballCirclePaint[0] = new Paint();
+        ballCirclePaint[0].setAntiAlias(true);
+        ballCirclePaint[0].setStyle(Paint.Style.FILL);
+        ballCirclePaint[0].setColor(0xFFFF0000);
+        ballCirclePaint[0].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+
+        // 对手的球
+        ballPaints[1] = new Paint();
+        ballPaints[1].setAntiAlias(true);
+        ballPaints[1].setStyle(Paint.Style.FILL);
+        ballPaints[1].setColor(0xFFFFFF00);
+        ballPaints[1].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 1.3f);
+        ballCirclePaint[1] = new Paint();
+        ballCirclePaint[1].setAntiAlias(true);
+        ballCirclePaint[1].setStyle(Paint.Style.FILL);
+        ballCirclePaint[1].setColor(0xFFFFFF00);
+        ballCirclePaint[1].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 1.3f);
+
+        // 小足球
+        ballPaints[2] = new Paint();
+        ballPaints[2].setAntiAlias(true);
+        ballPaints[2].setStyle(Paint.Style.FILL);
+        ballPaints[2].setColor(0xFF00CCFF);
+        ballPaints[2].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+        ballCirclePaint[2] = new Paint();
+        ballCirclePaint[2].setAntiAlias(true);
+        ballCirclePaint[2].setStyle(Paint.Style.FILL);
+        ballCirclePaint[2].setColor(0xFF00CCFF);
+        ballCirclePaint[2].setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+
+        miniBallPaint = new Paint();
+        miniBallPaint.setAntiAlias(true);
+        miniBallPaint.setStyle(Paint.Style.STROKE);
+        miniBallPaint.setColor(0xFFff0000);
+        miniBallPaint.setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
+    }
 }

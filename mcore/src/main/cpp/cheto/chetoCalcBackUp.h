@@ -23,6 +23,7 @@ public:
 
     int mIndex;  // 快速记录
     int mNumber; // 64位so显示也是4位，所以是int
+    int mTeamId;
 };
 typedef chetoBkBall* chetoBkBallPtr;
 

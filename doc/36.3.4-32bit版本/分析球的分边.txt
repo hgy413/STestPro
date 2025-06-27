@@ -106,3 +106,47 @@ char __fastcall isBallValid_isOpponent_(int table_v, int arg2, char arg3)
     v9 = 1;
   return v9 & v14;
 }
+
+还有个 
+  getClassFunc:param:8a1ba718[table_v], funOffset:getOpponentBalls, (IDA)funAddr:0xf2d024
+  
+#01 pc 00052327  /data/app/~~Eg9xHzU4BkEuifRxiRLk5w==/com.abcd.soccer-akJIa_1pM0vLrL4qdh4iJQ==/lib/arm/libscpro.so (_Z15callstackLogcatiPKc+00)
+#02 pc 00067b15  /data/app/~~Eg9xHzU4BkEuifRxiRLk5w==/com.abcd.soccer-akJIa_1pM0vLrL4qdh4iJQ==/lib/arm/libscpro.so (_Z16new_getClassFuncmPPc+00)
+#03 pc 009c1bdb  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+#04 pc 012c7b03  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+#05 pc 00d4413b  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+
+
+1.先看Table.mFlipped：决定当前玩家的队伍：
+我方先出手，mFlipped == 0：玩家是 mTeam1，对手是 mTeam2。
+对手先出手，mFlipped == 1：玩家是 mTeam2，对手是 mTeam1。
+
+1-6是对手，
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls start count:11, mTeam1:-843933416, mTeam2:-838645736, mFlipped:1
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[0][0]:{-0.373800--0.199400},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[1][-843933416]:{-120.220000---0.356700},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[2][-843933416]:{-80.280000---40.031000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[3][-843933416]:{-79.506000--39.613000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[4][-843933416]:{-29.667000---14.537000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[5][-843933416]:{-29.992000--14.831000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.854 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[6][-838645736]:{120.330000--0.294900},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.855 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[7][-838645736]:{80.177000---39.862000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.855 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[8][-838645736]:{80.067000--40.126000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.855 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[9][-838645736]:{29.757000---15.392000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:38:30.855 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[10][-838645736]:{29.502000--14.808000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+
+1-6是我方球
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls start count:11, mTeam1:-1821003944, mTeam2:-819415272, mFlipped:0
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[0][0]:{0.413700---0.099500},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[1][-1821003944]:{-120.470000--0.032100},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[2][-1821003944]:{-80.337000---40.017000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[3][-1821003944]:{-79.813000--39.945000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[4][-1821003944]:{-30.477000---14.840000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[5][-1821003944]:{-29.506000--14.737000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[6][-819415272]:{119.840000---0.170300},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[7][-819415272]:{90.315000---39.827000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[8][-819415272]:{90.227000--39.890000},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[9][-819415272]:{60.229000---0.356300},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+2025-06-27 14:43:06.672 11784-11895 STest_Lib               com.abcd.soccer                      E  ccb--copyBalls ball[10][-819415272]:{30.273000---0.426100},{0.000000--0.000000},{0.000000--0.000000--0.000000}
+
+

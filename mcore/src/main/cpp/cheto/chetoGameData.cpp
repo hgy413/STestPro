@@ -48,6 +48,9 @@ int *sub_133F2F4()
      * */
     key_add_off = 0x1A7F3F4;
 
+    // Table
+    Table_mTeam1_off = 0x288;
+    Table_mTeam2_off = 0x28C;
     /*
 .data:0188C7FC 97 B3 70 00                                   DCD aMplaygroundnod     ; "mPlaygroundNode"
 .data:0188C800 F2 C1 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
@@ -61,6 +64,7 @@ int *sub_133F2F4()
 .data:0188C834 A4 02 00 00                                   DCD stru_2A0.st_value*/
     Table_mBalls_off = 0x2A4; // getBalls
     Table_mWasSomethingMoving_off = 0x2C1;
+    Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
 
     // Ball
     /*
@@ -76,6 +80,11 @@ int *sub_133F2F4()
     Ball_state_off = 0x5c;
     Ball_modified_off = 0x60;
     Ball_movable_off = 0x61;
+    /*
+.data:016A0260 96 7F 7A 00                                   DCD aTeamid_0           ; "teamId"
+.data:016A0264 2E DC 6E 00                                   DCD aI804               ; "i8@0:4"
+     * */
+    Ball_team_off = 0x70; //TeamSettingsProtocol结构体，它的第一个参数是 teamId
 
     // transform
     GL_width_off = 0x19ABBBC;

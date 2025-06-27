@@ -14,6 +14,7 @@ void chetoBkBall::reset() {
     mVelocity[0] = mVelocity[1] = 0.0;
     mSpin[0] = mSpin[1] = mSpin[2] = 0.0;
     mRadius = 0.0;
+    mTeamId = -1; // 默认没有队伍
 }
 
 int chetoBkBall::getBallNumber() {
@@ -65,11 +66,16 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 
     // 在最后循环打印
     if (CALC->mDebug->mIsEnableDebug) {
-//        RLOGE("ccb--copyBalls start count:%d", mCopyCount);
+//        u_long table_v = CGF->table();
+//        safe_read(int, mTeam1, table_v, CGF->mCGD->Table_mTeam1_off);
+//        safe_read(int, mTeam2, table_v, CGF->mCGD->Table_mTeam2_off);
+//        safe_read(bool, mFlipped, table_v, CGF->mCGD->Table_mFlipped_off);
+//        RLOGE("ccb--copyBalls start count:%d, mTeam1:%d, mTeam2:%d, mFlipped:%d",
+//              mCopyCount, mTeam1, mTeam2, mFlipped);
 //        for (int i = 0; i < mCopyCount; ++i) {
 //            chetoBkBallPtr ptr = mCopyBallMap[i];
-//            RLOGE("ccb--copyBalls ball[%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
-//                  ptr->mNumber, ptr->mPosition[0], ptr->mPosition[1],
+//            RLOGE("ccb--copyBalls ball[%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
+//                  ptr->mNumber, ptr->mTeamId, ptr->mPosition[0], ptr->mPosition[1],
 //                  ptr->mVelocity[0], ptr->mVelocity[1],
 //                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2]);
 //        }
@@ -89,6 +95,7 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
     ptr->mSpin[1] = *(double *) (ball + CGD->Ball_spin_off + 8);// spin[1]
     ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
     ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
+    ptr->mTeamId = *(int *) (ball + CGD->Ball_team_off); // 球的队伍类型
 }
 
 void chetoCalcBackUp::initCopy() {

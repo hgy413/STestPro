@@ -29,9 +29,12 @@ public:
 
     // Table
     // 方案一, carrom旧方案
+    u_long Table_mTeam1_off = 0;
+    u_long Table_mTeam2_off = 0;
     u_long Table_mPlaygroundNode_off = 0;
     u_long Table_mBalls_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
+    u_long Table_mFlipped_off = 0;
 
     // Ball
     u_long Ball_position_off = 0;
@@ -42,6 +45,7 @@ public:
     u_long Ball_state_off = 0;
     u_long Ball_modified_off = 0;
     u_long Ball_movable_off = 0;
+    u_long Ball_team_off = 0;
 
     // transform
     u_long GL_width_off  = 0;

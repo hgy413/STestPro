@@ -29,7 +29,7 @@ public class LineView extends View {
        // canvas.drawRect(0, 0, getWidth(), getHeight(), translucentRedPaint);
         if (sChetoBall != null && sChetoBall.mBallCount > 0) {
             // 绘制球
-            for (int i = 0; i < sChetoBall.mBallCount; i++) {
+            for (int i = 0; i < sChetoBall.mBallCount/2 + 1; i++) {
                 ChetoBall.chetoBall ball = sChetoBall.mBalls[i];
                 if (ball != null && ball.mPts != null && !ball.mPts.isEmpty()) {
                     // 获取第一个点的坐标

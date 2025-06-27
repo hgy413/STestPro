@@ -1,0 +1,69 @@
+carrom的角度计算：
+_distanceToCenter中计算的
+
+
+void __fastcall calculateShot_power_angle_spin_(int table_v, int arg2, double arg3, double arg4)
+
+
+Table 结构体中 delayedPower、delayedAngle 和 delayedSpin
+
+
+double __fastcall fixControlsAngle_(int table_v, double angle)
+{
+  double v2; // d16
+
+  v2 = 3.14159265 - angle;
+  if ( !*(_BYTE *)(table_v + 0x2D6) )           // mFlipped
+    return angle;
+  return v2;
+}
+这里应该可以做入一个切入口，倒推到得angle的计算
+
+double __fastcall calculateFinalPower_forBall_(int table_v, double power, int ball)
+{
+  int v1; // r4
+  double v4; // d8
+  double v5; // r0
+  double v6; // d18
+  double v7; // d8
+  unsigned int ballNumber; // r7
+  int (__fastcall *ClassFunc)(); // r0
+  unsigned int v10; // r0
+  int (__fastcall *v11)(); // r0
+  int v12; // r0
+  int v13; // r4
+  int (__fastcall *v14)(); // r0
+  double v15; // d16
+
+  v1 = table_v;
+  v4 = *(double *)(table_v + 0x320);            // _minPower
+  v5 = sqrt(1.0 - power);
+  v6 = *(double *)(v1 + 0x328);                 // _maxPower
+  v7 = v4 + (1.0 - v5) * (v6 - *(double *)(v1 + 0x320));
+  if ( v7 == v6 )
+  {
+    ballNumber = *(_DWORD *)(ball + 0x58);
+    ClassFunc = getClassFunc(v1, of_getSecondTeamBallIndex);
+    v10 = ((int (__fastcall *)(int, char **))ClassFunc)(v1, of_getSecondTeamBallIndex);
+    if ( ballNumber < v10 )
+      v1 = *(_DWORD *)(v1 + 0x288);             // mTeam1
+                                                // 
+    if ( ballNumber >= v10 )
+      v1 = *(_DWORD *)(v1 + 0x28C);             // mTeam2
+    v11 = getClassFunc(v1, of_properties);
+    v12 = ((int (__fastcall *)(int, char **))v11)(v1, of_properties);
+    if ( v12 )
+    {
+      v13 = v12;
+      v14 = getClassFunc(v12, of_getPowerProperty);
+      v15 = (double)(int)((double (__fastcall *)(int, char **))v14)(v13, of_getPowerProperty);
+    }
+    else
+    {
+      v15 = 0.0;
+    }
+    return v7 + v15;
+  }
+  return v7;
+}
+这里应该可以做入一个切入口，倒推到得power的计算

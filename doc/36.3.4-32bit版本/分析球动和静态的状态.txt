@@ -4,6 +4,22 @@ isNoMoving,这是通过球是否在固定位置来判断，
 safe_read(unsigned char, mWasSomethingMoving, Table_add, mWasSomethingMoving_offs);
 判断
 
+猜可能是：
+getClassFunc:param:7d0ab5d8, funOffset:isMoving, (IDA)funAddr:0x90a310
+getClassFunc:param:78792b28, funOffset:isSomethingMoving, (IDA)funAddr:0xf2d838
+
+从代码来看，应该是 isSomethingMoving
+它判断了所有球是不是都不动了
+
+那倒底是这个函数，还是mWasSomethingMoving这个变量：
+.data:0188C868 FD 71 6D 00                                   DCD aMwasballmoving     ; "mWasBallMoving"
+.data:0188C86C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C870 C0 02 00 00                                   DCD stru_2C0
+.data:0188C874 7E 02 72 00                                   DCD aMwassomethingm     ; "mWasSomethingMoving"
+.data:0188C878 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0188C87C C1 02 00 00                                   DCD stru_2C0.st_name+1
+
+
 
 8 ball
 bool chetoGameFunc::isNoMoving() {

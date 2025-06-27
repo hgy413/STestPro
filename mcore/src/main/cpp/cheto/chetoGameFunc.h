@@ -22,6 +22,7 @@ public:
     u_long table();
     u_long playgroundNode(); // mTableNode
     u_long balls(); // mBalls
+    bool wasSomethingMoving(); // mWasSomethingMoving
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);

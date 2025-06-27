@@ -42,6 +42,10 @@ u_long chetoCueProperty::getGameState(chetoCalc* CALC, chetoGameFunc* CGF) {
         return 2;
     }
 
+    if (CGF->wasSomethingMoving()) {
+        return 4;
+    }
+
     return 1;
 }
 

@@ -53,7 +53,7 @@ public class LineView extends View {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
                     }
                     // 模拟碰撞，指定计算次数为 2
-                    simulateCollisions(canvas, i, x, y, (float) angle, 2, sChetoBall.selBallPaint);
+                    simulateCollisions(canvas, i, x, y, (float) angle, 12, sChetoBall.selBallPaint);
                 }
                 break;
             }
@@ -161,8 +161,6 @@ public class LineView extends View {
 
         CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle);
         if (collision != null) {
-            // 设置线的宽度为 1
-            linePaint.setStrokeWidth(1f);
 
             // 绘制A球到碰撞点的线路
             canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
@@ -181,8 +179,6 @@ public class LineView extends View {
             // 递归模拟B球的后续碰撞
             simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint);
         } else {
-            // 没有碰撞时，绘制延长线到 1000 单位
-            linePaint.setStrokeWidth(1f);
             float lineLength = 1000f;
             Vector2D direction = angleToDirection(angle);
             float endX = startX + direction.x * lineLength;

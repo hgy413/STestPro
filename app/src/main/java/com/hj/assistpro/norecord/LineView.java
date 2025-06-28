@@ -48,13 +48,12 @@ public class LineView extends View {
                 canvas.drawCircle(x, y, (float) ball.mRadius, sChetoBall.selBallPaint);
 
                 if (sChetoBall.mTableInfo.mAngle != 0) {
-                    // 计算方向向量
                     double angle = sChetoBall.mTableInfo.mAngle;
                     if (0 != sChetoBall.mTableInfo.mFlipped) {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
                     }
-                    // 模拟碰撞，指定计算次数为 2（可调整）
-                    simulateCollisions(canvas, i, x, y,  (float) angle, 2, sChetoBall.selBallPaint);
+                    // 模拟碰撞，指定计算次数为 2
+                    simulateCollisions(canvas, i, x, y, (float) angle, 2, sChetoBall.selBallPaint);
                 }
                 break;
             }
@@ -80,6 +79,23 @@ public class LineView extends View {
         }
         Vector2D multiply(float scalar) {
             return new Vector2D(x * scalar, y * scalar);
+        }
+    }
+
+    // 碰撞信息结构体
+    private static class CollisionInfo {
+        PointF startPoint;     // 起始点
+        PointF collisionPoint; // 碰撞点
+        float bDirectionAngle; // B球前进方向角度
+        int hitBallIndex;      // 被击中球的索引
+        int sourceBallIndex;   // 发起碰撞的球索引
+
+        CollisionInfo(int source, PointF start, PointF collision, float bAngle, int target) {
+            sourceBallIndex = source;
+            startPoint = start;
+            collisionPoint = collision;
+            bDirectionAngle = bAngle;
+            hitBallIndex = target;
         }
     }
 
@@ -122,19 +138,14 @@ public class LineView extends View {
                     float distance = (float) Math.sqrt(Math.pow(collisionPoint.x - start.x, 2) + Math.pow(collisionPoint.y - start.y, 2));
                     if (distance < minDistance) {
                         minDistance = distance;
-                        // 计算反射方向（全反射）
-                        Vector2D toTarget = target.subtract(collisionPoint).normalize();
-                        Vector2D incident = direction.normalize();
-                        Vector2D normal = toTarget;
-                        Vector2D reflection = incident.subtract(normal.multiply(2 * incident.dot(normal)));
-                        float collisionAngle = (float) Math.atan2(-incident.y, incident.x);
-                        float reflectionAngle = (float) Math.atan2(-reflection.y, reflection.x);
+                        // B球的前进方向（法线方向）
+                        Vector2D normal = target.subtract(collisionPoint).normalize();
+                        float bDirectionAngle = (float) Math.atan2(-normal.y, normal.x); // 转换回数学坐标系
                         nearestCollision = new CollisionInfo(
                                 currentBallIndex,
                                 new PointF(start.x, start.y),
                                 new PointF(collisionPoint.x, collisionPoint.y),
-                                collisionAngle,
-                                reflectionAngle,
+                                bDirectionAngle,
                                 i
                         );
                     }
@@ -150,23 +161,28 @@ public class LineView extends View {
 
         CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle);
         if (collision != null) {
-            // 绘制延长线
+            // 设置线的宽度为 1
+            linePaint.setStrokeWidth(1f);
+
+            // 绘制A球到碰撞点的线路
             canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
 
-            // 在碰撞点绘制圆圈
+            // 在碰撞点绘制A球的 Us圆圈
             float radius = (float) sChetoBall.mBalls[collision.sourceBallIndex].mRadius;
             canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, sChetoBall.selBallPaint);
 
-            // 计算并绘制反射线（长度 1000）
-            float reflectionLength = 1000f;
-            float reflectionX = collision.collisionPoint.x + (float) Math.cos(collision.reflectionAngle) * reflectionLength;
-            float reflectionY = collision.collisionPoint.y - (float) Math.sin(collision.reflectionAngle) * reflectionLength;
-            canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, reflectionX, reflectionY, linePaint);
+            // 绘制B球的前进线路
+            float lineLength = 1000f;
+            Vector2D direction = angleToDirection(collision.bDirectionAngle);
+            float endX = collision.collisionPoint.x + direction.x * lineLength;
+            float endY = collision.collisionPoint.y + direction.y * lineLength;
+            canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
 
-            // 递归模拟下一次碰撞
-            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.reflectionAngle, depth - 1, linePaint);
+            // 递归模拟B球的后续碰撞
+            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint);
         } else {
             // 没有碰撞时，绘制延长线到 1000 单位
+            linePaint.setStrokeWidth(1f);
             float lineLength = 1000f;
             Vector2D direction = angleToDirection(angle);
             float endX = startX + direction.x * lineLength;

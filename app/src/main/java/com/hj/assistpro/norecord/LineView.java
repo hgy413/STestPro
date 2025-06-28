@@ -154,8 +154,8 @@ public class LineView extends View {
                                     (float) sChetoBall.mBalls[previousBallIndex].mPts.get(0).x,
                                     (float) sChetoBall.mBalls[previousBallIndex].mPts.get(0).y);
 
-                            // A到B的向量
-                            Vector2D AtoB = start.subtract(prevBall).normalize();
+                            // A到B的向量（修正方向）
+                            Vector2D AtoB = prevBall.subtract(start).normalize();
                             // B到C的向量
                             Vector2D BtoC = target.subtract(start).normalize();
 

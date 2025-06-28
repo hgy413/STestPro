@@ -12,7 +12,6 @@ import android.view.View;
 
 public class LineView extends View {
 
-
     public LineView(Context context) {
         super(context);
     }
@@ -47,8 +46,132 @@ public class LineView extends View {
                 float x = (float) ball.mPts.get(0).x;
                 float y = (float) ball.mPts.get(0).y;
                 canvas.drawCircle(x, y, (float) ball.mRadius, sChetoBall.selBallPaint);
-                break;// 跳出
+
+                if (sChetoBall.mTableInfo.mAngle != 0) {
+                    // 计算方向向量
+                    double angle = sChetoBall.mTableInfo.mAngle;
+                    if (0 != sChetoBall.mTableInfo.mFlipped) {
+                        angle = Math.PI - angle; // 如果翻转了，角度取反
+                    }
+                    // 模拟碰撞，指定计算次数为 2（可调整）
+                    simulateCollisions(canvas, i, x, y,  (float) angle, 2, sChetoBall.selBallPaint);
+                }
+                break;
             }
+        }
+    }
+
+    // 向量类，用于简化计算
+    private static class Vector2D {
+        float x, y;
+        Vector2D(float x, float y) {
+            this.x = x;
+            this.y = y;
+        }
+        Vector2D subtract(Vector2D other) {
+            return new Vector2D(this.x - other.x, this.y - other.y);
+        }
+        float dot(Vector2D other) {
+            return this.x * other.x + this.y * other.y;
+        }
+        Vector2D normalize() {
+            float length = (float) Math.sqrt(x * x + y * y);
+            return new Vector2D(x / length, y / length);
+        }
+        Vector2D multiply(float scalar) {
+            return new Vector2D(x * scalar, y * scalar);
+        }
+    }
+
+    // 将数学坐标系角度转换为 Android 坐标系方向向量
+    private Vector2D angleToDirection(float angle) {
+        float directionX = (float) Math.cos(angle);   // x 分量：右为正
+        float directionY = (float) -Math.sin(angle);  // y 分量：转换为向下为正
+        return new Vector2D(directionX, directionY);
+    }
+
+    // 寻找下一次碰撞
+    private CollisionInfo findNextCollision(int currentBallIndex, float startX, float startY, float angle) {
+        Vector2D start = new Vector2D(startX, startY);
+        Vector2D direction = angleToDirection(angle);
+
+        float minDistance = Float.MAX_VALUE;
+        CollisionInfo nearestCollision = null;
+
+        for (int i = 0; i < sChetoBall.mBallCount; i++) {
+            if (i == currentBallIndex) continue; // 跳过当前球
+
+            ChetoBall.chetoBall targetBall = sChetoBall.mBalls[i];
+            Vector2D target = new Vector2D((float) targetBall.mPts.get(0).x, (float) targetBall.mPts.get(0).y);
+            float radiusSum = (float) (sChetoBall.mBalls[currentBallIndex].mRadius + targetBall.mRadius);
+
+            // 射线与球的碰撞检测
+            Vector2D oc = start.subtract(target);
+            float a = direction.dot(direction); // 恒为 1
+            float b = 2 * oc.dot(direction);
+            float c = oc.dot(oc) - radiusSum * radiusSum;
+            float discriminant = b * b - 4 * a * c;
+
+            if (discriminant > 0) {
+                float sqrtD = (float) Math.sqrt(discriminant);
+                float t1 = (-b - sqrtD) / (2 * a);
+                float t2 = (-b + sqrtD) / (2 * a);
+                float t = (t1 > 0) ? t1 : (t2 > 0 ? t2 : -1);
+                if (t > 0) {
+                    Vector2D collisionPoint = new Vector2D(start.x + t * direction.x, start.y + t * direction.y);
+                    float distance = (float) Math.sqrt(Math.pow(collisionPoint.x - start.x, 2) + Math.pow(collisionPoint.y - start.y, 2));
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        // 计算反射方向（全反射）
+                        Vector2D toTarget = target.subtract(collisionPoint).normalize();
+                        Vector2D incident = direction.normalize();
+                        Vector2D normal = toTarget;
+                        Vector2D reflection = incident.subtract(normal.multiply(2 * incident.dot(normal)));
+                        float collisionAngle = (float) Math.atan2(-incident.y, incident.x);
+                        float reflectionAngle = (float) Math.atan2(-reflection.y, reflection.x);
+                        nearestCollision = new CollisionInfo(
+                                currentBallIndex,
+                                new PointF(start.x, start.y),
+                                new PointF(collisionPoint.x, collisionPoint.y),
+                                collisionAngle,
+                                reflectionAngle,
+                                i
+                        );
+                    }
+                }
+            }
+        }
+        return nearestCollision;
+    }
+
+    // 模拟多次碰撞并绘制
+    private void simulateCollisions(Canvas canvas, int currentBallIndex, float startX, float startY, float angle, int depth, Paint linePaint) {
+        if (depth <= 0) return;
+
+        CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle);
+        if (collision != null) {
+            // 绘制延长线
+            canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
+
+            // 在碰撞点绘制圆圈
+            float radius = (float) sChetoBall.mBalls[collision.sourceBallIndex].mRadius;
+            canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, sChetoBall.selBallPaint);
+
+            // 计算并绘制反射线（长度 1000）
+            float reflectionLength = 1000f;
+            float reflectionX = collision.collisionPoint.x + (float) Math.cos(collision.reflectionAngle) * reflectionLength;
+            float reflectionY = collision.collisionPoint.y - (float) Math.sin(collision.reflectionAngle) * reflectionLength;
+            canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, reflectionX, reflectionY, linePaint);
+
+            // 递归模拟下一次碰撞
+            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.reflectionAngle, depth - 1, linePaint);
+        } else {
+            // 没有碰撞时，绘制延长线到 1000 单位
+            float lineLength = 1000f;
+            Vector2D direction = angleToDirection(angle);
+            float endX = startX + direction.x * lineLength;
+            float endY = startY + direction.y * lineLength;
+            canvas.drawLine(startX, startY, endX, endY, linePaint);
         }
     }
 }

@@ -52,8 +52,8 @@ public class LineView extends View {
                     if (0 != sChetoBall.mTableInfo.mFlipped) {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
                     }
-                    // 模拟碰撞，指定计算次数为 2
-                    simulateCollisions(canvas, i, x, y, (float) angle, 12, sChetoBall.selBallPaint);
+                    // 模拟碰撞，初始 previousBallIndex 为 -1
+                    simulateCollisions(canvas, i, x, y, (float) angle, 12, sChetoBall.selBallPaint, -1);
                 }
                 break;
             }
@@ -75,7 +75,7 @@ public class LineView extends View {
         }
         Vector2D normalize() {
             float length = (float) Math.sqrt(x * x + y * y);
-            return new Vector2D(x / length, y / length);
+            return length == 0 ? new Vector2D(0, 0) : new Vector2D(x / length, y / length);
         }
         Vector2D multiply(float scalar) {
             return new Vector2D(x * scalar, y * scalar);
@@ -106,8 +106,8 @@ public class LineView extends View {
         return new Vector2D(directionX, directionY);
     }
 
-    // 寻找下一次碰撞
-    private CollisionInfo findNextCollision(int currentBallIndex, float startX, float startY, float angle) {
+    // 寻找下一次碰撞，跳过当前球和前一个球
+    private CollisionInfo findNextCollision(int currentBallIndex, float startX, float startY, float angle, int previousBallIndex) {
         Vector2D start = new Vector2D(startX, startY);
         Vector2D direction = angleToDirection(angle);
 
@@ -115,7 +115,7 @@ public class LineView extends View {
         CollisionInfo nearestCollision = null;
 
         for (int i = 0; i < sChetoBall.mBallCount; i++) {
-            if (i == currentBallIndex) continue; // 跳过当前球
+            if (i == currentBallIndex || i == previousBallIndex) continue; // 跳过当前球和前一个球
 
             ChetoBall.chetoBall targetBall = sChetoBall.mBalls[i];
             Vector2D target = new Vector2D((float) targetBall.mPts.get(0).x, (float) targetBall.mPts.get(0).y);
@@ -156,15 +156,15 @@ public class LineView extends View {
     }
 
     // 模拟多次碰撞并绘制
-    private void simulateCollisions(Canvas canvas, int currentBallIndex, float startX, float startY, float angle, int depth, Paint linePaint) {
+    private void simulateCollisions(Canvas canvas, int currentBallIndex, float startX, float startY, float angle, int depth, Paint linePaint, int previousBallIndex) {
         if (depth <= 0) return;
 
-        CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle);
+        CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle, previousBallIndex);
         if (collision != null) {
             // 绘制A球到碰撞点的线路
             canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
 
-            // 在碰撞点绘制A球的 Us圆圈
+            // 在碰撞点绘制A球的圆圈
             float radius = (float) sChetoBall.mBalls[collision.sourceBallIndex].mRadius;
             canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, linePaint);
 
@@ -172,7 +172,7 @@ public class LineView extends View {
             CollisionInfo nextCollision = null;
             if (depth > 1) {
                 // 如果深度大于1，继续寻找B球的碰撞
-                nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle);
+                nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, collision.sourceBallIndex);
             }
             if (nextCollision != null) {
                 // 如果B球会碰撞到C球，绘制B球到C球碰撞点的线路
@@ -187,7 +187,7 @@ public class LineView extends View {
             }
 
             // 递归模拟B球的后续碰撞
-            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint);
+            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
         } else {
             float lineLength = 1000f;
             Vector2D direction = angleToDirection(angle);

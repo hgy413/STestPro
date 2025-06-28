@@ -63,6 +63,21 @@ public class ChetoBall {
         public int mTeam1;
         @SerializedName("a4")
         public int mTeam2;
+
+        /*
+1.Android坐标系：
+    原点在左上角(0,0)
+    x轴向右为正
+    y轴向下为正
+2.mAngle角度坐标系（数学坐标系）：
+    以球的位置(x,y)为原点
+    x轴向右为正
+    y轴向上为正
+    逆时针旋转角度增加
+        *
+        * */
+        @SerializedName("a5")
+        public double mAngle;    // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
     }
 
     @SerializedName("a")

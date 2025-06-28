@@ -61,6 +61,7 @@ public:
     int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
     int mTeam1 = 0;
     int mTeam2 = 0;
+    double mAngle;    // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
 };
 
 class chetoNativeBall {

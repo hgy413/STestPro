@@ -105,6 +105,7 @@ void chetoTable::reset() {
     mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
     mTeam1 = 0;
     mTeam2 = 0;
+    mAngle = 0.0; // 当前击球角度
 }
 
 cJSON* chetoTable::toJson() {
@@ -113,10 +114,12 @@ cJSON* chetoTable::toJson() {
     cJSON* item_flipped = cJSON_CreateNumber(mFlipped);
     cJSON* item_team1 = cJSON_CreateNumber(mTeam1);
     cJSON* item_team2 = cJSON_CreateNumber(mTeam2);
+    cJSON* item_angle = cJSON_CreateNumber(mAngle);
     cJSON_AddItemToObject(obj, "a1", item_isInGame);
     cJSON_AddItemToObject(obj, "a2", item_flipped);
     cJSON_AddItemToObject(obj, "a3", item_team1);
     cJSON_AddItemToObject(obj, "a4", item_team2);
+    cJSON_AddItemToObject(obj, "a5", item_angle);
     return obj;
 }
 

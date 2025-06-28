@@ -394,3 +394,21 @@ double chetoGameFunc::cc_truncateValue(double value) {
         return result;
     }
 }
+
+double chetoGameFunc::cc_getAngle() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    // 读取虚拟力量中心坐标 (x, y)
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+
+    // 读取虚拟力量点坐标 (x, y)
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 使用atan2计算角度
+    return atan2(pointY - centerY, pointX - centerX);
+}

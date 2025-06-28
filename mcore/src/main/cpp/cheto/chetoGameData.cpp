@@ -51,6 +51,10 @@ int *sub_133F2F4()
      * */
     key_add_off = 0x1A7F3F4;
 
+    // SoccerControls
+    SoccerControls_virtualPowerCenter_off = 0x290;
+    SoccerControls_virtualPowerPoint_off = 0x2B0;
+
     // Table
     Table_mTeam1_off = 0x288;
     Table_mTeam2_off = 0x28C;

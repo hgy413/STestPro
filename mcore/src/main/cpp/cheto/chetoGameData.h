@@ -31,6 +31,10 @@ public:
     // pad
     u_long key_add_off = 0;
 
+    // SoccerControls
+    u_long SoccerControls_virtualPowerCenter_off = 0; // virtualPowerCenter
+    u_long SoccerControls_virtualPowerPoint_off = 0; // virtualPowerPoint
+
     // Table
     // 方案一, carrom旧方案
     u_long Table_mTeam1_off = 0;

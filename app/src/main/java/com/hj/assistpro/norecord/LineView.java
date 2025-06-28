@@ -8,9 +8,11 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.PorterDuff;
+import android.util.Log;
 import android.view.View;
 
 public class LineView extends View {
+    private static final String TAG = "LineView";
 
     public LineView(Context context) {
         super(context);
@@ -114,8 +116,10 @@ public class LineView extends View {
         float minDistance = Float.MAX_VALUE;
         CollisionInfo nearestCollision = null;
 
+        Log.d(TAG, "查找球" + currentBallIndex + "的下一个碰撞，前一个球=" + previousBallIndex + "，角度=" + Math.toDegrees(angle));
+
         for (int i = 0; i < sChetoBall.mBallCount; i++) {
-            if (i == currentBallIndex || i == previousBallIndex) continue; // 跳过当前球和前一个球
+            if (i == currentBallIndex || i == previousBallIndex) continue;
 
             ChetoBall.chetoBall targetBall = sChetoBall.mBalls[i];
             Vector2D target = new Vector2D((float) targetBall.mPts.get(0).x, (float) targetBall.mPts.get(0).y);
@@ -123,7 +127,7 @@ public class LineView extends View {
 
             // 射线与球的碰撞检测
             Vector2D oc = start.subtract(target);
-            float a = direction.dot(direction); // 恒为 1
+            float a = direction.dot(direction);
             float b = 2 * oc.dot(direction);
             float c = oc.dot(oc) - radiusSum * radiusSum;
             float discriminant = b * b - 4 * a * c;
@@ -137,21 +141,59 @@ public class LineView extends View {
                     Vector2D collisionPoint = new Vector2D(start.x + t * direction.x, start.y + t * direction.y);
                     float distance = (float) Math.sqrt(Math.pow(collisionPoint.x - start.x, 2) + Math.pow(collisionPoint.y - start.y, 2));
                     if (distance < minDistance) {
-                        minDistance = distance;
-                        // B球的前进方向（法线方向）
+                        // 计算碰撞方向
                         Vector2D normal = target.subtract(collisionPoint).normalize();
-                        float bDirectionAngle = (float) Math.atan2(-normal.y, normal.x); // 转换回数学坐标系
-                        nearestCollision = new CollisionInfo(
-                                currentBallIndex,
-                                new PointF(start.x, start.y),
-                                new PointF(collisionPoint.x, collisionPoint.y),
-                                bDirectionAngle,
-                                i
-                        );
+                        float bDirectionAngle = (float) Math.atan2(-normal.y, normal.x);
+
+                        // 验证方向是否合理
+                        boolean isValidCollision = true;
+
+                        if (previousBallIndex >= 0) {
+                            // 获取前一个球的位置
+                            Vector2D prevBall = new Vector2D(
+                                    (float) sChetoBall.mBalls[previousBallIndex].mPts.get(0).x,
+                                    (float) sChetoBall.mBalls[previousBallIndex].mPts.get(0).y);
+
+                            // A到B的向量
+                            Vector2D AtoB = start.subtract(prevBall).normalize();
+                            // B到C的向量
+                            Vector2D BtoC = target.subtract(start).normalize();
+
+                            // 计算夹角的余弦值
+                            float cosAngle = AtoB.dot(BtoC);
+
+                            // 如果余弦值大于0，夹角小于90度，不符合物理规律
+                            if (cosAngle > 0) {
+                                isValidCollision = false;
+                                Log.d(TAG, "无效碰撞：球" + i + "，A→B与B→C夹角小于90度，cos值=" + cosAngle);
+                            }
+                        }
+
+                        if (isValidCollision) {
+                            minDistance = distance;
+                            nearestCollision = new CollisionInfo(
+                                    currentBallIndex,
+                                    new PointF(start.x, start.y),
+                                    new PointF(collisionPoint.x, collisionPoint.y),
+                                    bDirectionAngle,
+                                    i
+                            );
+                            Log.d(TAG, "找到有效碰撞：球" + i + "，距离=" + distance + "，角度=" +
+                                    Math.toDegrees(bDirectionAngle) + "，碰撞点=(" +
+                                    collisionPoint.x + "," + collisionPoint.y + ")");
+                        }
                     }
                 }
             }
         }
+
+        if (nearestCollision != null) {
+            Log.d(TAG, "最终选定碰撞：球" + nearestCollision.hitBallIndex +
+                    "，距离=" + minDistance + "，角度=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+        } else {
+            Log.d(TAG, "球" + currentBallIndex + "没有找到有效碰撞");
+        }
+
         return nearestCollision;
     }
 

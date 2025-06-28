@@ -42,6 +42,10 @@ u_long chetoGameFunc::table() {
     return mGP->mTable; // 直接从mGP中获取
 }
 
+u_long chetoGameFunc::soccerControls() {
+    return mGP->mSoccerControls; // 直接从mGP中获取
+}
+
 u_long chetoGameFunc::playgroundNode() {
     u_long table_v = table();
     if (isValidPtr(table_v)) {

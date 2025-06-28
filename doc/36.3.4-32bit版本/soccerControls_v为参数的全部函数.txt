@@ -1,0 +1,23 @@
+
+2025-06-28 14:55:26.266 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:isEnabled, (IDA)funAddr:0xe9c0e4
+2025-06-28 14:55:26.270 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:draw, (IDA)funAddr:0xe9bb10
+2025-06-28 14:55:26.276 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:disable, (IDA)funAddr:0xe9a690
+2025-06-28 14:55:26.276 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:setAnimationDelay:, (IDA)funAddr:0xe9a6e4
+2025-06-28 14:55:31.687 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:enableAtPoint:firstTouchPoint:, (IDA)funAddr:0xe9a5cc
+2025-06-28 14:55:31.687 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:touchesBegan:currentNumTouches:, (IDA)funAddr:0xe9aa88
+2025-06-28 14:55:31.688 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:hasEnoughPower, (IDA)funAddr:0xe9aa10
+2025-06-28 14:55:31.690 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:powerIsSet, (IDA)funAddr:0xe9c118
+2025-06-28 14:55:31.757 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:getAngle, (IDA)funAddr:0xe9a59c
+2025-06-28 14:55:31.757 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:getPower, (IDA)funAddr:0xe9a4d8
+2025-06-28 14:55:31.777 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:touchesMoved:currentNumTouches:, (IDA)funAddr:0xe9aa90
+2025-06-28 14:55:31.777 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:isPointOnBack:, (IDA)funAddr:0xe9b730
+2025-06-28 14:55:31.777 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:updateAnimation, (IDA)funAddr:0xe9b820
+2025-06-28 14:55:31.777 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:getRealAimPoint, (IDA)funAddr:0xe9b8e0
+2025-06-28 14:55:31.803 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:powerCenter, (IDA)funAddr:0xe9c0f8
+2025-06-28 14:55:31.803 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:animPoint, (IDA)funAddr:0xe9c108
+2025-06-28 14:55:33.964 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:touchesEnded:currentNumTouches:, (IDA)funAddr:0xe9b908
+2025-06-28 14:55:34.056 20084-20233 STest_Lib               pid-20084                            E  getClassFunc:param:897062e8[soccerControls_v], funOffset:usedMultitouch, (IDA)funAddr:0xe9c124
+---------------------------- PROCESS STARTED (19979) for package com.abcd.soccer ----------------------------
+---------------------------- PROCESS STARTED (19995) for package com.abcd.soccer ----------------------------
+2025-06-28 14:55:38.992 20084-20233 STest_Lib               com.miniclip.soccerstars             E  getClassFunc:param:897062e8[soccerControls_v], funOffset:aimTo:power:, (IDA)funAddr:0xe9a700
+2025-06-28 14:55:38.992 20084-20233 STest_Lib               com.miniclip.soccerstars             E  getClassFunc:param:897062e8[soccerControls_v], funOffset:setVirtualPoint:, (IDA)funAddr:0xe9a840

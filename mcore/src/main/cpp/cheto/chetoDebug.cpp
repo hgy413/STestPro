@@ -52,6 +52,7 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
         u_long menuManager_v = cheto->mCGF->menuManager();
         u_long stateManager_v = cheto->mCGF->stateManager();
         u_long table_v = cheto->mCGF->table();
+        u_long soccerControls_v = cheto->mCGF->soccerControls();
         bool isInsert = true;
         if (mainManager_v !=0 && param == mainManager_v) {
             RLOGE("getClassFunc:param:%08x[mainManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
@@ -63,6 +64,8 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
             RLOGE("getClassFunc:param:%08x[stateManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (table_v != 0 && param == table_v) {
             RLOGE("getClassFunc:param:%08x[table_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else if (soccerControls_v != 0 && param == soccerControls_v) {
+            RLOGE("getClassFunc:param:%08x[soccerControls_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else {
             RLOGE("getClassFunc:param:%08x, funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         }

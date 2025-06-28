@@ -20,9 +20,13 @@ public:
     u_long getGlobalClass_fun_off = 0;
     u_long getClassFunc_fun_off = 0;
 
-
-    u_long table_off = 0;
+    // mainManager
     u_long stateManager_off = 0;
+
+    // gameManager
+    u_long table_off = 0;
+    u_long soccerControls_off = 0; // mSoccerControls
+
 
     // pad
     u_long key_add_off = 0;

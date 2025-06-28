@@ -55,23 +55,27 @@ void chetoGameParam::initParam(int menuStateId) {
 void chetoGameParam::initGameParam(bool isInit) {
     if (!isInit) {
         mTable = 0;
+        mSoccerControls = 0;
         mFlipped = 0;
         mTeam1 = 0;
         mTeam2 = 0;
     } else {
         mTable = table();
+        mSoccerControls = soccerControls();
         safe_readex(int, mTeam1, mTable, mCGD->Table_mTeam1_off);
         safe_readex(int, mTeam2, mTable, mCGD->Table_mTeam2_off);
         safe_readex(bool, mFlipped, mTable, mCGD->Table_mFlipped_off);
-        mIsInGame = mTable != 0 && mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍都不为0，则认为在游戏中
+        mIsInGame = mTable != 0 && mSoccerControls != 0 && mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍都不为0，则认为在游戏中
     }
     RLOGE("initGameParam:%d\n"
           "mTable:%p\n"
+          "mSoccerControls:%p\n"
           "mTeam1:0x%lx\n"
           "mTeam2:0x%lx\n"
           "mFlipped:%d\n",
           isInit,
           mTable,
+          mSoccerControls,
           mTeam1,
           mTeam2,
           mFlipped);
@@ -142,6 +146,15 @@ u_long chetoGameParam::table() {
     return 0;
 }
 
+u_long chetoGameParam::soccerControls() {
+    u_long gameManager_v = gameManager();
+    if (isValidPtr(gameManager_v)) {
+        safe_read(u_long, soccerControls_v, gameManager_v, mCGD->soccerControls_off)
+        return soccerControls_v;
+    }
+    return 0;
+}
+
 bool chetoGameParam::isInGame(int menuStateId) {
 //    if (menuStateId != 8 // 在对战匹配中界面和进入table后都会为8,但匹配界面时，table_v为0
 //        && menuStateId != 174 // PENALTY界面
@@ -156,6 +169,10 @@ bool chetoGameParam::isInGame(int menuStateId) {
     }
     safe_read(u_long, playgroundNode_v, table_v, mCGD->Table_mPlaygroundNode_off)
     if (!isValidPtr(playgroundNode_v)) {
+        return false;
+    }
+    mSoccerControls = soccerControls();
+    if (!isValidPtr(mSoccerControls)) {
         return false;
     }
     safe_readex(int, mTeam1, table_v, mCGD->Table_mTeam1_off);

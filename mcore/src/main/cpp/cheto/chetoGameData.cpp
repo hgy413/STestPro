@@ -25,19 +25,22 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     getGlobalClass_fun_off = 0x11A4FE4;
     getClassFunc_fun_off = 0x11A6808;
 
+    // mainManager
+    /*
+.data:0174B210 E9 6B 70 00                                   DCD aMstatemanager      ; "mStateManager"
+.data:0174B214 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
+.data:0174B218 84 02 00 00                                   DCD stru_280.st_value
+ * */
+    stateManager_off = 0x284; // 注意，它和 8 ball不同，8 ball是从gameManager中获得，它是从mainManager中获得
+
+    // gameManager
     /*
  .data:01705500 4C DC 6E 00                                   DCD aTable_1            ; "_table"
 .data:01705504 F9 33 73 00                                   DCD aTable_3            ; "@\"Table\""
 .data:01705508 C4 02 00 00                                   DCD stru_2C0.st_value
      * */
     table_off = 0x2C4;// getTable
-
-    /*
-.data:0174B210 E9 6B 70 00                                   DCD aMstatemanager      ; "mStateManager"
-.data:0174B214 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
-.data:0174B218 84 02 00 00                                   DCD stru_280.st_value
-     * */
-    stateManager_off = 0x284; // 注意，它和 8 ball不同，8 ball是从gameManager中获得，它是从mainManager中获得
+    soccerControls_off = 0x2C8;
 
     /*
 通过 ballPositionInPoints 定位到

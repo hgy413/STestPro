@@ -372,3 +372,21 @@ double chetoGameFunc::cc_fixControlsAngle(double angle) {
     // 然后比较 isEqual，发现肯定是 M_PI
     return M_PI - angle;
 }
+
+#define THRESHOLD_VALUE 10000.0
+double chetoGameFunc::cc_truncateValue(double value) {
+    if (fabs(value) >= THRESHOLD_VALUE) {
+        return floor(value);// 向下取整
+    } else {
+        char s[256];
+        snprintf(s, sizeof(s), "%lf", value);  // 格式化为字符串
+        size_t truncatePos = (value >= 0.0) ? 6 : 7;  // 正数保留 6 位，负数保留 7 位
+        size_t len = strlen(s);
+        if (len > truncatePos) {
+            s[truncatePos] = '\0';  // 截断字符串
+        }
+        double result;
+        sscanf(s, "%lf", &result);  // 转换回 double
+        return result;
+    }
+}

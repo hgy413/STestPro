@@ -28,6 +28,38 @@ double chetoGameFunc::getControlsAngle() {
 }
 
 
+unk_1A43BF0 的值为 10000.000000000000000
+double chetoGameFunc::cc_truncateValue(double value) {
+    // 如果绝对值 >= 10000.0，直接返回下取整
+    if (fabs(value) >= 10000.0) {
+        return floor(value);
+    } else {
+        // 将 angle 转换为字符串，保留 6位小数, %lf默认只会保留小数点后 6 位
+        // 已通过hook truncateValue 确认和原始的一样
+        char s[256];
+        snprintf(s, sizeof(s), "%.15f", value);
+
+        // 确定截断位置
+        size_t truncatePos;
+        if (value >= 0.0) {
+            truncatePos = 6; // 一共保留6位
+        } else {
+            truncatePos = 7; // 负号 + 小数点后 6 位 + 小数点
+        }
+
+        // 如果字符串长度超过截断位置，进行截断
+        size_t len = strlen(s);
+        if (len > truncatePos) {
+            s[truncatePos] = '\0';
+        }
+
+        // 将截断后的字符串转换回 double
+        double result;
+        sscanf(s, "%lf", &result);
+        return result;
+    }
+}
+
 
 
 carrom的角度计算：

@@ -51,6 +51,7 @@ public:
     bool cc_isMovingOrSpinning(u_long ball);
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
     double cc_fixControlsAngle(double angle);
+    double cc_truncateValue(double value);
 };
 
 

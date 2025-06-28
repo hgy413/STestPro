@@ -161,20 +161,26 @@ public class LineView extends View {
 
         CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle);
         if (collision != null) {
-
             // 绘制A球到碰撞点的线路
             canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
 
             // 在碰撞点绘制A球的 Us圆圈
             float radius = (float) sChetoBall.mBalls[collision.sourceBallIndex].mRadius;
-            canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, sChetoBall.selBallPaint);
+            canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, linePaint);
 
-            // 绘制B球的前进线路
-            float lineLength = 1000f;
-            Vector2D direction = angleToDirection(collision.bDirectionAngle);
-            float endX = collision.collisionPoint.x + direction.x * lineLength;
-            float endY = collision.collisionPoint.y + direction.y * lineLength;
-            canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
+            // 检查B球是否会与下一个球碰撞
+            CollisionInfo nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle);
+            if (nextCollision != null) {
+                // 如果B球会碰撞到C球，绘制B球到C球碰撞点的线路
+                canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
+            } else {
+                // 如果B球没有碰撞，绘制1000单位的延长线
+                float lineLength = 1000f;
+                Vector2D direction = angleToDirection(collision.bDirectionAngle);
+                float endX = collision.collisionPoint.x + direction.x * lineLength;
+                float endY = collision.collisionPoint.y + direction.y * lineLength;
+                canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
+            }
 
             // 递归模拟B球的后续碰撞
             simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint);

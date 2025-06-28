@@ -362,3 +362,13 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
 //    RLOGE("cc_ballPositionInPoints:ballPosition[%d]:[%f--%f], key:%d, World_positon:[%f--%f], Screen_position:[%f--%f]",
 //          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }
+
+double chetoGameFunc::cc_fixControlsAngle(double angle) {
+    u_long table_v = table();
+    if (!isValidPtr(table_v) || !mGP->mFlipped) {
+        return angle;
+    }
+    // 虽然在IDA中显示 3.14159265 ，但实际上是M_PI，因为通过 hook fixControlsAngle,
+    // 然后比较 isEqual，发现肯定是 M_PI
+    return M_PI - angle;
+}

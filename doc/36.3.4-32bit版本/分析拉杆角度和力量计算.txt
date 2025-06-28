@@ -1,3 +1,35 @@
+角度完整分析：
+这里应该可以做入一个切入口，倒推到得angle的计算, 
+fixControlsAngle 在真实弹起释放时才会触发，打印调用栈：
+  backtrace:
+  #00 pc 000530c7  /data/app/~~60o2w5SeTisi0X8jushNCQ==/com.abcd.soccer-fvxwDIaqIB2fAopF9lZosA==/lib/arm/libscpro.so (_Z13callstackDumpiPKcPPvj+00)
+  #01 pc 0005339f  /data/app/~~60o2w5SeTisi0X8jushNCQ==/com.abcd.soccer-fvxwDIaqIB2fAopF9lZosA==/lib/arm/libscpro.so (_Z15callstackLogcatiPKc+00)
+  #02 pc 00068ac3  /data/app/~~60o2w5SeTisi0X8jushNCQ==/com.abcd.soccer-fvxwDIaqIB2fAopF9lZosA==/lib/arm/libscpro.so (_Z20new_fixControlsAnglemd+00)
+  #03 pc 009c1dd7  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+  #04 pc 012c7b03  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+  #05 pc 00d4413b  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+2025-06-28 11:26:37.636 19048-19162 STest_Lib               pid-19048                            E  fixControlsAngle:table_v:77a5adc8[77a5adc8], angle:0.621300, ret:2.520293
+
+
+getClassFunc:param:cf205298[gameManager_v], funOffset:getControlsAngle, (IDA)funAddr:0xa2730c
+getClassFunc:param:cf205298[gameManager_v], funOffset:getControlsPower, (IDA)funAddr:0xa273a4
+getClassFunc:param:cf205298[gameManager_v], funOffset:getControlsSelectedBall, (IDA)funAddr:0xa273fc
+
+
+分析 getControlsAngle
+double chetoGameFunc::getControlsAngle() {
+    u_long GameManager_v = gameManager();
+    if (isValidPtr(GameManager_v)) {
+        double (*getControlsAngle_func)(u_long);
+        *(u_long *) (&getControlsAngle_func) = (u_long) (mCGD->sobase + 0xa2730c);
+        return getControlsAngle_func(GameManager_v);
+    }
+    return 0.0;
+}
+
+
+
+
 carrom的角度计算：
 _distanceToCenter中计算的
 
@@ -5,19 +37,79 @@ _distanceToCenter中计算的
 void __fastcall calculateShot_power_angle_spin_(int table_v, int arg2, double arg3, double arg4)
 
 
-Table 结构体中 delayedPower、delayedAngle 和 delayedSpin
+Table 结构体中 delayedPower、delayedAngle 和 delayedSpin，_minPower，_maxPower
+u_long table_v = CGF->table();
+safe_read(double, delayedPower, table_v, 0x2F0);
+safe_read(double, delayedAngle, table_v, 0x2F8);
+RLOGE("ccd--update[cue-delay]:{%.2f--%.2f}", delayedPower, delayedAngle);
+从打印来看，一直为0，所以排除它们
 
+safe_read(double, _minPower, table_v, 0x320);
+safe_read(double, _maxPower, table_v, 0x328);
+RLOGE("ccd--update[cue-min-max]:{%.2f--%.2f}", _minPower, _maxPower);
+打印一直为： E  ccd--update[cue-min-max]:{20.00--240.00}
 
-double __fastcall fixControlsAngle_(int table_v, double angle)
+void __fastcall takeActualShot_angle_spin_playSound_(int table_v, double arg2, double arg3, char bool_1)
 {
-  double v2; // d16
+  int BALLS; // r5
+  int (__fastcall *ClassFunc)(); // r0
+  int v6; // r0
+  int v7; // r7
+  int v8; // r8
+  int i; // r9
+  int ball; // r0
+  int (__fastcall *v11)(); // r0
+  int mSelectedBall; // r4
+  int (__fastcall *v13)(); // r0
+  int v15[16]; // [sp+68h] [bp-58h] BYREF
 
-  v2 = 3.14159265 - angle;
+  *(_DWORD *)(table_v + 0x31C) = 0;
+  *(_BYTE *)(table_v + 0x315) = 0;
+  BALLS = *(_DWORD *)(table_v + 0x2A4);
+  memset(v15, 0, 0x20);
+  ClassFunc = getClassFunc(BALLS, &of_countByEnumeratingWithState_objects_count_);
+  v6 = ((int (__fastcall *)(int, char **, int *))ClassFunc)(BALLS, &of_countByEnumeratingWithState_objects_count_, v15);
+  if ( v6 )
+  {
+    v7 = v6;
+    v8 = *(_DWORD *)v15[2];
+    do
+    {
+      for ( i = 0; i != v7; ++i )
+      {
+        if ( *(_DWORD *)v15[2] != v8 )
+          NSException_Info(BALLS);
+        ball = *(_DWORD *)(v15[1] + 4 * i);
+        *(_BYTE *)(ball + 0x61) = 0;            // movable
+      }
+      v11 = getClassFunc(BALLS, &of_countByEnumeratingWithState_objects_count_);
+      v7 = ((int (__fastcall *)(int, char **, int *))v11)(BALLS, &of_countByEnumeratingWithState_objects_count_, v15);
+    }
+    while ( v7 );
+  }
+  mSelectedBall = *(_DWORD *)(table_v + 0x2A8);
+  v13 = getClassFunc(table_v, of_calculateShot_power_angle_spin);
+  ((void (__fastcall *)(int, char **, int))v13)(table_v, of_calculateShot_power_angle_spin, mSelectedBall);
+  *(_BYTE *)(table_v + 0x2C2) = 1;              // mAnimating
+}
+
+.data:0188C3F0 18 72 6D 00                                   DCD aFixcontrolsang     ; "fixControlsAngle:"
+.data:0188C3F4 99 9D 80 00                                   DCD aD1604d8            ; "d16@0:4d8"
+.data:0188C3F8 00 E4 F2 00                                   DCD fixControlsAngle_
+double __fastcall fixControlsAngle_(int table_v, char **a2, double angle)
+{
+  double v3; // d16
+
+  v3 = 3.14159265 - angle;
   if ( !*(_BYTE *)(table_v + 0x2D6) )           // mFlipped
     return angle;
-  return v2;
+  return v3;
 }
-这里应该可以做入一个切入口，倒推到得angle的计算
+
+
+
+
+
 
 double __fastcall calculateFinalPower_forBall_(int table_v, double power, int ball)
 {

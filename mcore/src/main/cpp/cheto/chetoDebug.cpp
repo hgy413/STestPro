@@ -13,6 +13,16 @@ chetoDebug::~chetoDebug() {
     mPVR = nullptr;
 }
 
+HOOK_DEF(double, fixControlsAngle, u_long table_v, char** a2, double angle) {
+    double ret = orig_fixControlsAngle(table_v, a2, angle);
+    double my_ret = cheto->mCGF->cc_fixControlsAngle(angle);
+    if (cheto->mCGF->isEqual(ret, my_ret)) {
+        RLOGE("fixControlsAngle same:ret:%.15f, my_ret:%.15f, %.15f", ret, my_ret, ret - my_ret);
+    } else {
+        RLOGE("fixControlsAngle not same:ret:%.15f, my_ret:%.15f, %.15f", ret, my_ret, ret - my_ret);
+    }
+    return ret;
+}
 
 std::set<u_long> logOnceSet;
 HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
@@ -54,6 +64,7 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
 }
 
 u_long getClassFunc_off = 0;
+u_long fixControlsAngle_off = 0;
 void chetoDebug::hookSys() {
     if (!mIsEnableDebug && mIsInitHook) {
         return;
@@ -66,6 +77,7 @@ void chetoDebug::hookSys() {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         //getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
+        fixControlsAngle_off = 0xf2e400;
     }
 
     u_long sobase = mCALC->mCGF->mCGD->sobase;
@@ -75,5 +87,10 @@ void chetoDebug::hookSys() {
                        (void **) &orig_getClassFunc);
     }
 
+    if (fixControlsAngle_off) {
+        shadowhook_hook_func_addr((void *) (sobase + fixControlsAngle_off),
+                       (void *) new_fixControlsAngle,
+                       (void **) &orig_fixControlsAngle);
+    }
     mPVR->hook();
 }

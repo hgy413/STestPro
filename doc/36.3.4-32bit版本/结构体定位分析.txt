@@ -282,7 +282,7 @@
 .data:0170550C 7E 6E 72 00                                   DCD aMsoccercontrol     ; "mSoccerControls"
 .data:01705510 2E 16 6A 00                                   DCD aSoccercontrols     ; "@\"SoccerControls\""
 .data:01705514 C8 02 00 00                                   DCD stru_2C0.st_size
-.data:01705518 CE BB 80 00                                   DCD unk_80BBCE
+.data:01705518 CE BB 80 00                                   DCD aMinputdispatch     ; "mInputDispatcher"
 .data:0170551C DF BB 80 00                                   DCD aMcinputdispatc_0   ; "@\"MCInputDispatcher\""
 .data:01705520 CC 02 00 00                                   DCD stru_2C0.st_info
 .data:01705524 C0 FA 77 00                                   DCD aGamemode           ; "_gameMode"
@@ -1021,3 +1021,762 @@
 .data:0198A02A 00                                            DCB    0
 .data:0198A02B 00                                            DCB    0
 .data:0198A02C D4 F2 71 00                                   DCD aCcparticlesyst_0   ; "CCParticleSystem"
+
+
+9.GameplayController定位
+0
+.data:016F26F6 00                                            DCB    0
+.data:016F26F7 00                                            DCB    0
+.data:016F26F8 E9 6B 70 00                                   DCD aMstatemanager      ; "mStateManager"
+.data:016F26FC 90 49 73 00                                   DCD aStatemanager       ; "@\"StateManager\""
+.data:016F2700 04                                            DCB    4
+.data:016F2701 00                                            DCB    0
+.data:016F2702 00                                            DCB    0
+.data:016F2703 00                                            DCB    0
+.data:016F2704 6B 38 6C 00                                   DCD aGameplayrules_0    ; "_gameplayRules"
+.data:016F2708 DB 36 6D 00                                   DCD aGameplayrules_1    ; "@\"GameplayRules\""
+.data:016F270C 08                                            DCB    8
+.data:016F270D 00                                            DCB    0
+.data:016F270E 00                                            DCB    0
+.data:016F270F 00                                            DCB    0
+.data:016F2710 ED 07 77 00                                   DCD aGameplayanimat_0   ; "_gameplayAnimationNode"
+.data:016F2714 35 AE 80 00                                   DCD aGameplayanimat_1   ; "@\"GameplayAnimationNode\""
+.data:016F2718 0C                                            DCB  0xC
+.data:016F2719 00                                            DCB    0
+.data:016F271A 00                                            DCB    0
+.data:016F271B 00                                            DCB    0
+.data:016F271C F7 6B 70 00                                   DCD aGameplayhud        ; "_gameplayHUD"
+.data:016F2720 A0 49 73 00                                   DCD aGameplayhud_0      ; "@\"GameplayHUD\""
+.data:016F2724 10                                            DCB 0x10
+.data:016F2725 00                                            DCB    0
+.data:016F2726 00                                            DCB    0
+.data:016F2727 00                                            DCB    0
+.data:016F2728 4C DC 6E 00                                   DCD aTable_1            ; "_table"
+.data:016F272C F9 33 73 00                                   DCD aTable_3            ; "@\"Table\""
+.data:016F2730 14                                            DCB 0x14
+.data:016F2731 00                                            DCB    0
+.data:016F2732 00                                            DCB    0
+.data:016F2733 00                                            DCB    0
+.data:016F2734 04 08 77 00                                   DCD aPopupqueue_1       ; "_popupQueue"
+.data:016F2738 42 C6 7A 00                                   DCD aPopupqueue_2       ; "@\"PopupQueue\""
+.data:016F273C 18                                            DCB 0x18
+.data:016F273D 00                                            DCB    0
+.data:016F273E 00                                            DCB    0
+.data:016F273F 00                                            DCB    0
+.data:016F2740 A6 7F 75 00                                   DCD aMatchstartplay     ; "_matchStartPlayer"
+.data:016F2744 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:016F2748 1C                                            DCB 0x1C
+.data:016F2749 00                                            DCB    0
+.data:016F274A 00                                            DCB    0
+.data:016F274B 00                                            DCB    0
+.data:016F274C F8 3E 6E 00                                   DCD aMplayersturnnu     ; "mPlayersTurnNumber"
+.data:016F2750 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:016F2754 20                                            DCB 0x20
+.data:016F2755 00                                            DCB    0
+.data:016F2756 00                                            DCB    0
+.data:016F2757 00                                            DCB    0
+.data:016F2758 B5 CF 79 00                                   DCD aMopponentturnn     ; "mOpponentTurnNumber"
+.data:016F275C 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:016F2760 24 00 00 00                                   DCD dword_24
+.data:016F2764 0B A0 80 00                                   DCD aPlayer_0           ; "_player"
+.data:016F2768 06 28 7D 00                                   DCD aPoolplayer_0       ; "@\"PoolPlayer\""
+.data:016F276C 28 00 00 00                                   DCD word_28
+.data:016F2770 10 08 77 00                                   DCD aOpponent_0         ; "_opponent"
+.data:016F2774 06 28 7D 00                                   DCD aPoolplayer_0       ; "@\"PoolPlayer\""
+.data:016F2778 2C 00 00 00                                   DCD word_2C
+.data:016F277C 8F 82 7B 00                                   DCD aWonboot_0          ; "_wonBoot"
+.data:016F2780 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016F2784 30 00 00 00                                   DCD word_30
+.data:016F2788 B4 EF 7F 00                                   DCD aMtimetoshownot     ; "mTimeToShowNotRespondingMessage"
+.data:016F278C 88 5D 6B 00                                   DCD aF_1                ; "f"
+.data:016F2790 34 00 00 00                                   DCD dword_34
+.data:016F2794 B8 7F 75 00                                   DCD aMtimetopingser     ; "mTimeToPingServer"
+.data:016F2798 88 5D 6B 00                                   DCD aF_1                ; "f"
+.data:016F279C 38 00 00 00                                   DCD dword_38
+.data:016F27A0 4E AE 80 00                                   DCD aMserverpinged      ; "mServerPinged"
+.data:016F27A4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016F27A8 3C 00 00 00                                   DCD off_3C
+.data:016F27AC 86 33 7F 00                                   DCD aMopponentawait_0   ; "mOpponentAwaitingShotData"
+.data:016F27B0 04 6C 70 00                                   DCD aPoolnetworkpar_0   ; "@\"PoolNetworkParams\""
+.data:016F27B4 40 00 00 00                                   DCD dword_40
+.data:016F27B8 09 D0 71 00                                   DCD aMopponentawait     ; "mOpponentAwaitingAimEvent"
+.data:016F27BC 04 6C 70 00                                   DCD aPoolnetworkpar_0   ; "@\"PoolNetworkParams\""
+.data:016F27C0 44 00 00 00                                   DCD dword_44
+.data:016F27C4 D4 EF 7F 00                                   DCD aHasreceivedgam     ; "_hasReceivedGameEnded"
+.data:016F27C8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:016F27CC 48 00 00 00                                   DCD dword_48
+.data:016F27D0 0B 3F 6E 00                                   DCD aPot                ; "_pot"
+.data:016F27D4 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:016F27D8 4C 00 00 00                                   DCD dword_4C
+.data:016F27DC 00                            unk_16F27DC     DCB    0                ; DATA XREF: .data:off_16F2824↓o
+.data:016F27DD 00                                            DCB    0
+.data:016F27DE 00                                            DCB    0
+.data:016F27DF 00                                            DCB    0
+.data:016F27E0 00                                            DCB    0
+.data:016F27E1 00                                            DCB    0
+.data:016F27E2 00                                            DCB    0
+.data:016F27E3 00                                            DCB    0
+.data:016F27E4 00 73 6B 00                                   DCD aGameplaycontro     ; "GameplayController"
+.data:016F27E8 00                                            DCB    0
+
+
+10.UserInfo定位
+.data:018AB274 99 00 00 00                   off_18AB274     DCD dword_98+1          ; DATA XREF: .data:018ABA04↓o
+.data:018AB278 F4 B7 70 00                                   DCD aMguestauthenti     ; "mGuestAuthenticationToken"
+.data:018AB27C 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB280 04                                            DCB    4
+.data:018AB281 00                                            DCB    0
+.data:018AB282 00                                            DCB    0
+.data:018AB283 00                                            DCB    0
+.data:018AB284 AF 1D 7A 00                                   DCD aMlastauthentic     ; "mLastAuthenticationToken"
+.data:018AB288 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB28C 08                                            DCB    8
+.data:018AB28D 00                                            DCB    0
+.data:018AB28E 00                                            DCB    0
+.data:018AB28F 00                                            DCB    0
+.data:018AB290 AE 44 80 00                                   DCD aMlastauthentic_0   ; "mLastAuthenticationType"
+.data:018AB294 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB298 0C                                            DCB  0xC
+.data:018AB299 00                                            DCB    0
+.data:018AB29A 00                                            DCB    0
+.data:018AB29B 00                                            DCB    0
+.data:018AB29C 6E C3 7B 00                                   DCD aMauthenticatio     ; "mAuthenticationToken"
+.data:018AB2A0 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB2A4 10                                            DCB 0x10
+.data:018AB2A5 00                                            DCB    0
+.data:018AB2A6 00                                            DCB    0
+.data:018AB2A7 00                                            DCB    0
+.data:018AB2A8 0C CE 7E 00                                   DCD aMauthenticatio_0   ; "mAuthenticationType"
+.data:018AB2AC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB2B0 14                                            DCB 0x14
+.data:018AB2B1 00                                            DCB    0
+.data:018AB2B2 00                                            DCB    0
+.data:018AB2B3 00                                            DCB    0
+.data:018AB2B4 82 51 6D 00                                   DCD aMuserid            ; "mUserId"
+.data:018AB2B8 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB2BC 18                                            DCB 0x18
+.data:018AB2BD 00                                            DCB    0
+.data:018AB2BE 00                                            DCB    0
+.data:018AB2BF 00                                            DCB    0
+.data:018AB2C0 4B 38 71 00                                   DCD aMminiclipid        ; "mMiniclipId"
+.data:018AB2C4 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB2C8 1C                                            DCB 0x1C
+.data:018AB2C9 00                                            DCB    0
+.data:018AB2CA 00                                            DCB    0
+.data:018AB2CB 00                                            DCB    0
+.data:018AB2CC 8E C8 68 00                                   DCD aMfriendlyid        ; "mFriendlyId"
+.data:018AB2D0 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB2D4 20                                            DCB 0x20
+.data:018AB2D5 00                                            DCB    0
+.data:018AB2D6 00                                            DCB    0
+.data:018AB2D7 00                                            DCB    0
+.data:018AB2D8 9B 82 72 00                                   DCD aMdisplayname       ; "mDisplayName"
+.data:018AB2DC 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB2E0 24 00 00 00                                   DCD dword_24
+.data:018AB2E4 8B B6 72 00                                   DCD aMfreecoinsremi     ; "mFreeCoinsReminingTime"
+.data:018AB2E8 0E B8 70 00                                   DCD aHoursQMinutesQ     ; "{?=\"hours\"Q\"minutes\"Q\"sec\"Q\"whol"...
+.data:018AB2EC 28 00 00 00                                   DCD word_28
+.data:018AB2F0 BF E8 6F 00                                   DCD aMfreespinremai     ; "mFreeSpinRemainingTime"
+.data:018AB2F4 0E B8 70 00                                   DCD aHoursQMinutesQ     ; "{?=\"hours\"Q\"minutes\"Q\"sec\"Q\"whol"...
+.data:018AB2F8 48 00 00 00                                   DCD dword_48
+.data:018AB2FC F4 A0 76 00                                   DCD aJackpotspintim_0   ; "_jackpotSpinTimer"
+.data:018AB300 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB304 68 00 00 00                                   DCD dword_68
+.data:018AB308 2E 24 6A 00                                   DCD aMlevel             ; "mLevel"
+.data:018AB30C 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB310 70 00 00 00                                   DCD dword_70
+.data:018AB314 22 A5 69 00                                   DCD aSessionstartle     ; "_sessionStartLevel"
+.data:018AB318 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB31C 78 00 00 00                                   DCD dword_78
+.data:018AB320 F0 63 77 00                                   DCD off_7763F0          ; "thAgentId:andSize:isUpgrade:onPlacement"...
+.data:018AB324 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB328 80 00 00 00                                   DCD dword_80
+.data:018AB32C BD 59 69 00                                   DCD aMcoins             ; "mCoins"
+.data:018AB330 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB334 88 00 00 00                                   DCD dword_88
+.data:018AB338 0F 98 75 00                                   DCD aMcash              ; "mCash"
+.data:018AB33C 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB340 90 00 00 00                                   DCD dword_90
+.data:018AB344 A2 B6 72 00                                   DCD aMfreecoinsinte     ; "mFreeCoinsInterval"
+.data:018AB348 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB34C 98 00 00 00                                   DCD dword_98
+.data:018AB350 41 A4 7C 00                                   DCD aMtimetonextfre     ; "mTimeToNextFreeCoins"
+.data:018AB354 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB358 9C 00 00 00                                   DCD off_9C
+.data:018AB35C 56 74 71 00                                   DCD aMfreecoinsamou_0   ; "mFreeCoinsAmount"
+.data:018AB360 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB364 A0 00 00 00                                   DCD dword_A0
+.data:018AB368 94 05 7B 00                                   DCD aMtimenextfreec     ; "mTimeNextFreeCoinsStarted"
+.data:018AB36C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB370 A4 00 00 00                                   DCD dword_A4
+.data:018AB374 23 FB 6A 00                                   DCD aMcurrentleague     ; "mCurrentLeague"
+.data:018AB378 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB37C A8 00 00 00                                   DCD dword_A8
+.data:018AB380 AE 05 7B 00                                   DCD aMlastleaguepac     ; "mLastLeaguePackBought"
+.data:018AB384 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB388 B0 00 00 00                                   DCD dword_B0
+.data:018AB38C 83 C3 7B 00                                   DCD aMleaderboardwe     ; "mLeaderboardWeek"
+.data:018AB390 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB394 B8 00 00 00                                   DCD dword_B8
+.data:018AB398 41 40 78 00                                   DCD aMendofcompetit     ; "mEndOfCompetitionTimer"
+.data:018AB39C 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB3A0 BC 00 00 00                                   DCD off_BC
+.data:018AB3A4 58 40 78 00                                   DCD aMfreeagentsamp     ; "mFreeAgentSampleTimer"
+.data:018AB3A8 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB3AC C0 00 00 00                                   DCD dword_C0
+.data:018AB3B0 97 79 73 00                                   DCD aMownedbootslis     ; "mOwnedBootsList"
+.data:018AB3B4 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB3B8 C4 00 00 00                                   DCD dword_C4
+.data:018AB3BC DC 74 7F 00                                   DCD aMselectedbooti     ; "mSelectedBootId"
+.data:018AB3C0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB3C4 C8 00 00 00                                   DCD dword_C8
+.data:018AB3C8 20 CE 7E 00                                   DCD aMwinspertiers      ; "mWinsPerTiers"
+.data:018AB3CC AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB3D0 CC 00 00 00                                   DCD dword_CC
+.data:018AB3D4 35 A5 69 00                                   DCD aMwinspertourna     ; "mWinsPerTournaments"
+.data:018AB3D8 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB3DC D0 00 00 00                                   DCD dword_D0
+.data:018AB3E0 9A C8 68 00                                   DCD aMcurrentluckyb     ; "mCurrentLuckyBallNumber"
+.data:018AB3E4 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB3E8 D4 00 00 00                                   DCD dword_D4
+.data:018AB3EC B5 B6 72 00                                   DCD aMcoinsatlastja     ; "mCoinsAtLastJackpotReset"
+.data:018AB3F0 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB3F4 D8 00 00 00                                   DCD dword_D8
+.data:018AB3F8 0F FF 80 00                                   DCD aMtimetonextfre_0   ; "mTimeToNextFreeSpin"
+.data:018AB3FC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB400 E0 00 00 00                                   DCD dword_E0
+.data:018AB404 94 C3 7B 00                                   DCD aMtimenextfrees     ; "mTimeNextFreeSpinStarted"
+.data:018AB408 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB40C E4 00 00 00                                   DCD dword_E4
+.data:018AB410 23 FF 80 00                                   DCD aMfreespininter     ; "mFreeSpinInterval"
+.data:018AB414 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB418 E8 00 00 00                                   DCD dword_E8
+.data:018AB41C 32 FB 6A 00                                   DCD aMgameswon          ; "mGamesWon"
+.data:018AB420 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB424 EC 00 00 00                                   DCD dword_EC
+.data:018AB428 94 34 6F 00                                   DCD aMgamesplayedat     ; "mGamesPlayedAtSessionStart"
+.data:018AB42C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB430 F0 00 00 00                                   DCD dword_F0
+.data:018AB434 49 A5 69 00                                   DCD aMtournamentswo     ; "mTournamentsWon"
+.data:018AB438 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB43C F4 00 00 00                                   DCD dword_F4
+.data:018AB440 B2 C8 68 00                                   DCD aMtotalgoalssco     ; "mTotalGoalsScored"
+.data:018AB444 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB448 F8 00 00 00                                   DCD dword_F8
+.data:018AB44C D5 84 6E 00                                   DCD aMwinstreak         ; "mWinStreak"
+.data:018AB450 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB454 FC 00 00 00                                   DCD dword_FC
+.data:018AB458 7E 4B 6A 00                                   DCD aMispayingcusto     ; "mIsPayingCustomer"
+.data:018AB45C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB460 00 01 00 00                                   DCD dword_100
+.data:018AB464 90 4B 6A 00                                   DCD aMhasboughtcash     ; "mHasBoughtCash"
+.data:018AB468 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB46C 01 01 00 00                                   DCD dword_100+1
+.data:018AB470 CE B6 72 00                                   DCD aMhasboughtcoin     ; "mHasBoughtCoins"
+.data:018AB474 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB478 02                                            DCB    2
+.data:018AB479 01                                            DCB    1
+.data:018AB47A 00                                            DCB    0
+.data:018AB47B 00                                            DCB    0
+.data:018AB47C AF 34 6F 00                                   DCD aMtotalgamespla     ; "mTotalGamesPlayed"
+.data:018AB480 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB484 04 01 00 00                                   DCD dword_104
+.data:018AB488 67 74 71 00                                   DCD aMfreecoinstime     ; "mFreeCoinsTimer"
+.data:018AB48C 73 36 74 00                                   DCD aNstimer_0          ; "@\"NSTimer\""
+.data:018AB490 08 01 00 00                                   DCD dword_108
+.data:018AB494 D2 2E 71 00                                   DCD aMfriendslist       ; "mFriendsList"
+.data:018AB498 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB49C 0C 01 00 00                                   DCD dword_10C
+.data:018AB4A0 9F 4B 6A 00                                   DCD aMfacebookfrien     ; "mFacebookFriendsList"
+.data:018AB4A4 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB4A8 10 01 00 00                                   DCD dword_110
+.data:018AB4AC EC 74 7F 00                                   DCD aMfacebooknames     ; "mFacebookNamesDictionary"
+.data:018AB4B0 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB4B4 14 01 00 00                                   DCD dword_114
+.data:018AB4B8 D3 D0 75 00                                   DCD aUnknownproduct_0   ; "_unknownProductsWallet"
+.data:018AB4BC AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB4C0 18 01 00 00                                   DCD dword_118
+.data:018AB4C4 35 FF 80 00                                   DCD aMpushtoken         ; "mPushToken"
+.data:018AB4C8 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB4CC 1C 01 00 00                                   DCD off_11C
+.data:018AB4D0 EA D0 75 00                                   DCD aMselectedteami     ; "mSelectedTeamId"
+.data:018AB4D4 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB4D8 20 01 00 00                                   DCD dword_120
+.data:018AB4DC B4 4B 6A 00                                   DCD aMselectedtrail     ; "mSelectedTrailId"
+.data:018AB4E0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB4E4 24 01 00 00                                   DCD dword_124
+.data:018AB4E8 59 A5 69 00                                   DCD aSelectedgoalce_0   ; "_selectedGoalCelebrationId"
+.data:018AB4EC 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB4F0 28 01 00 00                                   DCD dword_128
+.data:018AB4F4 05 75 7F 00                                   DCD aMfetchingfrien     ; "mFetchingFriends"
+.data:018AB4F8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB4FC 2C 01 00 00                                   DCD dword_12C
+.data:018AB500 DE B6 72 00                                   DCD aMtutorialcompl     ; "mTutorialCompleted"
+.data:018AB504 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB508 2D 01 00 00                                   DCD dword_12C+1
+.data:018AB50C 3C FB 6A 00                                   DCD aMtutorialbubbl     ; "mTutorialBubbles"
+.data:018AB510 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB514 30 01 00 00                                   DCD dword_130
+.data:018AB518 C1 34 6F 00                                   DCD aMtierpopulatio_0   ; "mTierPopulationSingleMatch"
+.data:018AB51C AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB520 34 01 00 00                                   DCD dword_134
+.data:018AB524 ED CC 6B 00                                   DCD aMtierpopulatio     ; "mTierPopulationTournament"
+.data:018AB528 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB52C 38 01 00 00                                   DCD dword_138
+.data:018AB530 AD C3 7B 00                                   DCD aMownedteamidse     ; "mOwnedTeamIdSet"
+.data:018AB534 3E 3E 76 00                                   DCD aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:018AB538 3C 01 00 00                                   DCD off_13C
+.data:018AB53C C8 1D 7A 00                                   DCD aMownedformatio     ; "mOwnedFormationIdSet"
+.data:018AB540 3E 3E 76 00                                   DCD aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:018AB544 40 01 00 00                                   DCD dword_140
+.data:018AB548 DD 1D 7A 00                                   DCD aMownedteampiec     ; "mOwnedTeamPieces"
+.data:018AB54C AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB550 44 01 00 00                                   DCD dword_144
+.data:018AB554 07 CD 6B 00                                   DCD aMownedteamstat     ; "mOwnedTeamStats"
+.data:018AB558 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB55C 48 01 00 00                                   DCD dword_148
+.data:018AB560 D6 E8 6F 00                                   DCD aMlastupdatepop     ; "mLastUpdatePopupGamesCount"
+.data:018AB564 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB568 4C 01 00 00                                   DCD dword_14C
+.data:018AB56C 46 02 79 00                                   DCD aMlastupdatetou     ; "mLastUpdateTournamentGamesCount"
+.data:018AB570 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB574 50 01 00 00                                   DCD dword_150
+.data:018AB578 66 02 79 00                                   DCD aMupdatebonus       ; "mUpdateBonus"
+.data:018AB57C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB580 54 01 00 00                                   DCD dword_154
+.data:018AB584 D2 0E 75 00                                   DCD aMreferralusers     ; "mReferralUsers"
+.data:018AB588 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:018AB58C 58 01 00 00                                   DCD dword_158
+.data:018AB590 73 02 79 00                                   DCD aMinvitefriends_0   ; "mInviteFriendsDays"
+.data:018AB594 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:018AB598 5C 01 00 00                                   DCD dword_15C
+.data:018AB59C E1 0E 75 00                                   DCD aMinvitefriends     ; "mInviteFriendsAvailable"
+.data:018AB5A0 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:018AB5A4 60 01 00 00                                   DCD aAndroid            ; "Android"
+.data:018AB5A8 06 A1 76 00                                   DCD aMlastmatchwon      ; "mLastMatchWon"
+.data:018AB5AC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB5B0 64 01 00 00                                   DCD aAndroid+4          ; "oid"
+.data:018AB5B4 F1 B6 72 00                                   DCD aMmatchesplayed     ; "mMatchesPlayedOnSessionStart"
+.data:018AB5B8 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:018AB5BC 68 01 00 00                                   DCD byte_168
+.data:018AB5C0 86 02 79 00                                   DCD aMusertoinvitei     ; "mUserToInviteId"
+.data:018AB5C4 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB5C8 6C 01 00 00                                   DCD byte_168+4
+.data:018AB5CC B1 06 6F 00                                   DCD aMtotalwinnings     ; "mTotalWinnings"
+.data:018AB5D0 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB5D4 70 01 00 00                                   DCD byte_168+8
+.data:018AB5D8 F4 63 77 00                                   DCD aMnumberofnorma     ; "mNumberOfNormalSpins"
+.data:018AB5DC AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB5E0 78 01 00 00                                   DCD byte_168+0x10
+.data:018AB5E4 74 A5 69 00                                   DCD aMnumberofgolds     ; "mNumberOfGoldSpins"
+.data:018AB5E8 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB5EC 7C 01 00 00                                   DCD byte_168+0x14
+.data:018AB5F0 56 A4 7C 00                                   DCD aMnumberofseaso     ; "mNumberOfSeasonalSpins"
+.data:018AB5F4 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB5F8 80 01 00 00                                   DCD byte_168+0x18
+.data:018AB5FC 42 75 6D 00                                   DCD aMnumberofscrat     ; "mNumberOfScratchers"
+.data:018AB600 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB604 84 01 00 00                                   DCD byte_168+0x1C
+.data:018AB608 FA D0 75 00                                   DCD aMnumberofbronz     ; "mNumberOfBronzePacks"
+.data:018AB60C 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB610 88 01 00 00                                   DCD byte_168+0x20
+.data:018AB614 F1 E8 6F 00                                   DCD aMnumberofsilve     ; "mNumberOfSilverPacks"
+.data:018AB618 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB61C 90 01 00 00                                   DCD byte_168+0x28
+.data:018AB620 0E B7 72 00                                   DCD aMnumberofgoldp     ; "mNumberOfGoldPacks"
+.data:018AB624 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB628 98 01 00 00                                   DCD byte_168+0x30
+.data:018AB62C 0F D1 75 00                                   DCD aMnumberofnonga     ; "mNumberOfNonGachaVictoryPacks"
+.data:018AB630 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB634 A0 01 00 00                                   DCD byte_168+0x38
+.data:018AB638 06 E9 6F 00                                   DCD aMnumberofrooki     ; "mNumberOfRookieAgents"
+.data:018AB63C 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB640 A8 01 00 00                                   DCD byte_168+0x40
+.data:018AB644 6E 40 78 00                                   DCD aMnumberofveter     ; "mNumberOfVeteranAgents"
+.data:018AB648 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB64C B0 01 00 00                                   DCD byte_168+0x48
+.data:018AB650 C4 C8 68 00                                   DCD aMnumberofsuper     ; "mNumberOfSuperstarAgents"
+.data:018AB654 71 7B 7B 00                                   DCD aQ_0                ; "Q"
+.data:018AB658 B8 01 00 00                                   DCD byte_168+0x50
+.data:018AB65C 2D D1 75 00                                   DCD aIseligiblefree_0   ; "_isEligibleFreeAgentsHandedOut"
+.data:018AB660 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB664 C0 01 00 00                                   DCD byte_168+0x58
+.data:018AB668 E0 84 6E 00                                   DCD aMlocalsessionc     ; "mLocalSessionCount"
+.data:018AB66C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB670 C4 01 00 00                                   DCD byte_168+0x5C
+.data:018AB674 4C D1 75 00                                   DCD aMupdateavailab     ; "mUpdateAvailable"
+.data:018AB678 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB67C C8 01 00 00                                   DCD byte_168+0x60
+.data:018AB680 A7 79 73 00                                   DCD aMadstutorialco     ; "mAdsTutorialCompleted"
+.data:018AB684 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB688 C9                                            DCB 0xC9
+.data:018AB689 01                                            DCB    1
+.data:018AB68A 00                                            DCB    0
+.data:018AB68B 00                                            DCB    0
+.data:018AB68C BD C3 7B 00                                   DCD aMhasfreespin       ; "mHasFreeSpin"
+.data:018AB690 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB694 CA                                            DCB 0xCA
+.data:018AB695 01                                            DCB    1
+.data:018AB696 00                                            DCB    0
+.data:018AB697 00                                            DCB    0
+.data:018AB698 21 B7 72 00                                   DCD aMfriendswaitin     ; "mFriendsWaitingForUserInfo"
+.data:018AB69C 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:018AB6A0 CC 01 00 00                                   DCD byte_168+0x64
+.data:018AB6A4 5D D1 75 00                                   DCD aMsavetutorialo     ; "mSaveTutorialOnUpgrade"
+.data:018AB6A8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB6AC D0 01 00 00                                   DCD byte_168+0x68
+.data:018AB6B0 F3 84 6E 00                                   DCD aMchallengedfri     ; "mChallengedFriends"
+.data:018AB6B4 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB6B8 D4 01 00 00                                   DCD byte_168+0x6C
+.data:018AB6BC DC 34 6F 00                                   DCD aMshouldchallen     ; "mShouldChallengeAfterReconnect"
+.data:018AB6C0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB6C4 D8 01 00 00                                   DCD byte_168+0x70
+.data:018AB6C8 7D 65 7D 00                                   DCD aMusedmultitouc     ; "mUsedMultitouchInSession"
+.data:018AB6CC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB6D0 D9                                            DCB 0xD9
+.data:018AB6D1 01                                            DCB    1
+.data:018AB6D2 00                                            DCB    0
+.data:018AB6D3 00                                            DCB    0
+.data:018AB6D4 C6 44 80 00                                   DCD aMrequestfriend     ; "mRequestFriendsTimeInterval"
+.data:018AB6D8 88 5D 6B 00                                   DCD aF_1                ; "f"
+.data:018AB6DC DC 01 00 00                                   DCD byte_168+0x74
+.data:018AB6E0 87 A5 69 00                                   DCD aMisfirsttimeon     ; "mIsFirstTimeOnMissionsScreen"
+.data:018AB6E4 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB6E8 E0 01 00 00                                   DCD byte_168+0x78
+.data:018AB6EC 84 D9 6C 00                                   DCD aMdidcompleteob     ; "mDidCompleteObjective"
+.data:018AB6F0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB6F4 E1                                            DCB 0xE1
+.data:018AB6F5 01                                            DCB    1
+.data:018AB6F6 00                                            DCB    0
+.data:018AB6F7 00                                            DCB    0
+.data:018AB6F8 3C B8 70 00                                   DCD aMcompletedobje     ; "mCompletedObjectivesInfo"
+.data:018AB6FC 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:018AB700 E4 01 00 00                                   DCD byte_168+0x7C
+.data:018AB704 EE 1D 7A 00                                   DCD aMsessionid         ; "mSessionId"
+.data:018AB708 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB70C E8 01 00 00                                   DCD byte_168+0x80
+.data:018AB710 16 75 7F 00                                   DCD aMgotsessionsta     ; "mGotSessionState"
+.data:018AB714 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB718 EC 01 00 00                                   DCD dword_1EC
+.data:018AB71C 01 3E 74 00                                   DCD aEnternotificat_0   ; "_enterNotificationId"
+.data:018AB720 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB724 F0 01 00 00                                   DCD dword_1F0
+.data:018AB728 C4 05 7B 00                                   DCD aPromonotificat_1   ; "_promoNotificationId"
+.data:018AB72C 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB730 F4 01 00 00                                   DCD dword_1F4
+.data:018AB734 1C E9 6F 00                                   DCD aGoliathvideoad_0   ; "_goliathVideoAdsInfo"
+.data:018AB738 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB73C F8 01 00 00                                   DCD aGnu                ; "GNU"
+.data:018AB740 55 B8 70 00                                   DCD aLastusedagenti_0   ; "_lastUsedAgentId"
+.data:018AB744 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB748 FC 01 00 00                                   DCD byte_1FC
+.data:018AB74C 4D FB 6A 00                                   DCD aNtimesenteredt     ; "_nTimesEnteredTierSelector"
+.data:018AB750 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:018AB754 00 02 00 00                                   DCD byte_1FC+4
+.data:018AB758 CA C3 7B 00                                   DCD aMcurrentchampi_2   ; "mCurrentChampionshipId"
+.data:018AB75C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB760 04 02 00 00                                   DCD byte_1FC+8
+.data:018AB764 56 75 6D 00                                   DCD aChampionshipsw_1   ; "_championshipsWon"
+.data:018AB768 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB76C 08 02 00 00                                   DCD byte_1FC+0xC
+.data:018AB770 F9 0E 75 00                                   DCD aChampionshipsm_2   ; "_championshipsMatchesWon"
+.data:018AB774 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB778 0C 02 00 00                                   DCD byte_1FC+0x10
+.data:018AB77C 96 02 79 00                                   DCD aMcurrentchampi_0   ; "mCurrentChampionshipTimer"
+.data:018AB780 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB784 10 02 00 00                                   DCD stru_210
+.data:018AB788 D9 05 7B 00                                   DCD aMcurrentchampi_1   ; "mCurrentChampionshipMatchAttemptTimer"
+.data:018AB78C 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB790 14 02 00 00                                   DCD stru_210.st_value
+.data:018AB794 C5 4B 6A 00                                   DCD aMcurrentchampi     ; "mCurrentChampionshipUnlimitedMatchAttem"...
+.data:018AB798 8B 53 7C 00                                   DCD aMctimer_0          ; "@\"MCTimer\""
+.data:018AB79C 18 02 00 00                                   DCD stru_210.st_size
+.data:018AB7A0 68 FB 6A 00                                   DCD aNumberofchampi     ; "_numberOfChampionshipMatchAttempts"
+.data:018AB7A4 14 A8 74 00                                   DCD aI_3                ; "I"
+.data:018AB7A8 1C 02 00 00                                   DCD stru_210.st_info
+.data:018AB7AC 12 0F 75 00                                   DCD aHasusedchampio_0   ; "_hasUsedChampionshipMatchAttemptsRefill"
+.data:018AB7B0 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB7B4 20 02 00 00                                   DCD stru_220
+.data:018AB7B8 E2 44 80 00                                   DCD aHasusedchampio_2   ; "_hasUsedChampionshipKeepProgress"
+.data:018AB7BC 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB7C0 21 02 00 00                                   DCD stru_220.st_name+1
+.data:018AB7C4 31 E9 6F 00                                   DCD aCurrentchampio_1   ; "_currentChampionshipLocked"
+.data:018AB7C8 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB7CC 22                                            DCB 0x22 ; "
+.data:018AB7CD 02                                            DCB    2
+.data:018AB7CE 00                                            DCB    0
+.data:018AB7CF 00                                            DCB    0
+.data:018AB7D0 31 1A 7E 00                                   DCD aAdsrewardtype_0    ; "_adsRewardType"
+.data:018AB7D4 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB7D8 24 02 00 00                                   DCD stru_220.st_value
+.data:018AB7DC 3C B7 72 00                                   DCD aAdsrewardamoun     ; "_adsRewardAmount"
+.data:018AB7E0 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB7E4 28 02 00 00                                   DCD stru_220.st_size
+.data:018AB7E8 68 75 6D 00                                   DCD aAdsrewardname      ; "_adsRewardName"
+.data:018AB7EC 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB7F0 2C 02 00 00                                   DCD stru_220.st_info
+.data:018AB7F4 3A 0F 75 00                                   DCD aTeamupgrades       ; "_teamUpgrades"
+.data:018AB7F8 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB7FC 30 02 00 00                                   DCD stru_230
+.data:018AB800 09 64 77 00                                   DCD aOwnedotherprod     ; "_ownedOtherProducts"
+.data:018AB804 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB808 34 02 00 00                                   DCD stru_230.st_value
+.data:018AB80C 4C E9 6F 00                                   DCD aCachedleaderbo     ; "_cachedLeaderboard"
+.data:018AB810 F9 1D 7A 00                                   DCD aSharedPtrLeade_1   ; "{shared_ptr<leaderboard>=\"__ptr_\"^{le"...
+.data:018AB814 38 02 00 00                                   DCD stru_230.st_size
+.data:018AB818 8B FB 6A 00                                   DCD aLasttimereques     ; "_lastTimeRequestedLeaderboard"
+.data:018AB81C 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:018AB820 40 02 00 00                                   DCD stru_240
+.data:018AB824 1D 64 77 00                                   DCD unk_77641D
+.data:018AB828 93 C1 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:018AB82C 48 02 00 00                                   DCD stru_240.st_size
+.data:018AB830 74 D1 75 00                                   DCD aSponsorshipong     ; "_sponsorshipOngoingClaims"
+.data:018AB834 AE 26 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018AB838 4C 02 00 00                                   DCD stru_240.st_info
+.data:018AB83C E7 D4 7A 00                                   DCD aCountrycode        ; "_countryCode"
+.data:018AB840 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB844 50 02 00 00                                   DCD stru_250
+.data:018AB848 A4 A5 69 00                                   DCD aNotificationin_1   ; "_notificationInfo"
+.data:018AB84C 66 B8 70 00                                   DCD aUsernotificati     ; "{UserNotificationInfo=\"_pendingOnceThi"...
+.data:018AB850 54 02 00 00                                   DCD stru_250.st_value
+.data:018AB854 B0 02 79 00                                   DCD aFriendslistcha     ; "_friendsListChanged"
+.data:018AB858 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB85C 64 02 00 00                                   DCD stru_260.st_value
+.data:018AB860 C4 02 79 00                                   DCD aFacebookfriend_4   ; "_facebookFriendsListChanged"
+.data:018AB864 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB868 65                                            DCB 0x65 ; e
+.data:018AB869 02                                            DCB    2
+.data:018AB86A 00                                            DCB    0
+.data:018AB86B 00                                            DCB    0
+.data:018AB86C 40 FF 80 00                                   DCD aNumberoffriend_0   ; "_numberOfFriendsSent"
+.data:018AB870 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB874 68 02 00 00                                   DCD stru_260.st_size
+.data:018AB878 33 64 77 00                                   DCD aFriendsnotific_2   ; "_friendsNotificationsReceived"
+.data:018AB87C 3E 3E 76 00                                   DCD aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:018AB880 6C 02 00 00                                   DCD stru_260.st_info
+.data:018AB884 77 74 71 00                                   DCD unk_717477
+.data:018AB888 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB88C 70 02 00 00                                   DCD stru_270
+.data:018AB890 77 75 6D 00                                   DCD aFacebooklogint_0   ; "_facebookLoginTutorialInfo"
+.data:018AB894 5F E9 6F 00                                   DCD aFacebooklogint_1   ; "{FacebookLoginTutorialManager=}"
+.data:018AB898 74 02 00 00                                   DCD stru_270.st_value
+.data:018AB89C 2E CE 7E 00                                   DCD aSegmentationin_0   ; "_segmentationInfo"
+.data:018AB8A0 8C FC 69 00                                   DCD aNsdictionary_0     ; "@\"NSDictionary\""
+.data:018AB8A4 78 02 00 00                                   DCD stru_270.st_size
+.data:018AB8A8 8E D1 75 00                                   DCD aTierprogressio_10  ; "_tierProgressionGoalsScored"
+.data:018AB8AC 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8B0 7C 02 00 00                                   DCD stru_270.st_info
+.data:018AB8B4 E1 C3 7B 00                                   DCD aTierprogressio_15  ; "_tierProgressionLevel"
+.data:018AB8B8 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8BC 90 02 00 00                                   DCD stru_290
+.data:018AB8C0 9A D9 6C 00                                   DCD aTierprogressio_3   ; "_tierProgressionTemporaryLevel"
+.data:018AB8C4 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8C8 A4 02 00 00                                   DCD stru_2A0.st_value
+.data:018AB8CC A9 FB 6A 00                                   DCD aTierprogressio_0   ; "_tierProgressionHighScore"
+.data:018AB8D0 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8D4 B8 02 00 00                                   DCD stru_2B0.st_size
+.data:018AB8D8 55 FF 80 00                                   DCD aTierprogressio_18  ; "_tierProgressionNextFreeTimer"
+.data:018AB8DC 7F E9 6F 00                                   DCD aUnorderedMapIn     ; "{unordered_map<int, MCTimer *, std::has"...
+.data:018AB8E0 CC 02 00 00                                   DCD stru_2C0.st_info
+.data:018AB8E4 03 45 80 00                                   DCD aTierprogressio_17  ; "_tierProgressionMatchesSinceFreeEntry"
+.data:018AB8E8 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8EC E0 02 00 00                                   DCD stru_2E0
+.data:018AB8F0 AA D1 75 00                                   DCD aTierprogressio_11  ; "_tierProgressionContinueSinceLastGame"
+.data:018AB8F4 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB8F8 F4 02 00 00                                   DCD stru_2F0.st_value
+.data:018AB8FC FF 05 7B 00                                   DCD aTierprogressio_14  ; "_tierProgressionLastGameScore"
+.data:018AB900 16 3E 74 00                                   DCD aUnorderedMapIn_1   ; "{unordered_map<int, int, std::hash<int>"...
+.data:018AB904 08 03 00 00                                   DCD stru_300.st_size
+.data:018AB908 B9 D9 6C 00                                   DCD aGiftingplaceme     ; "_giftingPlacementName"
+.data:018AB90C 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB910 1C 03 00 00                                   DCD stru_310.st_info
+.data:018AB914 CF D9 6C 00                                   DCD aWillsendgiftin     ; "_willSendGiftingGoliathEvent"
+.data:018AB918 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB91C 20 03 00 00                                   DCD stru_320
+.data:018AB920 40 1A 7E 00                                   DCD aSelectedavatar_0   ; "_selectedAvatarId"
+.data:018AB924 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB928 24 03 00 00                                   DCD stru_320.st_value
+.data:018AB92C C3 FB 6A 00                                   DCD aSelectedframei     ; "_selectedFrameId"
+.data:018AB930 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB934 28 03 00 00                                   DCD stru_320.st_size
+.data:018AB938 4D B7 72 00                                   DCD aSeasonalleader_36  ; "_seasonalLeaderboardId"
+.data:018AB93C EC A5 74 00                                   DCD aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
+.data:018AB940 2C 03 00 00                                   DCD stru_320.st_info
+.data:018AB944 06 85 6E 00                                   DCD aSeasonalleader_23  ; "_seasonalLeaderboardCountryCode"
+.data:018AB948 19 C0 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:018AB94C 38 03 00 00                                   DCD stru_330.st_size
+.data:018AB950 26 85 6E 00                                   DCD aHasshownseason     ; "_hasShownSeasonalLeaderboardTutorial"
+.data:018AB954 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB958 3C 03 00 00                                   DCD stru_330.st_info
+.data:018AB95C FB 34 6F 00                                   DCD aHasenteredseas     ; "_hasEnteredSeasonalLeaderboardMainScree"...
+.data:018AB960 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB964 3D                                            DCB 0x3D ; =
+.data:018AB965 03                                            DCB    3
+.data:018AB966 00                                            DCB    0
+.data:018AB967 00                                            DCB    0
+.data:018AB968 24 35 6F 00                                   DCD aHasupdatedspee     ; "_hasUpdatedSpeechBubbleState"
+.data:018AB96C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB970 3E                                            DCB 0x3E ; >
+.data:018AB971 03                                            DCB    3
+.data:018AB972 00                                            DCB    0
+.data:018AB973 00                                            DCB    0
+.data:018AB974 BD 79 73 00                                   DCD aHasupdatedwhat_0   ; "_hasUpdatedWhatsAppButton"
+.data:018AB978 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB97C 3F                                            DCB 0x3F ; ?
+.data:018AB97D 03                                            DCB    3
+.data:018AB97E 00                                            DCB    0
+.data:018AB97F 00                                            DCB    0
+.data:018AB980 40 CE 7E 00                                   DCD aHasshownwhatsa_0   ; "_hasShownWhatsAppBubble"
+.data:018AB984 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:018AB988 40 03 00 00                                   DCD stru_340
+.data:018AB98C 6D A4 7C 00                                   DCD aSeasonalleader_58  ; "_seasonalLeaderboardLeague"
+.data:018AB990 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB994 44 03 00 00                                   DCD stru_340.st_value
+.data:018AB998 27 75 7F 00                                   DCD aSeasonalleader_66  ; "_seasonalLeaderboardBucketId"
+.data:018AB99C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:018AB9A0 48 03 00 00                                   DCD stru_340.st_size
+.data:018AB9A4 00                            unk_18AB9A4     DCB    0                ; DATA XREF: .data:off_18AB9EC↓o
+.data:018AB9A5 00                                            DCB    0
+.data:018AB9A6 00                                            DCB    0
+.data:018AB9A7 00                                            DCB    0
+.data:018AB9A8 00                                            DCB    0
+.data:018AB9A9 00                                            DCB    0
+.data:018AB9AA 00                                            DCB    0
+.data:018AB9AB 00                                            DCB    0
+.data:018AB9AC 70 C7 7F 00                                   DCD aUserinfo           ; "UserInfo"
+
+
+11.SoccerControls
+.data:0184D7BC 65 A2 78 00                                   DCD aInit               ; "init"
+.data:0184D7C0 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:0184D7C4 C4 A2 E9 00                                   DCD init_e9a2c4
+.data:0184D7C8 B2 83 6F 00                                   DCD aDealloc            ; "dealloc"
+.data:0184D7CC B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:0184D7D0 1C A4 E9 00                                   DCD dealloc_e9a41c
+.data:0184D7D4 16 98 69 00                                   DCD aGetpower           ; "getPower"
+.data:0184D7D8 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:0184D7DC D8 A4 E9 00                                   DCD getPower
+.data:0184D7E0 FC 72 73 00                                   DCD aGetangle           ; "getAngle"
+.data:0184D7E4 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:0184D7E8 9C A5 E9 00                                   DCD getAngle
+.data:0184D7EC 05 73 73 00                                   DCD aEnableatpointF     ; "enableAtPoint:firstTouchPoint:"
+.data:0184D7F0 C7 3B 76 00                                   DCD aV4004Dd8Dd24       ; "v40@0:4{?=dd}8{?=dd}24"
+.data:0184D7F4 CC A5 E9 00                                   DCD enableAtPoint_firstTouchPoint_
+.data:0184D7F8 0E 98 69 00                                   DCD aDisable            ; "disable"
+.data:0184D7FC B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:0184D800 90 A6 E9 00                                   DCD disable_e9a690
+.data:0184D804 DE A5 80 00                                   DCD aSetanimationde     ; "setAnimationDelay:"
+.data:0184D808 BB 72 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:0184D80C E4 A6 E9 00                                   DCD setAnimationDelay__e9a6e4
+.data:0184D810 A1 78 6E 00                                   DCD aAimtoPower         ; "aimTo:power:"
+.data:0184D814 4D C6 7F 00                                   DCD aV2404d8d16         ; "v24@0:4d8d16"
+.data:0184D818 00 A7 E9 00                                   DCD aimTo_power_
+.data:0184D81C 24 73 73 00                                   DCD aSetvirtualpoin     ; "setVirtualPoint:"
+.data:0184D820 09 A4 74 00                                   DCD aV2404Dd8           ; "v24@0:4{?=dd}8"
+.data:0184D824 40 A8 E9 00                                   DCD setVirtualPoint_
+.data:0184D828 98 97 76 00                                   DCD aSettouchpoint      ; "setTouchPoint:"
+.data:0184D82C 09 A4 74 00                                   DCD aV2404Dd8           ; "v24@0:4{?=dd}8"
+.data:0184D830 94 A9 E9 00                                   DCD setTouchPoint_
+.data:0184D834 B9 28 6F 00                                   DCD aHasenoughpower     ; "hasEnoughPower"
+.data:0184D838 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
+.data:0184D83C 10 AA E9 00                                   DCD hasEnoughPower
+.data:0184D840 EE BF 71 00                                   DCD aTouchesbeganCu     ; "touchesBegan:currentNumTouches:"
+.data:0184D844 9D 23 6E 00                                   DCD aV16048i12          ; "v16@0:4@8I12"
+.data:0184D848 88 AA E9 00                                   DCD touchesBegan_currentNumTouches_
+.data:0184D84C C3 71 7B 00                                   DCD aTouchesmovedCu     ; "touchesMoved:currentNumTouches:"
+.data:0184D850 9D 23 6E 00                                   DCD aV16048i12          ; "v16@0:4@8I12"
+.data:0184D854 90 AA E9 00                                   DCD touchesMoved_currentNumTouches_
+.data:0184D858 E1 F9 7A 00                                   DCD aIspointonback      ; "isPointOnBack:"
+.data:0184D85C 94 4C 77 00                                   DCD aC2404Dd8           ; "c24@0:4{?=dd}8"
+.data:0184D860 30 B7 E9 00                                   DCD isPointOnBack_
+.data:0184D864 E8 AA 72 00                                   DCD aAdjustvirtualc     ; "adjustVirtualCenter:"
+.data:0184D868 BB 72 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:0184D86C D8 B7 E9 00                                   DCD adjustVirtualCenter_
+.data:0184D870 96 39 78 00                                   DCD aUpdateanimatio_0   ; "updateAnimation"
+.data:0184D874 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:0184D878 20 B8 E9 00                                   DCD updateAnimation
+.data:0184D87C 90 6B 71 00                                   DCD aGetrealaimpoin     ; "getRealAimPoint"
+.data:0184D880 DA A7 78 00                                   DCD aDd804              ; "{?=dd}8@0:4"
+.data:0184D884 E0 B8 E9 00                                   DCD getRealAimPoint
+.data:0184D888 2D C6 7F 00                                   DCD aTouchesendedCu     ; "touchesEnded:currentNumTouches:"
+.data:0184D88C 9D 23 6E 00                                   DCD aV16048i12          ; "v16@0:4@8I12"
+.data:0184D890 08 B9 E9 00                                   DCD touchesEnded_currentNumTouches_
+.data:0184D894 64 5D 6B 00                                   DCD aTouchescancell     ; "touchesCancelled:currentNumTouches:"
+.data:0184D898 9D 23 6E 00                                   DCD aV16048i12          ; "v16@0:4@8I12"
+.data:0184D89C 24 B9 E9 00                                   DCD touchesCancelled_currentNumTouches_
+.data:0184D8A0 D6 71 6B 00                                   DCD aUpdate             ; "update:"
+.data:0184D8A4 54 F0 76 00                                   DCD aV1204f8            ; "v12@0:4f8"
+.data:0184D8A8 70 B9 E9 00                                   DCD update__e9b970
+.data:0184D8AC BD A6 72 00                                   DCD aDraw               ; "draw"
+.data:0184D8B0 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:0184D8B4 10 BB E9 00                                   DCD draw_e9bb10
+.data:0184D8B8 C8 C7 75 00                                   DCD aDrawdebug          ; "drawDebug"
+.data:0184D8BC B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:0184D8C0 A8 BB E9 00                                   DCD drawDebug
+.data:0184D8C4 BF 46 6C 00                                   DCD aIsenabled          ; "isEnabled"
+.data:0184D8C8 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
+.data:0184D8CC E4 C0 E9 00                                   DCD isEnabled
+.data:0184D8D0 E9 72 73 00                                   DCD aAimchangedcall     ; "aimChangedCallback"
+.data:0184D8D4 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:0184D8D8 F0 C0 E9 00                                   DCD aimChangedCallback
+.data:0184D8DC AD 28 6F 00                                   DCD aPowercenter        ; "powerCenter"
+.data:0184D8E0 DA A7 78 00                                   DCD aDd804              ; "{?=dd}8@0:4"
+.data:0184D8E4 F8 C0 E9 00                                   DCD powerCenter
+.data:0184D8E8 64 99 7C 00                                   DCD aAnimpoint          ; "animPoint"
+.data:0184D8EC DA A7 78 00                                   DCD aDd804              ; "{?=dd}8@0:4"
+.data:0184D8F0 08 C1 E9 00                                   DCD animPoint
+.data:0184D8F4 ED 11 7A 00                                   DCD aPowerisset         ; "powerIsSet"
+.data:0184D8F8 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
+.data:0184D8FC 18 C1 E9 00                                   DCD powerIsSet
+.data:0184D900 41 6B 7F 00                                   DCD aUsedmultitouch     ; "usedMultitouch"
+.data:0184D904 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
+.data:0184D908 24 C1 E9 00                                   DCD usedMultitouch
+.data:0184D90C 0C                            unk_184D90C     DCB  0xC                ; DATA XREF: .data:0184DA0C↓o
+.data:0184D90D 00                                            DCB    0
+.data:0184D90E 00                                            DCB    0
+.data:0184D90F 00                                            DCB    0
+.data:0184D910 BF 46 6C 00                                   DCD aIsenabled          ; "isEnabled"
+.data:0184D914 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0184D918 78 02 00 00                                   DCD stru_270.st_size
+.data:0184D91C AD 28 6F 00                                   DCD aPowercenter        ; "powerCenter"
+.data:0184D920 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D924 80 02 00 00                                   DCD stru_280
+.data:0184D928 83 39 78 00                                   DCD aVirtualpowerce     ; "virtualPowerCenter"
+.data:0184D92C 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D930 90 02 00 00                                   DCD stru_290
+.data:0184D934 1F C2 7E 00                                   DCD aVirtualpoint       ; "virtualPoint"
+.data:0184D938 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D93C A0 02 00 00                                   DCD stru_2A0
+.data:0184D940 8F 78 6E 00                                   DCD aVirtualpowerpo     ; "virtualPowerPoint"
+.data:0184D944 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D948 B0 02 00 00                                   DCD stru_2B0
+.data:0184D94C ED 11 7A 00                                   DCD aPowerisset         ; "powerIsSet"
+.data:0184D950 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0184D954 C0 02 00 00                                   DCD stru_2C0
+.data:0184D958 55 06 7E 00                                   DCD aAnimstartpoint     ; "animStartPoint"
+.data:0184D95C 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D960 C8 02 00 00                                   DCD stru_2C0.st_size
+.data:0184D964 64 99 7C 00                                   DCD aAnimpoint          ; "animPoint"
+.data:0184D968 44 CD 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0184D96C D8 02 00 00                                   DCD stru_2D0.st_size
+.data:0184D970 2C C2 7E 00                                   DCD aAnimtimeleft       ; "animTimeLeft"
+.data:0184D974 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0184D978 E8 02 00 00                                   DCD stru_2E0.st_size
+.data:0184D97C 09 6C 6D 00                                   DCD aAnimdelay          ; "animDelay"
+.data:0184D980 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:0184D984 F0 02 00 00                                   DCD stru_2F0
+.data:0184D988 E9 72 73 00                                   DCD aAimchangedcall     ; "aimChangedCallback"
+.data:0184D98C B2 F3 73 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:0184D990 F8 02 00 00                                   DCD stru_2F0.st_size
+.data:0184D994 41 6B 7F 00                                   DCD aUsedmultitouch     ; "usedMultitouch"
+.data:0184D998 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:0184D99C FC 02 00 00                                   DCD stru_2F0.st_info
+.data:0184D9A0 00                            unk_184D9A0     DCB    0                ; DATA XREF: .data:off_184D9F4↓o
+.data:0184D9A1 00                                            DCB    0
+.data:0184D9A2 00                                            DCB    0
+.data:0184D9A3 00                                            DCB    0
+.data:0184D9A4 00                                            DCB    0
+.data:0184D9A5 00                                            DCB    0
+.data:0184D9A6 00                                            DCB    0
+.data:0184D9A7 00                                            DCB    0
+.data:0184D9A8 EB 42 6C 00                                   DCD aSoccercontrols_0   ; "SoccerControls"

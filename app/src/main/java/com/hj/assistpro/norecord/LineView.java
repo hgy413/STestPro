@@ -169,7 +169,11 @@ public class LineView extends View {
             canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, linePaint);
 
             // 检查B球是否会与下一个球碰撞
-            CollisionInfo nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle);
+            CollisionInfo nextCollision = null;
+            if (depth > 1) {
+                // 如果深度大于1，继续寻找B球的碰撞
+                nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle);
+            }
             if (nextCollision != null) {
                 // 如果B球会碰撞到C球，绘制B球到C球碰撞点的线路
                 canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);

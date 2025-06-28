@@ -73,6 +73,65 @@ bool chetoGameFunc::wasSomethingMoving() {
     return false;
 }
 
+// angle
+double chetoGameFunc::getControlsAngle() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    double angle = getAngle();
+    double fixAngle = fixControlsAngle(angle);
+    double truncatedAngle = truncateValue(fixAngle);
+    return truncatedAngle;
+}
+
+double chetoGameFunc::fixControlsAngle(double angle) {
+    u_long table_v = table();
+    if (!isValidPtr(table_v) || !mGP->mFlipped) {
+        return angle;
+    }
+    // 虽然在IDA中显示 3.14159265 ，但实际上是M_PI，因为通过 hook fixControlsAngle,
+    // 然后比较 isEqual，发现肯定是 M_PI
+    return M_PI - angle;
+}
+
+#define THRESHOLD_VALUE 10000.0
+double chetoGameFunc::truncateValue(double value) {
+    if (fabs(value) >= THRESHOLD_VALUE) {
+        return floor(value);// 向下取整
+    } else {
+        char s[256];
+        snprintf(s, sizeof(s), "%lf", value);  // 格式化为字符串
+        size_t truncatePos = (value >= 0.0) ? 6 : 7;  // 正数保留 6 位，负数保留 7 位
+        size_t len = strlen(s);
+        if (len > truncatePos) {
+            s[truncatePos] = '\0';  // 截断字符串
+        }
+        double result;
+        sscanf(s, "%lf", &result);  // 转换回 double
+        return result;
+    }
+}
+
+double chetoGameFunc::getAngle() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    // 读取虚拟力量中心坐标 (x, y)
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+
+    // 读取虚拟力量点坐标 (x, y)
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 使用atan2计算角度
+    return atan2(pointY - centerY, pointX - centerX);
+}
+
 u_long chetoGameFunc::getGlobalClass(char* clzName) {
     u_long (*GetGlobalClass_func)(char*);
     *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);
@@ -367,48 +426,3 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
 //          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }
 
-double chetoGameFunc::cc_fixControlsAngle(double angle) {
-    u_long table_v = table();
-    if (!isValidPtr(table_v) || !mGP->mFlipped) {
-        return angle;
-    }
-    // 虽然在IDA中显示 3.14159265 ，但实际上是M_PI，因为通过 hook fixControlsAngle,
-    // 然后比较 isEqual，发现肯定是 M_PI
-    return M_PI - angle;
-}
-
-#define THRESHOLD_VALUE 10000.0
-double chetoGameFunc::cc_truncateValue(double value) {
-    if (fabs(value) >= THRESHOLD_VALUE) {
-        return floor(value);// 向下取整
-    } else {
-        char s[256];
-        snprintf(s, sizeof(s), "%lf", value);  // 格式化为字符串
-        size_t truncatePos = (value >= 0.0) ? 6 : 7;  // 正数保留 6 位，负数保留 7 位
-        size_t len = strlen(s);
-        if (len > truncatePos) {
-            s[truncatePos] = '\0';  // 截断字符串
-        }
-        double result;
-        sscanf(s, "%lf", &result);  // 转换回 double
-        return result;
-    }
-}
-
-double chetoGameFunc::cc_getAngle() {
-    u_long soccerControls_v = soccerControls();
-    if (!isValidPtr(soccerControls_v)) {
-        return 0.0;
-    }
-
-    // 读取虚拟力量中心坐标 (x, y)
-    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
-    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
-
-    // 读取虚拟力量点坐标 (x, y)
-    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
-    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
-
-    // 使用atan2计算角度
-    return atan2(pointY - centerY, pointX - centerX);
-}

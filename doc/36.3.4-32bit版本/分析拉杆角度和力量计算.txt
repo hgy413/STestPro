@@ -57,6 +57,10 @@ double chetoGameFunc::cc_truncateValue(double value) {
 }
 
 
+另一个问题，游戏通过什么来设置angle呢？
+我们试着强制改 getControlsAngle的值，总让它返回M_PI_4，效果：
+在拉杆时你可以任意改变angle，但放手的瞬间，确认球是锁定竖直向上
+如果强制改 getAngle，那么就会锁死拉杆方向
 
 
 

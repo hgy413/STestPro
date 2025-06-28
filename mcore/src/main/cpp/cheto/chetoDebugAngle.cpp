@@ -32,7 +32,7 @@ HOOK_DEF(double, getAngle, u_long soccerControls_v, char** a2) {
         RLOGE("getAngle:ret:%.15f,my_ret:%.15f,%.15f,%d",
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
-    return ret;
+    return ret; // 如果这里改值，会锁死拉杆方向
 }
 
 HOOK_DEF(double, getControlsAngle, u_long gameManager_v, char** a2) {
@@ -42,7 +42,7 @@ HOOK_DEF(double, getControlsAngle, u_long gameManager_v, char** a2) {
         RLOGE("getControlsAngle:ret:%.15f,my_ret:%.15f,%.15f,%d",
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
-    return ret;
+    return ret; // 如果这里改值，不会锁死拉杆方向，但放开后，一定会向着改的值方向移动
 }
 
 chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {

@@ -115,13 +115,29 @@ public class DrawPro {
         float bDirectionAngle; // B球前进方向角度
         int hitBallIndex;      // 被击中球的索引
         int sourceBallIndex;   // 发起碰撞的球索引
+        boolean isBorderCollision; // 是否是边界碰撞
+        int borderSide;        // 碰到哪个边框：0=上，1=右，2=下，3=左
 
-        CollisionInfo(int source, PointF start, PointF collision, float bAngle, int target) {
+        // 球碰撞构造函数
+        CollisionInfo(int source, PointF start, PointF collision, float bAngle, int target, boolean isBorder) {
             sourceBallIndex = source;
             startPoint = start;
             collisionPoint = collision;
             bDirectionAngle = bAngle;
             hitBallIndex = target;
+            isBorderCollision = isBorder;
+            borderSide = -1;
+        }
+
+        // 新增边框碰撞构造函数
+        CollisionInfo(int source, PointF start, PointF collision, float bAngle, int side) {
+            sourceBallIndex = source;
+            startPoint = start;
+            collisionPoint = collision;
+            bDirectionAngle = bAngle;
+            hitBallIndex = source; // 碰边时击中的仍是自己
+            isBorderCollision = true;
+            borderSide = side;
         }
     }
 
@@ -133,6 +149,9 @@ public class DrawPro {
     }
 
     // 寻找下一次碰撞，跳过当前球和前一个球
+    private static final float GOAL_RATIO = 1.0f / 3.0f; // 球网占边框的比例
+
+
     private static CollisionInfo findNextCollision(int currentBallIndex, float startX, float startY, float angle, int previousBallIndex) {
         Vector2D start = new Vector2D(startX, startY);
         Vector2D direction = angleToDirection(angle);
@@ -142,6 +161,7 @@ public class DrawPro {
 
         Log.d(TAG, "查找球" + currentBallIndex + "的下一个碰撞，前一个球=" + previousBallIndex + "，角度=" + Math.toDegrees(angle));
 
+        // 先检测与其他球的碰撞（保留原有逻辑）
         for (int i = 0; i < sChetoBall.mBallCount; i++) {
             if (i == currentBallIndex || i == previousBallIndex) continue;
 
@@ -202,7 +222,8 @@ public class DrawPro {
                                     new PointF(start.x, start.y),
                                     new PointF(collisionPoint.x, collisionPoint.y),
                                     bDirectionAngle,
-                                    i
+                                    i,
+                                    false
                             );
                             Log.d(TAG, "找到有效碰撞：球" + i + "，距离=" + distance + "，角度=" +
                                     Math.toDegrees(bDirectionAngle) + "，碰撞点=(" +
@@ -213,9 +234,120 @@ public class DrawPro {
             }
         }
 
+        // 如果没有球碰撞，再检测边框碰撞
+        if (nearestCollision == null && sTableFrameRect != null) {
+            float ballRadius = (float) sChetoBall.mBalls[currentBallIndex].mRadius;
+
+            // 计算到各边框的距离（考虑球体半径）
+            float[] borderDistances = new float[4];
+            borderDistances[0] = (sTableFrameRect.top + ballRadius - start.y) / direction.y;    // 上边框
+            borderDistances[1] = (sTableFrameRect.right - ballRadius - start.x) / direction.x;  // 右边框
+            borderDistances[2] = (sTableFrameRect.bottom - ballRadius - start.y) / direction.y; // 下边框
+            borderDistances[3] = (sTableFrameRect.left + ballRadius - start.x) / direction.x;   // 左边框
+
+            // 检测最近的有效边框碰撞
+            for (int i = 0; i < 4; i++) {
+                // 忽略负值（表示方向相反）和无穷大（表示平行）
+                if (borderDistances[i] <= 0 || Float.isInfinite(borderDistances[i])) continue;
+
+                // 计算碰撞点
+                Vector2D collisionPoint = new Vector2D(
+                    start.x + borderDistances[i] * direction.x,
+                    start.y + borderDistances[i] * direction.y
+                );
+
+                // 检查碰撞点是否在边框上
+                boolean isOnBorder = false;
+                boolean isInGoalArea = false;
+
+                switch (i) {
+                    case 0: // 上边框
+                        isOnBorder = collisionPoint.x >= sTableFrameRect.left + ballRadius &&
+                                    collisionPoint.x <= sTableFrameRect.right - ballRadius;
+                        break;
+                    case 1: // 右边框
+                        isOnBorder = collisionPoint.y >= sTableFrameRect.top + ballRadius &&
+                                    collisionPoint.y <= sTableFrameRect.bottom - ballRadius;
+                        // 检查是否在球网区域
+                        float goalStartY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f - GOAL_RATIO/2);
+                        float goalEndY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f + GOAL_RATIO/2);
+                        isInGoalArea = collisionPoint.y >= goalStartY && collisionPoint.y <= goalEndY;
+                        break;
+                    case 2: // 下边框
+                        isOnBorder = collisionPoint.x >= sTableFrameRect.left + ballRadius &&
+                                    collisionPoint.x <= sTableFrameRect.right - ballRadius;
+                        break;
+                    case 3: // 左边框
+                        isOnBorder = collisionPoint.y >= sTableFrameRect.top + ballRadius &&
+                                    collisionPoint.y <= sTableFrameRect.bottom - ballRadius;
+                        // 检查是否在球网区域
+                        goalStartY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f - GOAL_RATIO/2);
+                        goalEndY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f + GOAL_RATIO/2);
+                        isInGoalArea = collisionPoint.y >= goalStartY && collisionPoint.y <= goalEndY;
+                        break;
+                }
+
+                // 如果在球网区域，忽略这次碰撞
+                if (isInGoalArea) {
+                    Log.d(TAG, "球" + currentBallIndex + "碰到球网区域，忽略碰撞");
+                    continue;
+                }
+
+                if (isOnBorder && borderDistances[i] < minDistance) {
+                    minDistance = borderDistances[i];
+
+                    // 计算反射角度（注意数学坐标系）
+                    float incomingAngle = angle; // 入射角（数学坐标系）
+                    float reflectedAngle = 0;
+
+                    // 修正边框反射角度计算
+                    switch (i) {
+                        case 0: // 上边框
+                        case 2: // 下边框
+                            // 上下边框反射：保持x方向不变，反转y方向
+                            reflectedAngle = (float) (-incomingAngle);
+                            break;
+                        case 1: // 右边框
+                        case 3: // 左边框
+                            // 左右边框反射：反转x方向，保持y方向不变
+                            reflectedAngle = (float) (Math.PI - incomingAngle);
+                            break;
+                    }
+
+                    // 规范化到[0, 2π)
+                    while (reflectedAngle < 0) reflectedAngle += 2 * Math.PI;
+                    while (reflectedAngle >= 2 * Math.PI) reflectedAngle -= 2 * Math.PI;
+
+                    // 增加反射角度日志输出
+                    Log.d(TAG, "边框" + i + "反射：入射角=" + Math.toDegrees(incomingAngle) +
+                            "°，反射角=" + Math.toDegrees(reflectedAngle) + "°");
+
+                    nearestCollision = new CollisionInfo(
+                        currentBallIndex,
+                        new PointF(start.x, start.y),
+                        new PointF(collisionPoint.x, collisionPoint.y),
+                        reflectedAngle,
+                        i
+                    );
+
+                    Log.d(TAG, "找到边框碰撞：边" + i + "，距离=" + minDistance +
+                          "，入射角=" + Math.toDegrees(incomingAngle) +
+                          "，反射角=" + Math.toDegrees(reflectedAngle) +
+                          "，碰撞点=(" + collisionPoint.x + "," + collisionPoint.y + ")");
+                }
+            }
+        }
+
+        // 最终日志输出
         if (nearestCollision != null) {
-            Log.d(TAG, "最终选定碰撞：球" + nearestCollision.hitBallIndex +
-                    "，距离=" + minDistance + "，角度=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+            if (nearestCollision.isBorderCollision) {
+                String[] sides = {"上", "右", "下", "左"};
+                Log.d(TAG, "最终选定碰撞：边框" + sides[nearestCollision.borderSide] +
+                      "，距离=" + minDistance + "，反射角=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+            } else {
+                Log.d(TAG, "最终选定碰撞：球" + nearestCollision.hitBallIndex +
+                      "，距离=" + minDistance + "，角度=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+            }
         } else {
             Log.d(TAG, "球" + currentBallIndex + "没有找到有效碰撞");
         }
@@ -229,33 +361,53 @@ public class DrawPro {
 
         CollisionInfo collision = findNextCollision(currentBallIndex, startX, startY, angle, previousBallIndex);
         if (collision != null) {
-            // 绘制A球到碰撞点的线路
+            // 绘制从起点到碰撞点的线路
             canvas.drawLine(collision.startPoint.x, collision.startPoint.y, collision.collisionPoint.x, collision.collisionPoint.y, linePaint);
 
-            // 在碰撞点绘制A球的圆圈
+            // 在碰撞点绘制圆圈
             float radius = (float) sChetoBall.mBalls[collision.sourceBallIndex].mRadius;
             canvas.drawCircle(collision.collisionPoint.x, collision.collisionPoint.y, radius, linePaint);
 
-            // 检查B球是否会与下一个球碰撞
-            CollisionInfo nextCollision = null;
-            if (depth > 1) {
-                // 如果深度大于1，继续寻找B球的碰撞
-                nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, collision.sourceBallIndex);
-            }
-            if (nextCollision != null) {
-                // 如果B球会碰撞到C球，绘制B球到C球碰撞点的线路
-                canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
-            } else {
-                // 如果B球没有碰撞，绘制1000单位的延长线
-                float lineLength = 2000f;
-                Vector2D direction = angleToDirection(collision.bDirectionAngle);
-                float endX = collision.collisionPoint.x + direction.x * lineLength;
-                float endY = collision.collisionPoint.y + direction.y * lineLength;
-                canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
-            }
+          if (collision.isBorderCollision) {
+              // 如果是边框碰撞，尝试寻找下一个碰撞点
+              CollisionInfo nextCollision = null;
+              if (depth > 1) {
+                  nextCollision = findNextCollision(collision.sourceBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, -1);
+              }
 
-            // 递归模拟B球的后续碰撞
-            simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
+              if (nextCollision != null) {
+                  // 绘制到下一个碰撞点的线段
+                  canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
+
+                  // 递归处理下一次碰撞
+                  simulateCollisions(canvas, nextCollision.sourceBallIndex, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y,
+                                    nextCollision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
+              } else {
+                  // 没有下一个碰撞点，绘制延长线
+                  float lineLength = 2000f;
+                  Vector2D direction = angleToDirection(collision.bDirectionAngle);
+                  float endX = collision.collisionPoint.x + direction.x * lineLength;
+                  float endY = collision.collisionPoint.y + direction.y * lineLength;
+                  canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
+              }
+          } else {
+                // 球碰撞处理（保留原有逻辑）
+                CollisionInfo nextCollision = null;
+                if (depth > 1) {
+                    nextCollision = findNextCollision(collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, collision.sourceBallIndex);
+                }
+                if (nextCollision != null) {
+                    canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
+                } else {
+                    float lineLength = 2000f;
+                    Vector2D direction = angleToDirection(collision.bDirectionAngle);
+                    float endX = collision.collisionPoint.x + direction.x * lineLength;
+                    float endY = collision.collisionPoint.y + direction.y * lineLength;
+                    canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, endX, endY, linePaint);
+                }
+
+                simulateCollisions(canvas, collision.hitBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
+            }
         } else {
             float lineLength = 2000f;
             Vector2D direction = angleToDirection(angle);

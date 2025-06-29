@@ -55,8 +55,10 @@ public class ChetoBall {
     }
 
     public static class chetoTable {
-        @SerializedName("a1")
+        @SerializedName("a0")
         public boolean mIsInGame;
+        @SerializedName("a1")
+        public boolean mIsTableMode;
         @SerializedName("a2")
         public int mFlipped;
         @SerializedName("a3")

@@ -58,6 +58,7 @@ public:
 
 public:
     bool mIsInGame;
+    bool mIsTableMode; // 是否是平板模式
     int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
     int mTeam1 = 0;
     int mTeam2 = 0;

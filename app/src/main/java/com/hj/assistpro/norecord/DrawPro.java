@@ -86,11 +86,6 @@ public class DrawPro {
         onDrawTableFrame(canvas);
         onDrawSelectedBall(canvas);
     }
-    
-    // 兼容旧版本的方法（使用全局设置）
-    public static void onDraw(Canvas canvas, int screenWidth, int screenHeight) {
-        onDraw(canvas, screenWidth, screenHeight, sIsSupportCollisionLine);
-    }
 
     public static void onDrawTableFrame(Canvas canvas) {
         if (sTableFrameRect == null) {

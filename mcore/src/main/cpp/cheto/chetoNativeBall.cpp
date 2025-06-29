@@ -102,6 +102,7 @@ chetoTable::chetoTable() {
 
 void chetoTable::reset() {
     mIsInGame = false;
+    mIsTableMode = false; // 是否是平板模式
     mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
     mTeam1 = 0;
     mTeam2 = 0;
@@ -111,11 +112,13 @@ void chetoTable::reset() {
 cJSON* chetoTable::toJson() {
     cJSON *obj = cJSON_CreateObject();
     cJSON* item_isInGame = cJSON_CreateBool(mIsInGame);
+    cJSON* item_isTableMode = cJSON_CreateBool(mIsTableMode);
     cJSON* item_flipped = cJSON_CreateNumber(mFlipped);
     cJSON* item_team1 = cJSON_CreateNumber(mTeam1);
     cJSON* item_team2 = cJSON_CreateNumber(mTeam2);
     cJSON* item_angle = cJSON_CreateNumber(mAngle);
-    cJSON_AddItemToObject(obj, "a1", item_isInGame);
+    cJSON_AddItemToObject(obj, "a0", item_isInGame);
+    cJSON_AddItemToObject(obj, "a1", item_isTableMode);
     cJSON_AddItemToObject(obj, "a2", item_flipped);
     cJSON_AddItemToObject(obj, "a3", item_team1);
     cJSON_AddItemToObject(obj, "a4", item_team2);

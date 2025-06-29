@@ -302,9 +302,8 @@ void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, do
         *GL_y = 0.0f;
         return;
     }
-    safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
     double proportion = 1.7007874;
-    if (key == 1) {
+    if (mGP->mIsTableMode) {
         proportion = 3.26689707;
     }
     Gl_type Table_X = Node_x * proportion;

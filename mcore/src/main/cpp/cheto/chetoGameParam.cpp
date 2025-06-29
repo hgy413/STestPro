@@ -15,6 +15,7 @@ bool chetoGameParam::initParamGlobal() {
         mGameManager = gameManager();
         mMenuManager = menuManager();
         mStateManager = stateManager();
+        mIsTableMode = isTableMode(); // 是否是平板模式
 
         initJavaMethodId();
 
@@ -24,11 +25,13 @@ bool chetoGameParam::initParamGlobal() {
                   "mMainManager:%p\n"
                   "mGameManager:%p\n"
                   "mMenuManager:%p\n"
-                  "mStateManager:%p\n",
+                  "mStateManager:%p\n"
+                  "mIsTableMode:%d\n",
                   mMainManager,
                   mGameManager,
                   mMenuManager,
-                  mStateManager);
+                  mStateManager,
+                  mIsTableMode);
         }
     }
     return mIsInitGlobal;
@@ -178,6 +181,11 @@ bool chetoGameParam::isInGame(int menuStateId) {
     safe_readex(int, mTeam1, table_v, mCGD->Table_mTeam1_off);
     safe_readex(int, mTeam2, table_v, mCGD->Table_mTeam2_off);
     return mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍id都不为0，则认为在游戏中
+}
+
+bool chetoGameParam::isTableMode() {
+    safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
+    return key == 1; // key为1时，表示平板模式
 }
 
 double chetoGameParam::getCurrentSecond() {

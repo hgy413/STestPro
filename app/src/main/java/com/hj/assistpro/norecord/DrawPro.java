@@ -375,14 +375,16 @@ public class DrawPro {
                   nextCollision = findNextCollision(collision.sourceBallIndex, collision.collisionPoint.x, collision.collisionPoint.y, collision.bDirectionAngle, -1);
               }
 
-              if (nextCollision != null) {
-                  // 绘制到下一个碰撞点的线段
-                  canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
-
-                  // 递归处理下一次碰撞
-                  simulateCollisions(canvas, nextCollision.sourceBallIndex, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y,
-                                    nextCollision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
-              } else {
+              // 不考虑边框碰撞的下一个碰撞点，因为变数太大
+//              if (nextCollision != null) {
+//                  // 绘制到下一个碰撞点的线段
+//                  canvas.drawLine(collision.collisionPoint.x, collision.collisionPoint.y, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y, linePaint);
+//
+//                  // 递归处理下一次碰撞
+//                  simulateCollisions(canvas, nextCollision.sourceBallIndex, nextCollision.collisionPoint.x, nextCollision.collisionPoint.y,
+//                                    nextCollision.bDirectionAngle, depth - 1, linePaint, collision.sourceBallIndex);
+//              } else
+              {
                   // 没有下一个碰撞点，绘制延长线
                   float lineLength = 2000f;
                   Vector2D direction = angleToDirection(collision.bDirectionAngle);

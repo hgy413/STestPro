@@ -84,6 +84,7 @@ public class LineFragment extends Fragment {
             try {
                 if (mLineView == null) {
                     mLineView = new LineView(getActivity());
+                    mLineView.setSize(mScreenWidth, mScreenHeight);
                     ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                     ((ViewGroup) mView).addView(mLineView, 0, layoutParams);
                 }

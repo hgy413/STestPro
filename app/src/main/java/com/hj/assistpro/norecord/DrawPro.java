@@ -5,13 +5,64 @@ import static com.hj.assistpro.norecord.LineFragment.sChetoBall;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.RectF;
 import android.util.Log;
 
 public class DrawPro {
     private static final String TAG = "DrawPro";
+    private static int mScreenWidth;
+    private static int mScreenHeight;
 
-    public static void onDraw(Canvas canvas) {
+    // 添加估算边框的静态变量
+    private static RectF sTableFrameRect;
+    private static Paint mTableFramePaint;
+
+    public static void onDraw(Canvas canvas, int screenWidth, int screenHeight) {
+        // 当尺寸变化时才重新计算
+        if (mScreenWidth != screenWidth || mScreenHeight != screenHeight) {
+            mScreenWidth = screenWidth;
+            mScreenHeight = screenHeight;
+            initTableFrame(screenWidth, screenHeight);
+        }
+        onDrawTableFrame(canvas);
         onDrawSelectedBall(canvas);
+    }
+
+    public static void onDrawTableFrame(Canvas canvas) {
+        if (sTableFrameRect == null) {
+            initTableFrame(mScreenWidth, mScreenHeight);
+        }
+        // 绘制台球桌边框
+        canvas.drawRect(sTableFrameRect, mTableFramePaint);
+    }
+
+    // 封装初始化tableFrame的函数
+    private static void initTableFrame(int screenWidth, int screenHeight) {
+        // 计算比例
+        float leftRatio = 390f / 2282f;   // ≈ 0.174
+        float rightRatio = 390f / 2282f;  // ≈ 0.175
+        float topRatio = 182f / 1080f;    // ≈ 0.169
+        float bottomRatio = 32f / 1080f;  // ≈ 0.030
+
+        // 根据当前屏幕尺寸计算实际边框位置
+        float leftBorder = screenWidth * leftRatio;
+        float rightBorder = screenWidth - (screenWidth * rightRatio);
+        float topBorder = screenHeight * topRatio;
+        float bottomBorder = screenHeight - (screenHeight * bottomRatio);
+
+        if (sTableFrameRect == null) {
+            sTableFrameRect = new RectF(leftBorder, topBorder, rightBorder, bottomBorder);
+        } else {
+            sTableFrameRect.set(leftBorder, topBorder, rightBorder, bottomBorder);
+        }
+
+        // 初始化画笔
+        if (mTableFramePaint == null) {
+            mTableFramePaint = new Paint();
+            mTableFramePaint.setColor(android.graphics.Color.RED);
+            mTableFramePaint.setStyle(Paint.Style.STROKE);
+            mTableFramePaint.setStrokeWidth(1);
+        }
     }
 
     public static void onDrawSelectedBall(Canvas canvas) {

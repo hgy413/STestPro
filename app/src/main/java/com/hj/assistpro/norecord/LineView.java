@@ -5,17 +5,21 @@ import static com.hj.assistpro.norecord.LineFragment.sChetoBall;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.PointF;
 import android.graphics.PorterDuff;
-import android.util.Log;
 import android.view.View;
 
 public class LineView extends View {
     private static final String TAG = "LineView";
+    private int mScreenWidth;
+    private int mScreenHeight;
 
     public LineView(Context context) {
         super(context);
+    }
+
+    public void setSize(int width, int height) {
+        mScreenWidth = width;
+        mScreenHeight = height;
     }
 
     @Override
@@ -37,7 +41,7 @@ public class LineView extends View {
 //                }
 //            }
 
-            DrawPro.onDraw(canvas);
+            DrawPro.onDraw(canvas, mScreenWidth, mScreenHeight);
         }
     }
 

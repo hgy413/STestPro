@@ -74,6 +74,7 @@ public class DrawPro {
     // Soccer Stars 力度衰减系统静态变量
     private static final int INITIAL_DEPTH = 12;  // 固定初始深度
     private static boolean sIsSupportCollisionLine = false;  // 默认启用撞边计算
+    private static boolean sHasTestedFixedAlgorithm = false;  // 控制测试只执行一次
 
     public static void onDraw(Canvas canvas, int screenWidth, int screenHeight, boolean isSupportCollisionLine) {
         // 当尺寸变化时才重新计算
@@ -137,6 +138,13 @@ public class DrawPro {
                     if (0 != sChetoBall.mTableInfo.mFlipped) {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
                     }
+                    
+                    // 一次性测试修复后的反射算法
+                    if (!sHasTestedFixedAlgorithm) {
+                        testFixedReflectionAlgorithm();
+                        sHasTestedFixedAlgorithm = true;
+                    }
+                    
                     // 模拟碰撞，初始 previousBallIndex 为 -1
                     simulateCollisions(canvas, i, x, y, (float) angle, 12, sChetoBall.selBallPaint, -1);
                 }
@@ -643,5 +651,23 @@ public class DrawPro {
             float endY = startY + direction.y * lineLength;
             canvas.drawLine(startX, startY, endX, endY, linePaint);
         }
+    }
+    
+    /**
+     * 测试修复后的反射算法（验证物理衰减方向）
+     */
+    private static void testFixedReflectionAlgorithm() {
+        Log.d(TAG, "=== 测试修复后的Soccer Stars反射算法 ===");
+        Log.d(TAG, "验证物理衰减方向：应该远离中轴，反射角变钝");
+        Log.d(TAG, "");
+        
+        // 测试45度入射的典型情况
+        SoccerStarsReflection.testForceEffects(45f);
+        
+        Log.d(TAG, "注意观察：");
+        Log.d(TAG, "• Ball A (力度0.6)：轻微偏移，接近理想反射");
+        Log.d(TAG, "• Ball B (力度0.4)：中等偏移，明显能量损失"); 
+        Log.d(TAG, "• Ball C (力度0.2)：大幅偏移，明显反射变钝");
+        Log.d(TAG, "========================================");
     }
 }

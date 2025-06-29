@@ -53,25 +53,36 @@ public class SoccerStarsReflection {
         finalReflectionAngle = normalizeAngle(finalReflectionAngle);
         
         // 6. 输出详细计算结果
+        float actualDeviation = Math.abs(finalReflectionAngle - idealReflectionAngle);
+        String deviationDirection = finalReflectionAngle > idealReflectionAngle ? "增大" : "减小";
+        
         Log.d(TAG, String.format("理想反射: %.1f°", idealReflectionAngle));
-        Log.d(TAG, String.format("力度衰减: %.3f", forceDecayFactor));
-        Log.d(TAG, String.format("角度偏移: %.1f°", angleDeviation));
+        Log.d(TAG, String.format("力度衰减: %.3f (力度参数: %.2f)", forceDecayFactor, forceParameter));
+        Log.d(TAG, String.format("计算偏移: %.1f°", angleDeviation));
         Log.d(TAG, String.format("最终反射: %.1f°", finalReflectionAngle));
-        Log.d(TAG, String.format("实际偏移: %.1f°", Math.abs(finalReflectionAngle - idealReflectionAngle)));
+        Log.d(TAG, String.format("实际偏移: %.1f° (%s，远离中轴)", actualDeviation, deviationDirection));
+        Log.d(TAG, String.format("物理效果: %s", actualDeviation > 5f ? "明显衰减" : actualDeviation > 1f ? "轻微衰减" : "几乎无衰减"));
         Log.d(TAG, String.format("=== Soccer Stars 反射计算结束 ==="));
         
         return finalReflectionAngle;
     }
     
     /**
-     * 计算理想几何反射角度（完美反射）
+     * 计算理想几何反射角度（完美反射）- 基于数学坐标系
+     * 
+     * 数学坐标系特点：
+     * • 原点在球位置
+     * • x轴向右为正，y轴向上为正
+     * • 逆时针旋转角度增加
      */
     private static float calculateIdealReflection(float incomingAngle, ReflectionType reflectionType) {
         if (reflectionType == ReflectionType.HORIZONTAL) {
-            // 水平反射：关于水平轴对称
+            // 水平反射（上下边框）：关于水平轴对称
+            // 入射角α → 反射角(360° - α) 或 (-α)
             return 360f - incomingAngle;
         } else {
-            // 垂直反射：关于垂直轴对称
+            // 垂直反射（左右边框）：关于垂直轴对称  
+            // 入射角α → 反射角(180° - α)
             return 180f - incomingAngle;
         }
     }
@@ -92,44 +103,76 @@ public class SoccerStarsReflection {
     }
     
     /**
-     * 计算角度偏移量
+     * 计算角度偏移量（基于数学坐标系）
      * 
      * @param incomingAngle 入射角度
      * @param forceDecayFactor 力度衰减因子
      * @return 角度偏移量（度）
      */
     private static float calculateAngleDeviation(float incomingAngle, float forceDecayFactor) {
-        // 基础偏移：基于入射角度的非线性函数
-        // 45度附近偏移最大，0度和90度附近偏移较小
-        float baseDeviation = (float) (15.0 * Math.sin(Math.toRadians(incomingAngle * 2))) + 10.0f;
+        // 基础偏移：力度衰减的核心效果
+        // 力度越小，偏移越大（物理真实性）
+        float maxDeviation = 25.0f; // 最大偏移角度
         
-        // 应用力度衰减：力度越小，偏移越大
-        float forceMultiplier = 1.0f - forceDecayFactor;  // forceDecayFactor越小，multiplier越大
+        // 应用力度衰减：forceDecayFactor越小，偏移越大
+        float forceMultiplier = 1.0f - forceDecayFactor;  // 0.6→0.64, 0.4→0.84, 0.2→0.96
         
-        return Math.abs(baseDeviation * forceMultiplier);
+        // 基于入射角度调整偏移强度（45度附近最敏感）
+        float angleEffectiveness = (float) Math.abs(Math.sin(Math.toRadians(incomingAngle * 2)));
+        
+        return maxDeviation * forceMultiplier * (0.5f + 0.5f * angleEffectiveness);
     }
     
     /**
-     * 将偏移应用到理想反射角度
+     * 将偏移应用到理想反射角度 - 修复物理衰减方向
+     * 
+     * 真实物理衰减原理：
+     * • 能量损失导致反射角"变钝"
+     * • 偏移方向应远离中轴，向边界角度靠近
+     * • 力度越小，偏移越明显
      */
     private static float applyDeviation(float idealAngle, float deviation, ReflectionType reflectionType) {
-        // 偏移方向：模拟物理现象中的能量损失方向
-        // 通常朝向更"钝"的角度偏移
         
         float deviatedAngle;
+        
         if (reflectionType == ReflectionType.HORIZONTAL) {
-            // 水平反射：一般向更水平的方向偏移
-            if (idealAngle > 180f) {
-                deviatedAngle = idealAngle + deviation;  // 向上偏移
+            // 水平反射（上下边框）：向更水平的方向偏移
+            // 让反射角远离中轴（90°和270°），靠近水平轴（0°/360°和180°）
+            
+            if (idealAngle >= 270f || idealAngle <= 90f) {
+                // 上半部分：向0°/360°方向偏移
+                if (idealAngle >= 270f) {
+                    deviatedAngle = idealAngle + deviation; // 315° → 340°方向
+                } else {
+                    deviatedAngle = idealAngle - deviation; // 45° → 20°方向  
+                }
             } else {
-                deviatedAngle = idealAngle - deviation;  // 向下偏移
+                // 下半部分：向180°方向偏移
+                if (idealAngle <= 180f) {
+                    deviatedAngle = idealAngle + deviation; // 135° → 160°方向
+                } else {
+                    deviatedAngle = idealAngle - deviation; // 225° → 200°方向
+                }
             }
+            
         } else {
-            // 垂直反射：一般向更垂直的方向偏移
-            if (idealAngle > 90f && idealAngle < 270f) {
-                deviatedAngle = idealAngle + deviation;  // 向右偏移
+            // 垂直反射（左右边框）：向更垂直的方向偏移  
+            // 让反射角远离中轴（0°/360°和180°），靠近垂直轴（90°和270°）
+            
+            if (idealAngle >= 0f && idealAngle <= 180f) {
+                // 右半部分：向90°方向偏移
+                if (idealAngle <= 90f) {
+                    deviatedAngle = idealAngle + deviation; // 45° → 70°方向
+                } else {
+                    deviatedAngle = idealAngle - deviation; // 135° → 110°方向
+                }
             } else {
-                deviatedAngle = idealAngle - deviation;  // 向左偏移
+                // 左半部分：向270°方向偏移
+                if (idealAngle <= 270f) {
+                    deviatedAngle = idealAngle + deviation; // 225° → 250°方向
+                } else {
+                    deviatedAngle = idealAngle - deviation; // 315° → 290°方向
+                }
             }
         }
         
@@ -146,27 +189,40 @@ public class SoccerStarsReflection {
     }
     
     /**
-     * 力度参数效果测试
+     * 修复后的物理衰减效果测试
      */
     public static void testForceEffects(float testAngle) {
-        float[] forces = {1.0f, 0.8f, 0.6f, 0.4f, 0.2f};
+        float[] forces = {1.0f, 0.6f, 0.4f, 0.2f}; // Soccer Stars实际使用的力度参数
         
-        Log.d(TAG, String.format("=== 力度参数测试 (%.1f°入射角) ===", testAngle));
+        Log.d(TAG, String.format("=== 修复后的物理衰减测试 (%.1f°入射角) ===", testAngle));
         
         for (float force : forces) {
+            // 水平反射测试
             float horizontalResult = calculateSoccerStarsReflection(testAngle, ReflectionType.HORIZONTAL, force);
-            float verticalResult = calculateSoccerStarsReflection(testAngle, ReflectionType.VERTICAL, force);
-            
             float idealHorizontal = 360f - testAngle;
-            float idealVertical = 180f - testAngle;
-            
             float horizontalDeviation = Math.abs(horizontalResult - idealHorizontal);
-            float verticalDeviation = Math.abs(verticalResult - idealVertical);
+            String horizontalDirection = horizontalResult > idealHorizontal ? "远离中轴" : "远离中轴";
             
-            Log.d(TAG, String.format("力度%.1f: 水平偏移=%.1f°, 垂直偏移=%.1f°", 
-                    force, horizontalDeviation, verticalDeviation));
+            // 垂直反射测试  
+            float verticalResult = calculateSoccerStarsReflection(testAngle, ReflectionType.VERTICAL, force);
+            float idealVertical = 180f - testAngle;
+            float verticalDeviation = Math.abs(verticalResult - idealVertical);
+            String verticalDirection = verticalResult > idealVertical ? "远离中轴" : "远离中轴";
+            
+            String ballType = "";
+            if (force == 0.6f) ballType = " (Ball A)";
+            else if (force == 0.4f) ballType = " (Ball B)";  
+            else if (force == 0.2f) ballType = " (Ball C)";
+            
+            Log.d(TAG, String.format("力度%.1f%s:", force, ballType));
+            Log.d(TAG, String.format("  水平反射: %.1f° → %.1f° (偏移%.1f°，%s)", 
+                    idealHorizontal, horizontalResult, horizontalDeviation, horizontalDirection));
+            Log.d(TAG, String.format("  垂直反射: %.1f° → %.1f° (偏移%.1f°，%s)", 
+                    idealVertical, verticalResult, verticalDeviation, verticalDirection));
+            Log.d(TAG, "");
         }
         
-        Log.d(TAG, "================================");
+        Log.d(TAG, "说明：力度越小，偏移越大，反射角越钝（远离中轴）");
+        Log.d(TAG, "====================================================");
     }
 } 

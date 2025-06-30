@@ -63,7 +63,7 @@ import android.util.Log;
  *    • 更深层次撞击 → 力度递减至 0.1 (极弱反射)
  */
 public class DrawPro {
-    private static final String TAG = "DrawPro";
+    //private static final String TAG = "DrawPro";
     private static int mScreenWidth;
     private static int mScreenHeight;
 
@@ -74,7 +74,6 @@ public class DrawPro {
     // Soccer Stars 力度衰减系统静态变量
     private static final int INITIAL_DEPTH = 12;  // 固定初始深度
     private static boolean sIsSupportCollisionLine = false;  // 默认启用撞边计算
-    private static boolean sHasTestedFixedAlgorithm = false;  // 控制测试只执行一次
 
     public static void onDraw(Canvas canvas, int screenWidth, int screenHeight, boolean isSupportCollisionLine) {
         // 当尺寸变化时才重新计算
@@ -137,12 +136,6 @@ public class DrawPro {
                     double angle = sChetoBall.mTableInfo.mAngle;
                     if (0 != sChetoBall.mTableInfo.mFlipped) {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
-                    }
-                    
-                    // 一次性测试修复后的反射算法
-                    if (!sHasTestedFixedAlgorithm) {
-                        testFixedReflectionAlgorithm();
-                        sHasTestedFixedAlgorithm = true;
                     }
                     
                     // 模拟碰撞，初始 previousBallIndex 为 -1
@@ -260,8 +253,8 @@ public class DrawPro {
                 break;
         }
         
-        Log.d(TAG, String.format("Soccer Stars 力度计算：初始深度=%d，当前深度=%d，撞击层级=%d，力度参数=%.2f", 
-                INITIAL_DEPTH, currentDepth, collisionLevel, forceParameter));
+//        Log.d(TAG, String.format("Soccer Stars 力度计算：初始深度=%d，当前深度=%d，撞击层级=%d，力度参数=%.2f",
+//                INITIAL_DEPTH, currentDepth, collisionLevel, forceParameter));
         
         return forceParameter;
     }
@@ -333,20 +326,20 @@ public class DrawPro {
         // 计算当前撞击层级
         int collisionLevel = INITIAL_DEPTH - currentDepth + 1;
         
-        Log.d(TAG, String.format("=== Soccer Stars 碰撞检测 ==="));
-        Log.d(TAG, String.format("球索引: %d, 前一个球: %d", currentBallIndex, previousBallIndex));
-        Log.d(TAG, String.format("运动角度: %.1f°", Math.toDegrees(angle)));
-        Log.d(TAG, String.format("撞击层级: %d (初始深度: %d, 当前深度: %d)", collisionLevel, INITIAL_DEPTH, currentDepth));
-        
-        // 根据层级预估力度
-        String ballType = "";
-        switch (collisionLevel) {
-            case 1: ballType = "Ball A (起始球)"; break;
-            case 2: ballType = "Ball B (一级撞击)"; break;
-            case 3: ballType = "Ball C (二级撞击)"; break;
-            default: ballType = "Ball " + (char)('A' + collisionLevel - 1) + " (深层撞击)"; break;
-        }
-        Log.d(TAG, String.format("当前球类型: %s", ballType));
+//        Log.d(TAG, String.format("=== Soccer Stars 碰撞检测 ==="));
+//        Log.d(TAG, String.format("球索引: %d, 前一个球: %d", currentBallIndex, previousBallIndex));
+//        Log.d(TAG, String.format("运动角度: %.1f°", Math.toDegrees(angle)));
+//        Log.d(TAG, String.format("撞击层级: %d (初始深度: %d, 当前深度: %d)", collisionLevel, INITIAL_DEPTH, currentDepth));
+//
+//        // 根据层级预估力度
+//        String ballType = "";
+//        switch (collisionLevel) {
+//            case 1: ballType = "Ball A (起始球)"; break;
+//            case 2: ballType = "Ball B (一级撞击)"; break;
+//            case 3: ballType = "Ball C (二级撞击)"; break;
+//            default: ballType = "Ball " + (char)('A' + collisionLevel - 1) + " (深层撞击)"; break;
+//        }
+//        Log.d(TAG, String.format("当前球类型: %s", ballType));
 
         // 先检测与其他球的碰撞（保留原有逻辑）
         for (int i = 0; i < sChetoBall.mBallCount; i++) {
@@ -398,7 +391,7 @@ public class DrawPro {
                             // 如果余弦值大于0，夹角小于90度，不符合物理规律
                             if (cosAngle > 0) {
                                 isValidCollision = false;
-                                Log.d(TAG, "无效碰撞：球" + i + "，A→B与B→C夹角小于90度，cos值=" + cosAngle);
+                                //Log.d(TAG, "无效碰撞：球" + i + "，A→B与B→C夹角小于90度，cos值=" + cosAngle);
                             }
                         }
 
@@ -412,9 +405,9 @@ public class DrawPro {
                                     i,
                                     false
                             );
-                            Log.d(TAG, "找到有效碰撞：球" + i + "，距离=" + distance + "，角度=" +
-                                    Math.toDegrees(bDirectionAngle) + "，碰撞点=(" +
-                                    collisionPoint.x + "," + collisionPoint.y + ")");
+//                            Log.d(TAG, "找到有效碰撞：球" + i + "，距离=" + distance + "，角度=" +
+//                                    Math.toDegrees(bDirectionAngle) + "，碰撞点=(" +
+//                                    collisionPoint.x + "," + collisionPoint.y + ")");
                         }
                     }
                 }
@@ -466,8 +459,8 @@ public class DrawPro {
                         float goalEndY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f + GOAL_RATIO/2);
                         isInGoalArea = collisionPoint.y >= goalStartY && collisionPoint.y <= goalEndY;
                         
-                        Log.d(TAG, String.format("右边框球网检查：Y范围[%.1f-%.1f]，碰撞点Y=%.1f，在球网=%b", 
-                            goalStartY, goalEndY, collisionPoint.y, isInGoalArea));
+//                        Log.d(TAG, String.format("右边框球网检查：Y范围[%.1f-%.1f]，碰撞点Y=%.1f，在球网=%b",
+//                            goalStartY, goalEndY, collisionPoint.y, isInGoalArea));
                         break;
                     case 2: // 下边框
                         isOnBorder = collisionPoint.x >= sTableFrameRect.left + ballRadius &&
@@ -482,8 +475,8 @@ public class DrawPro {
                         goalEndY = sTableFrameRect.top + (sTableFrameRect.bottom - sTableFrameRect.top) * (0.5f + GOAL_RATIO/2);
                         isInGoalArea = collisionPoint.y >= goalStartY && collisionPoint.y <= goalEndY;
                         
-                        Log.d(TAG, String.format("左边框球网检查：Y范围[%.1f-%.1f]，碰撞点Y=%.1f，在球网=%b", 
-                            goalStartY, goalEndY, collisionPoint.y, isInGoalArea));
+//                        Log.d(TAG, String.format("左边框球网检查：Y范围[%.1f-%.1f]，碰撞点Y=%.1f，在球网=%b",
+//                            goalStartY, goalEndY, collisionPoint.y, isInGoalArea));
                         break;
                 }
 
@@ -493,7 +486,7 @@ public class DrawPro {
                 // 因此需要忽略球网区域内的所有边框碰撞，继续寻找其他有效碰撞点
                 //
                 if (isInGoalArea) {
-                    Log.d(TAG, String.format("球%d 碰到球网区域 - 忽略此次碰撞，继续寻找其他碰撞点", currentBallIndex));
+                    //Log.d(TAG, String.format("球%d 碰到球网区域 - 忽略此次碰撞，继续寻找其他碰撞点", currentBallIndex));
                     continue; // 跳过此次碰撞，继续检查其他边框
                 }
 
@@ -553,9 +546,9 @@ public class DrawPro {
                     while (reflectedAngle >= 2 * Math.PI) reflectedAngle -= 2 * Math.PI;
 
                     // 6. 输出详细的反射计算日志
-                    Log.d(TAG, String.format("专业反射计算 - %s：入射角=%.1f°，反射角=%.1f°，类型=%s，距离=%.1f", 
-                            borderName, incomingAngleDegrees, reflectedAngleDegrees, 
-                            reflectionType.name(), minDistance));
+//                    Log.d(TAG, String.format("专业反射计算 - %s：入射角=%.1f°，反射角=%.1f°，类型=%s，距离=%.1f",
+//                            borderName, incomingAngleDegrees, reflectedAngleDegrees,
+//                            reflectionType.name(), minDistance));
 
                     nearestCollision = new CollisionInfo(
                         currentBallIndex,
@@ -565,26 +558,26 @@ public class DrawPro {
                         i
                     );
 
-                    Log.d(TAG, String.format("确认边框碰撞：%s，距离=%.1f，入射角=%.1f°，反射角=%.1f°，碰撞点=(%.1f,%.1f)", 
-                          borderName, minDistance, incomingAngleDegrees, reflectedAngleDegrees,
-                          collisionPoint.x, collisionPoint.y));
+//                    Log.d(TAG, String.format("确认边框碰撞：%s，距离=%.1f，入射角=%.1f°，反射角=%.1f°，碰撞点=(%.1f,%.1f)",
+//                          borderName, minDistance, incomingAngleDegrees, reflectedAngleDegrees,
+//                          collisionPoint.x, collisionPoint.y));
                 }
             }
         }
 
         // 最终日志输出
-        if (nearestCollision != null) {
-            if (nearestCollision.isBorderCollision) {
-                String[] sides = {"上", "右", "下", "左"};
-                Log.d(TAG, "最终选定碰撞：边框" + sides[nearestCollision.borderSide] +
-                      "，距离=" + minDistance + "，反射角=" + Math.toDegrees(nearestCollision.bDirectionAngle));
-            } else {
-                Log.d(TAG, "最终选定碰撞：球" + nearestCollision.hitBallIndex +
-                      "，距离=" + minDistance + "，角度=" + Math.toDegrees(nearestCollision.bDirectionAngle));
-            }
-        } else {
-            Log.d(TAG, "球" + currentBallIndex + "没有找到有效碰撞");
-        }
+//        if (nearestCollision != null) {
+//            if (nearestCollision.isBorderCollision) {
+//                String[] sides = {"上", "右", "下", "左"};
+//                Log.d(TAG, "最终选定碰撞：边框" + sides[nearestCollision.borderSide] +
+//                      "，距离=" + minDistance + "，反射角=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+//            } else {
+//                Log.d(TAG, "最终选定碰撞：球" + nearestCollision.hitBallIndex +
+//                      "，距离=" + minDistance + "，角度=" + Math.toDegrees(nearestCollision.bDirectionAngle));
+//            }
+//        } else {
+//            Log.d(TAG, "球" + currentBallIndex + "没有找到有效碰撞");
+//        }
 
         return nearestCollision;
     }
@@ -651,23 +644,5 @@ public class DrawPro {
             float endY = startY + direction.y * lineLength;
             canvas.drawLine(startX, startY, endX, endY, linePaint);
         }
-    }
-    
-    /**
-     * 测试修复后的反射算法（验证物理衰减方向）
-     */
-    private static void testFixedReflectionAlgorithm() {
-        Log.d(TAG, "=== 测试修复后的Soccer Stars反射算法 ===");
-        Log.d(TAG, "验证物理衰减方向：应该远离中轴，反射角变钝");
-        Log.d(TAG, "");
-        
-        // 测试45度入射的典型情况
-        SoccerStarsReflection.testForceEffects(45f);
-        
-        Log.d(TAG, "注意观察：");
-        Log.d(TAG, "• Ball A (力度0.6)：轻微偏移，接近理想反射");
-        Log.d(TAG, "• Ball B (力度0.4)：中等偏移，明显能量损失"); 
-        Log.d(TAG, "• Ball C (力度0.2)：大幅偏移，明显反射变钝");
-        Log.d(TAG, "========================================");
     }
 }

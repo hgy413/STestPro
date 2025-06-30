@@ -12,7 +12,7 @@ import android.util.Log;
  * 4. 易于调试：清晰的计算步骤和详细日志
  */
 public class SoccerStarsReflection {
-    private static final String TAG = "SoccerStarsReflection";
+    //private static final String TAG = "SoccerStarsReflection";
     
     // ===== Soccer Stars 专用反射类型枚举 =====
     public enum ReflectionType {
@@ -32,10 +32,10 @@ public class SoccerStarsReflection {
                                                       ReflectionType reflectionType, 
                                                       float forceParameter) {
         
-        Log.d(TAG, String.format("=== Soccer Stars 反射计算开始 ==="));
-        Log.d(TAG, String.format("入射角度: %.1f°", incomingAngleDegrees));
-        Log.d(TAG, String.format("反射类型: %s", reflectionType == ReflectionType.HORIZONTAL ? "水平反射" : "垂直反射"));
-        Log.d(TAG, String.format("力度参数: %.2f", forceParameter));
+//        Log.d(TAG, String.format("=== Soccer Stars 反射计算开始 ==="));
+//        Log.d(TAG, String.format("入射角度: %.1f°", incomingAngleDegrees));
+//        Log.d(TAG, String.format("反射类型: %s", reflectionType == ReflectionType.HORIZONTAL ? "水平反射" : "垂直反射"));
+//        Log.d(TAG, String.format("力度参数: %.2f", forceParameter));
         
         // 1. 计算理想几何反射角度
         float idealReflectionAngle = calculateIdealReflection(incomingAngleDegrees, reflectionType);
@@ -52,17 +52,17 @@ public class SoccerStarsReflection {
         // 5. 规范化角度
         finalReflectionAngle = normalizeAngle(finalReflectionAngle);
         
-        // 6. 输出详细计算结果
-        float actualDeviation = Math.abs(finalReflectionAngle - idealReflectionAngle);
-        String deviationDirection = finalReflectionAngle > idealReflectionAngle ? "增大" : "减小";
-        
-        Log.d(TAG, String.format("理想反射: %.1f°", idealReflectionAngle));
-        Log.d(TAG, String.format("力度衰减: %.3f (力度参数: %.2f)", forceDecayFactor, forceParameter));
-        Log.d(TAG, String.format("计算偏移: %.1f°", angleDeviation));
-        Log.d(TAG, String.format("最终反射: %.1f°", finalReflectionAngle));
-        Log.d(TAG, String.format("实际偏移: %.1f° (%s，远离中轴)", actualDeviation, deviationDirection));
-        Log.d(TAG, String.format("物理效果: %s", actualDeviation > 5f ? "明显衰减" : actualDeviation > 1f ? "轻微衰减" : "几乎无衰减"));
-        Log.d(TAG, String.format("=== Soccer Stars 反射计算结束 ==="));
+//        // 6. 输出详细计算结果
+//        float actualDeviation = Math.abs(finalReflectionAngle - idealReflectionAngle);
+//        String deviationDirection = finalReflectionAngle > idealReflectionAngle ? "增大" : "减小";
+//
+//        Log.d(TAG, String.format("理想反射: %.1f°", idealReflectionAngle));
+//        Log.d(TAG, String.format("力度衰减: %.3f (力度参数: %.2f)", forceDecayFactor, forceParameter));
+//        Log.d(TAG, String.format("计算偏移: %.1f°", angleDeviation));
+//        Log.d(TAG, String.format("最终反射: %.1f°", finalReflectionAngle));
+//        Log.d(TAG, String.format("实际偏移: %.1f° (%s，远离中轴)", actualDeviation, deviationDirection));
+//        Log.d(TAG, String.format("物理效果: %s", actualDeviation > 5f ? "明显衰减" : actualDeviation > 1f ? "轻微衰减" : "几乎无衰减"));
+//        Log.d(TAG, String.format("=== Soccer Stars 反射计算结束 ==="));
         
         return finalReflectionAngle;
     }
@@ -194,7 +194,7 @@ public class SoccerStarsReflection {
     public static void testForceEffects(float testAngle) {
         float[] forces = {1.0f, 0.6f, 0.4f, 0.2f}; // Soccer Stars实际使用的力度参数
         
-        Log.d(TAG, String.format("=== 修复后的物理衰减测试 (%.1f°入射角) ===", testAngle));
+//        Log.d(TAG, String.format("=== 修复后的物理衰减测试 (%.1f°入射角) ===", testAngle));
         
         for (float force : forces) {
             // 水平反射测试
@@ -209,20 +209,20 @@ public class SoccerStarsReflection {
             float verticalDeviation = Math.abs(verticalResult - idealVertical);
             String verticalDirection = verticalResult > idealVertical ? "远离中轴" : "远离中轴";
             
-            String ballType = "";
-            if (force == 0.6f) ballType = " (Ball A)";
-            else if (force == 0.4f) ballType = " (Ball B)";  
-            else if (force == 0.2f) ballType = " (Ball C)";
-            
-            Log.d(TAG, String.format("力度%.1f%s:", force, ballType));
-            Log.d(TAG, String.format("  水平反射: %.1f° → %.1f° (偏移%.1f°，%s)", 
-                    idealHorizontal, horizontalResult, horizontalDeviation, horizontalDirection));
-            Log.d(TAG, String.format("  垂直反射: %.1f° → %.1f° (偏移%.1f°，%s)", 
-                    idealVertical, verticalResult, verticalDeviation, verticalDirection));
-            Log.d(TAG, "");
+//            String ballType = "";
+//            if (force == 0.6f) ballType = " (Ball A)";
+//            else if (force == 0.4f) ballType = " (Ball B)";
+//            else if (force == 0.2f) ballType = " (Ball C)";
+//
+//            Log.d(TAG, String.format("力度%.1f%s:", force, ballType));
+//            Log.d(TAG, String.format("  水平反射: %.1f° → %.1f° (偏移%.1f°，%s)",
+//                    idealHorizontal, horizontalResult, horizontalDeviation, horizontalDirection));
+//            Log.d(TAG, String.format("  垂直反射: %.1f° → %.1f° (偏移%.1f°，%s)",
+//                    idealVertical, verticalResult, verticalDeviation, verticalDirection));
+//            Log.d(TAG, "");
         }
         
-        Log.d(TAG, "说明：力度越小，偏移越大，反射角越钝（远离中轴）");
-        Log.d(TAG, "====================================================");
+//        Log.d(TAG, "说明：力度越小，偏移越大，反射角越钝（远离中轴）");
+//        Log.d(TAG, "====================================================");
     }
 } 

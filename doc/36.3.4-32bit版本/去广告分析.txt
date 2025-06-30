@@ -1,0 +1,253 @@
+在展示广告时会调用 getClassFunc:param:e30f7fa8[adsManager_v], funOffset:interstitials, (IDA)funAddr:0xfcb9c8，
+先hook下，直接返回null试下，同时打印调用栈
+
+返回null会崩，调用栈如下：
+ backtrace:
+ #00 pc 00053787  /data/app/~~2kfSthjUVYJThhoX7otKJg==/com.abcd.soccer-vfXJ3wV2RqwqZ71O1vqchg==/lib/arm/libscpro.so (_Z13callstackDumpiPKcPPvj+00)
+ #01 pc 00053a5f  /data/app/~~2kfSthjUVYJThhoX7otKJg==/com.abcd.soccer-vfXJ3wV2RqwqZ71O1vqchg==/lib/arm/libscpro.so (_Z15callstackLogcatiPKc+00)
+ #02 pc 000691d7  /data/app/~~2kfSthjUVYJThhoX7otKJg==/com.abcd.soccer-vfXJ3wV2RqwqZ71O1vqchg==/lib/arm/libscpro.so (_Z17new_interstitialsmPPc+00)
+ #03 pc 00b58a3b  /data/app/~~z3K_sEY53gTcYBWY3TagCA==/com.miniclip.soccerstars-4k2sMn_mfsXQc2IQHW7tVg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ #04 pc 00cec17b  /data/app/~~z3K_sEY53gTcYBWY3TagCA==/com.miniclip.soccerstars-4k2sMn_mfsXQc2IQHW7tVg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ #05 pc 00b875cb  /data/app/~~z3K_sEY53gTcYBWY3TagCA==/com.miniclip.soccerstars-4k2sMn_mfsXQc2IQHW7tVg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+2025-06-30 09:55:15.690  2408-2615  STest_Lib               com...occer:platform.gameplugin.P00  E  handleEmptySignal:11
+
+
+.data:018BDB20 6E DC 6C 00                                   DCD aInterstitials_0    ; "_interstitials"
+.data:018BDB24 B2 11 72 00                                   DCD aUniquePtrAdsse     ; "{unique_ptr<AdsService, std::default_de"...
+.data:018BDB28 14                                            DCB 0x14
+
+ #03 pc 00b58a3b  /data/app/~~z3K_sEY53gTcYBWY3TagCA==/com.miniclip.soccerstars-4k2sMn_mfsXQc2IQHW7tVg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+调用栈看到：
+ v13 = getClassFunc(adbManager_v, of_interstitials);
+  v14 = ((int (__fastcall *)(int, char **))v13)(adbManager_v, of_interstitials);
+  if ( !(*(int (__fastcall **)(int, int))(*(_DWORD *)v14 + 0x30))(v14, 1) )
+  
+ 那么打印 
+  
+HOOK_DEF(u_long,  interstitials, u_long adsMananger_v, char** a2) {
+    RLOGE("interstitials:adsMananger_v:%08x, a2:%s", adsMananger_v, *a2);
+    //callstackLogcat(ANDROID_LOG_WARN, TAG);
+    u_long ret = orig_interstitials(adsMananger_v, a2);
+    // v14就是ret，打印函数偏移和调用结果
+    if (ret != 0) {
+        // 获取虚函数表指针
+        u_long vtable = *((u_long*)ret);
+        // 计算偏移0x30处的函数地址
+        u_long func_addr = *((u_long*)(vtable + 0x30));
+        // 计算相对于so基地址的偏移
+        u_long func_offset = func_addr - cheto->mCGF->mCGD->sobase;
+
+        RLOGE("interstitials: vtable+0x30 func_offset:%08x, func_addr:%08x", func_offset, func_addr);
+
+
+        // 正确的函数指针转换和调用
+        typedef int (*VTableFunc)(int, int);
+        VTableFunc func = (VTableFunc)func_addr;
+        int result = func(ret, 1);
+
+        RLOGE("interstitials: vtable+0x30 function call result: %d", result);
+        RLOGE("interstitials: condition (!result): %s", !result ? "true" : "false");
+    }
+
+    return ret;
+}
+
+日志如下：
+2025-06-30 10:07:44.683 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials:adsMananger_v:e2ce2498, a2:interstitials
+2025-06-30 10:07:44.683 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 func_offset:00fd0dc8, func_addr:cf2dcdc8
+2025-06-30 10:07:44.685 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 function call result: 1
+2025-06-30 10:07:44.685 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: condition (!result): false
+2025-06-30 10:07:46.171 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials:adsMananger_v:e2ce2498, a2:interstitials
+2025-06-30 10:07:46.171 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 func_offset:00fd0dc8, func_addr:cf2dcdc8
+2025-06-30 10:07:46.172 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 function call result: 1
+2025-06-30 10:07:46.172 11129-11457 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: condition (!result): false
+
+对应
+int __fastcall sub_FD0DC8(int a1, int a2)
+{
+  int v2; // r4
+
+  v2 = sub_FD0DE4(a1, a2);
+  return v2 & sub_FD1008();
+}
+
+int sub_FD1008()
+{
+  void *v0; // r0
+  int v1; // r0
+  int v2; // r6
+  int Global_Class_func; // r4
+  int (__fastcall *ClassFunc)(); // r0
+  int v5; // r4
+  int (__fastcall *v6)(); // r0
+
+  v0 = gameManager_test1();
+  v1 = sub_952760(v0, 1);
+  v2 = *(unsigned __int8 *)sub_8F3000(v1);
+  Global_Class_func = Get_Global_Class_func("UserInfo");
+  ClassFunc = getClassFunc(Global_Class_func, of_sharedUserInfo);
+  v5 = ((int (__fastcall *)(int, char **))ClassFunc)(Global_Class_func, of_sharedUserInfo);
+  v6 = getClassFunc(v5, of_isPayingCustomer);
+  return (v2 != 0) & (((int (__fastcall *)(int, char **))v6)(v5, of_isPayingCustomer) == 0);
+}
+我在想，是不是hook isPayingCustomer这个函数，直接返回true就会没广告
+HOOK_DEF(u_long,  interstitials, u_long adsMananger_v, char** a2) {
+    RLOGE("interstitials:adsMananger_v:%08x, a2:%s", adsMananger_v, *a2);
+    //callstackLogcat(ANDROID_LOG_WARN, TAG);
+    u_long ret = orig_interstitials(adsMananger_v, a2);
+    // v14就是ret，打印函数偏移和调用结果
+    if (ret != 0) {
+        // 获取虚函数表指针
+        u_long vtable = *((u_long*)ret);
+        // 计算偏移0x30处的函数地址
+        u_long func_addr = *((u_long*)(vtable + 0x30));
+        // 计算相对于so基地址的偏移
+        u_long func_offset = func_addr - cheto->mCGF->mCGD->sobase;
+
+        RLOGE("interstitials: vtable+0x30 func_offset:%08x, func_addr:%08x", func_offset, func_addr);
+
+
+        // 正确的函数指针转换和调用
+        typedef int (*VTableFunc)(int, int);
+        VTableFunc func = (VTableFunc)func_addr;
+        int result = func(ret, 1);
+
+        RLOGE("interstitials: vtable+0x30 function call result: %d", result);
+        RLOGE("interstitials: condition (!result): %s", !result ? "true" : "false");
+    }
+
+    return ret;
+}
+
+HOOK_DEF(bool, isPayingCustomer, u_long userInfo_v, char** a2) {
+    bool ret = orig_isPayingCustomer(userInfo_v, a2);
+    RLOGE("isPayingCustomer:userInfo_v:%08x, a2:%s, ret:%d", userInfo_v, *a2, ret);
+    return true; // 返回true，表示所有用户都是付费用户
+}
+的确没有广告了：
+2025-06-30 10:19:14.029 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  isPayingCustomer:userInfo_v:e20bb908, a2:isPayingCustomer, ret:0
+2025-06-30 10:19:14.487 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials:adsMananger_v:e2bb1c68, a2:interstitials
+2025-06-30 10:19:14.487 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 func_offset:00fcfcd8, func_addr:cf310cd8
+2025-06-30 10:19:14.487 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: vtable+0x30 function call result: 0
+2025-06-30 10:19:14.487 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  interstitials: condition (!result): true
+2025-06-30 10:19:45.558 18301-18600 STest_Lib               com...occer:platform.gameplugin.P00  E  isPayingCustomer:userInfo_v:e20bb908, a2:isPayingCustomer, ret:0
+
+再分析上面的函数
+sub_FD0DE4
+int __fastcall sub_FD0DE4(int interstitials_v, int a2)
+{
+  void *v2; // r0
+  int v3; // r0
+  int v4; // r6
+  int Global_Class_func; // r5
+  int (__fastcall *ClassFunc)(); // r0
+  int userInfo_v; // r5
+  int (__fastcall *v8)(); // r0
+  int v9; // r9
+  int v10; // r5
+  int (__fastcall *v11)(); // r0
+  int v12; // r7
+  int (__fastcall *v13)(); // r0
+  int v14; // r5
+  int v15; // r7
+  int (__fastcall *v16)(); // r0
+  int v17; // r4
+  int (__fastcall *v18)(); // r0
+  int v19; // r4
+  int v20; // r6
+  bool v21; // r9
+  unsigned __int8 v22; // r1
+  int result; // r0
+  int v24; // [sp+4h] [bp-3Ch]
+  int v25; // [sp+8h] [bp-38h]
+  unsigned int v28[3]; // [sp+14h] [bp-2Ch] BYREF
+
+  v2 = gameManager_test1();
+  v3 = sub_952760((int)v2, 1);
+  v4 = sub_8F3000(v3);
+  v25 = sub_145F9A0();
+  Global_Class_func = Get_Global_Class_func("UserInfo");
+  ClassFunc = getClassFunc(Global_Class_func, of_sharedUserInfo);
+  userInfo_v = ((int (__fastcall *)(int, char **))ClassFunc)(Global_Class_func, of_sharedUserInfo);
+  v8 = getClassFunc(userInfo_v, of_lastMatchWon);
+  v24 = ((int (__fastcall *)(int, char **))v8)(userInfo_v, of_lastMatchWon);
+  v9 = *(unsigned __int8 *)(v4 + 1);
+  v10 = Get_Global_Class_func("CounterManager");
+  v11 = getClassFunc(v10, of_sharedCounterManager);
+  v12 = ((int (__fastcall *)(int, char **))v11)(v10, of_sharedCounterManager);
+  sub_8E1B94(v28, "num_games_without_interstitials");
+  v13 = getClassFunc(v12, of_checkCounter_shouldUpdate);
+  v14 = ((int (__fastcall *)(int, char **, unsigned int *, int))v13)(v12, of_checkCounter_shouldUpdate, v28, a2);
+  if ( (v28[0] & 1) != 0 )
+    sub_165D982(v28[2]);
+  v15 = Get_Global_Class_func("UserInfo");
+  v16 = getClassFunc(v15, of_sharedUserInfo);
+  v17 = ((int (__fastcall *)(int, char **))v16)(v15, of_sharedUserInfo);
+  v18 = getClassFunc(v17, of_localSessionCount);
+  v19 = ((int (__fastcall *)(int, char **))v18)(v17, of_localSessionCount);
+  v20 = *(_DWORD *)(v4 + 4);
+  v21 = v9 != 0;
+  v22 = sub_FD109C(interstitials_v);
+  result = 0;
+  if ( v25 && (v24 != 0 || !v21) && (unsigned int)(v14 - 5) >= 0xFFFFFFFE )
+    return (v19 > v20) & v22;
+  return result;
+}
+
+返回值为 0 的条件分析
+情况 1：条件不满足，直接返回 0
+条件 v25 && (v24 != 0 || !v21) && (unsigned int)(v14 - 5) >= 0xFFFFFFFE 是三个子条件的逻辑与。只要其中一个子条件为假，函数就返回 0。让我们逐一分析：
+
+子条件 1：v25
+v25 由 sub_145F9A0() 返回。
+如果 v25 == 0，条件不满足，返回 0。
+子条件 2：(v24 != 0 || !v21)
+v24 由 v8(userInfo_v, of_lastMatchWon) 返回，其中 v8 是通过 getClassFunc(userInfo_v, of_lastMatchWon) 获取的函数指针。
+v21 = v9 != 0，而 v9 = *(unsigned __int8 *)(v4 + 1)，v4 来自 sub_8F3000()。
+(v24 != 0 || !v21) 为假的唯一情况是：
+v24 == 0 且 !v21 == false。
+即 v24 == 0 且 v21 == true。
+即 v24 == 0 且 v9 != 0。
+如果 v24 == 0 且 v9 != 0，条件不满足，返回 0。
+子条件 3：(unsigned int)(v14 - 5) >= 0xFFFFFFFE
+v14 由 v13(v12, of_checkCounter_shouldUpdate, v28, a2) 返回，其中 v13 是通过 getClassFunc(v12, of_checkCounter_shouldUpdate) 获取的函数指针。
+表达式 (unsigned int)(v14 - 5) >= 0xFFFFFFFE 表示 v14 - 5 作为无符号整数大于等于 0xFFFFFFFE（即 -2）。
+如果 v14 < 3（因为 2 - 5 = -3 < -2，而 3 - 5 = -2 ≥ -2），则条件不满足，返回 0。
+小结：以下任一情况可使函数返回 0：
+
+sub_145F9A0() 返回 0。
+v8() 返回 0 且 *(unsigned __int8 *)(v4 + 1) 不为 0。
+v13() 返回小于 3 的值。
+情况 2：条件满足，但返回值仍为 0
+如果条件 v25 && (v24 != 0 || !v21) && (unsigned int)(v14 - 5) >= 0xFFFFFFFE 满足，则返回 (v19 > v20) & v22。要使结果为 0，需要：
+
+表达式 (v19 > v20) & v22
+v19 由 v18(v17, of_localSessionCount) 返回，其中 v18 是通过 getClassFunc(v17, of_localSessionCount) 获取的函数指针。
+v20 = *(_DWORD *)(v4 + 4)，v4 来自 sub_8F3000()。
+v22 由 sub_FD109C(interstitials_v) 返回。
+按位与操作结果为 0 的条件：
+v19 <= v20（v19 > v20 为假，结果为 0）。
+或 v22 == 0。
+条件满足的要求：
+
+v25 != 0（sub_145F9A0() 返回非 0）。
+v24 != 0 或 !v21 == true（即 v9 == 0）。
+v14 >= 3。
+小结：在条件满足时，函数返回 0 需要：
+
+v18() 返回的值 v19 不大于 v20。
+或 sub_FD109C() 返回 0
+
+最终答案
+为了使 sub_FD0DE4 返回 0，可能需要以下函数返回特定值：
+
+sub_145F9A0() 返回 0：直接导致条件不满足。
+v8()（of_lastMatchWon）返回 0，且 sub_8F3000() 使得 *(unsigned __int8 *)(v4 + 1) 不为 0：条件不满足。
+v13()（of_checkCounter_shouldUpdate）返回小于 3：条件不满足。
+v18()（of_localSessionCount）返回的值不大于 v20（v20 由 sub_8F3000() 提供）：条件满足时返回 0。
+sub_FD109C() 返回 0：条件满足时返回 0。
+
+
+试试hook localSessionCount,本地会话次数
+
+

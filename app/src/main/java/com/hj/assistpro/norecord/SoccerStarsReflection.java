@@ -187,42 +187,4 @@ public class SoccerStarsReflection {
         while (angle >= 360f) angle -= 360f;
         return angle;
     }
-    
-    /**
-     * 修复后的物理衰减效果测试
-     */
-    public static void testForceEffects(float testAngle) {
-        float[] forces = {1.0f, 0.6f, 0.4f, 0.2f}; // Soccer Stars实际使用的力度参数
-        
-//        Log.d(TAG, String.format("=== 修复后的物理衰减测试 (%.1f°入射角) ===", testAngle));
-        
-        for (float force : forces) {
-            // 水平反射测试
-            float horizontalResult = calculateSoccerStarsReflection(testAngle, ReflectionType.HORIZONTAL, force);
-            float idealHorizontal = 360f - testAngle;
-            float horizontalDeviation = Math.abs(horizontalResult - idealHorizontal);
-            String horizontalDirection = horizontalResult > idealHorizontal ? "远离中轴" : "远离中轴";
-            
-            // 垂直反射测试  
-            float verticalResult = calculateSoccerStarsReflection(testAngle, ReflectionType.VERTICAL, force);
-            float idealVertical = 180f - testAngle;
-            float verticalDeviation = Math.abs(verticalResult - idealVertical);
-            String verticalDirection = verticalResult > idealVertical ? "远离中轴" : "远离中轴";
-            
-//            String ballType = "";
-//            if (force == 0.6f) ballType = " (Ball A)";
-//            else if (force == 0.4f) ballType = " (Ball B)";
-//            else if (force == 0.2f) ballType = " (Ball C)";
-//
-//            Log.d(TAG, String.format("力度%.1f%s:", force, ballType));
-//            Log.d(TAG, String.format("  水平反射: %.1f° → %.1f° (偏移%.1f°，%s)",
-//                    idealHorizontal, horizontalResult, horizontalDeviation, horizontalDirection));
-//            Log.d(TAG, String.format("  垂直反射: %.1f° → %.1f° (偏移%.1f°，%s)",
-//                    idealVertical, verticalResult, verticalDeviation, verticalDirection));
-//            Log.d(TAG, "");
-        }
-        
-//        Log.d(TAG, "说明：力度越小，偏移越大，反射角越钝（远离中轴）");
-//        Log.d(TAG, "====================================================");
-    }
 } 

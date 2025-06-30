@@ -7,13 +7,16 @@ chetoDebug::chetoDebug(chetoCalc *calc) {
     mCALC = calc;
     mPVR = new chetoDebugProcessVisualsRequired(this);
     mAngle = new chetoDebugAngle(this);
+    mAds = new chetoDebugAds(this);
 }
 
 chetoDebug::~chetoDebug() {
     delete mPVR;
     delete mAngle;
+    delete mAds;
     mPVR = nullptr;
     mAngle = nullptr;
+    mAds = nullptr;
 }
 
 
@@ -86,4 +89,5 @@ void chetoDebug::hookSys() {
 
     mPVR->hook();
     mAngle->hook();
+    mAds->hook();
 }

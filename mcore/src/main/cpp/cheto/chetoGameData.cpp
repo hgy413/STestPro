@@ -22,6 +22,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     gameManager_add_off = 0x1A1D350; // sharedGameplayManager
     menuManager_add_off = 0x1A31FEC; // sharedMenuManager
     adsManager_add_off = 0x1A5CF0C;  // sharedAdsManager
+    userInfo_add_off = 0x1A59E60;    // sharedUserInfo
 
     getGlobalClass_fun_off = 0x11A4FE4;
     getClassFunc_fun_off = 0x11A6808;

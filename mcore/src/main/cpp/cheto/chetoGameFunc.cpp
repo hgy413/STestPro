@@ -27,6 +27,10 @@ u_long chetoGameFunc::adsManager() {
     return mGP->mAdsManager;
 }
 
+u_long chetoGameFunc::userInfo() {
+    return mGP->mUserInfo;
+}
+
 u_long chetoGameFunc::stateManager() {
     return mGP->mStateManager;
 }

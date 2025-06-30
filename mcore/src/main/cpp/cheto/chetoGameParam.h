@@ -19,6 +19,7 @@ private:
     u_long gameManager();
     u_long menuManager();
     u_long adsManager();
+    u_long userInfo();
     u_long stateManager();
     u_long table();
     u_long soccerControls(); //它会在table真正开始时才会创建，吹哨子的时候
@@ -36,6 +37,7 @@ public:
     u_long mGameManager = 0;
     u_long mMenuManager = 0;
     u_long mAdsManager = 0;
+    u_long mUserInfo = 0; // 用户信息
     u_long mStateManager = 0;
 
 public:

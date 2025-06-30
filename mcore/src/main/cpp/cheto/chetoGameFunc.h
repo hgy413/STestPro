@@ -14,6 +14,7 @@ public:
     u_long gameManager();
     u_long menuManager();
     u_long adsManager();
+    u_long userInfo();
     u_long stateManager();
 
     // menu

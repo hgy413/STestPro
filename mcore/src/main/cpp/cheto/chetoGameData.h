@@ -17,6 +17,7 @@ public:
     u_long gameManager_add_off = 0;
     u_long menuManager_add_off = 0;
     u_long adsManager_add_off = 0;
+    u_long userInfo_add_off = 0;
 
     u_long getGlobalClass_fun_off = 0;
     u_long getClassFunc_fun_off = 0;

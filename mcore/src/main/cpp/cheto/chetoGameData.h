@@ -33,6 +33,9 @@ public:
     // pad
     u_long key_add_off = 0;
 
+    // UserInfo
+    u_long UserInfo_mIsPayingCustomer_off = 0; // mIsPayingCustomer
+
     // SoccerControls
     u_long SoccerControls_virtualPowerCenter_off = 0; // virtualPowerCenter
     u_long SoccerControls_virtualPowerPoint_off = 0; // virtualPowerPoint

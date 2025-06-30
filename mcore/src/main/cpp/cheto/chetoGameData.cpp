@@ -53,6 +53,9 @@ int *sub_133F2F4()
      * */
     key_add_off = 0x1A7F3F4;
 
+    // UserInfo
+    UserInfo_mIsPayingCustomer_off = 0x100; // mIsPayingCustomer
+
     // SoccerControls
     SoccerControls_virtualPowerCenter_off = 0x290;
     SoccerControls_virtualPowerPoint_off = 0x2B0;

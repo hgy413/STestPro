@@ -25,6 +25,7 @@ private:
     u_long soccerControls(); //它会在table真正开始时才会创建，吹哨子的时候
     bool isInGame(int menuStateId);
     bool isTableMode(); // 是否是平板模式
+    bool isPayingCustomer(); // 是否是付费用户
     double getCurrentSecond();
 
 public:
@@ -39,6 +40,7 @@ public:
     u_long mAdsManager = 0;
     u_long mUserInfo = 0; // 用户信息
     u_long mStateManager = 0;
+    bool mIsPayingCustomer = false; // 记录起始是否是付费用户，因为我们去广告可能改变这个值
 
 public:
     u_long mTable = 0;

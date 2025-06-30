@@ -18,12 +18,12 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
 }
 
 u_long chetoCueProperty::getGameState(chetoCalc* CALC, chetoGameFunc* CGF) {
-    chetoGameData *CGD = CALC->mCGF->mCGD;
     chetoGameParam* mGP = CALC->mGP;
     int menuStateId = CGF->getMenuStateId();
     if (0 == menuStateId) { // 目前还没有发现menuStateId为0的
         return 2;
     }
+    CGF->setIsPayingCustomer(true); // 设置为付费用户，避免广告
     mGP->initParam(menuStateId);
     if (!mGP->mIsInGame) {
         return 2;

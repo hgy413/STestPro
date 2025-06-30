@@ -46,6 +46,14 @@ int chetoGameFunc::getMenuStateId() {
     return 0; // 从 onBackButtonPressed_sub的switch来看，没有为0的处理
 }
 
+void chetoGameFunc::setIsPayingCustomer(bool isPayingCustomer) {
+    u_long userInfo_v = userInfo();
+    safe_read(bool, cur_isPayingCustomer_v, userInfo_v, mCGD->UserInfo_mIsPayingCustomer_off);
+    if (isValidPtr(userInfo_v) && cur_isPayingCustomer_v != isPayingCustomer) {
+        *(bool *) (userInfo_v + mCGD->UserInfo_mIsPayingCustomer_off) = isPayingCustomer;
+    }
+}
+
 u_long chetoGameFunc::table() {
     return mGP->mTable; // 直接从mGP中获取
 }

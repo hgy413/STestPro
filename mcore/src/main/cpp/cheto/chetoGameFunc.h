@@ -20,6 +20,9 @@ public:
     // menu
     int getMenuStateId();
 
+    // userInfo
+    void setIsPayingCustomer(bool isPayingCustomer);
+
     // table
     u_long table();
     u_long soccerControls();

@@ -14,6 +14,7 @@ bool chetoGameParam::initParamGlobal() {
         mMainManager = mainManager();
         mGameManager = gameManager();
         mMenuManager = menuManager();
+        mAdsManager = adsManager();
         mStateManager = stateManager();
         mIsTableMode = isTableMode(); // 是否是平板模式
 
@@ -25,11 +26,13 @@ bool chetoGameParam::initParamGlobal() {
                   "mMainManager:%p\n"
                   "mGameManager:%p\n"
                   "mMenuManager:%p\n"
+                  "mAdsManager:%p\n"
                   "mStateManager:%p\n"
                   "mIsTableMode:%d\n",
                   mMainManager,
                   mGameManager,
                   mMenuManager,
+                  mAdsManager,
                   mStateManager,
                   mIsTableMode);
         }
@@ -125,6 +128,19 @@ u_long chetoGameParam::menuManager() {
     if (mCGD->menuManager_add_off) {
         safe_read(u_long, menuManager_v, mCGD->sobase, mCGD->menuManager_add_off)
         return menuManager_v;
+    }
+
+    return 0;
+}
+
+u_long chetoGameParam::adsManager() {
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+
+    if (mCGD->adsManager_add_off) {
+        safe_read(u_long, adsManager_v, mCGD->sobase, mCGD->adsManager_add_off)
+        return adsManager_v;
     }
 
     return 0;

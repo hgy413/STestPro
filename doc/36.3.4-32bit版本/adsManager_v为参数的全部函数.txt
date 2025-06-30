@@ -1,0 +1,32 @@
+2025-06-30 09:25:37.489 22865-23087 STest_Lib               com...occer:platform.gameplugin.P00  E  new_nativeLoad: /data/app/~~WngXiuTvg8lyk9mv2gSaOw==/com.google.android.webview-q0YWmgKieKLGM8OatA04og==/base.apk!/lib/armeabi-v7a/libmonochrome_64.so
+2025-06-30 09:25:37.530 22865-23087 STest_Lib               com...occer:platform.gameplugin.P00  E  new_nativeLoad: /system/lib/libwebviewchromium_plat_support.so
+2025-06-30 09:25:41.360 22865-22954 STest_Lib               com...occer:platform.gameplugin.P00  E  initParamGlobal:
+                                                                                                    mMainManager:0xe3de7508
+                                                                                                    mGameManager:0xa8a0e008
+                                                                                                    mMenuManager:0xe6c31c08
+                                                                                                    mAdsManager:0xe30f7fa8
+                                                                                                    mStateManager:0xe2b99ed8
+                                                                                                    mIsTableMode:0
+2025-06-30 09:25:46.933 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:start, (IDA)funAddr:0xfcaca0
+2025-06-30 09:25:46.941 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:configureAppLovinProvider:useInterstitials:, (IDA)funAddr:0xfcb7ec
+2025-06-30 09:25:48.511 22865-23228 STest_Lib               com...occer:platform.gameplugin.P00  E  new_nativeLoad: libmedia_jni.so
+2025-06-30 09:25:51.670 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:adsRewardTokenReceived:, (IDA)funAddr:0xfcc9b4
+2025-06-30 09:25:52.026 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:showVideoAdsIcentivise, (IDA)funAddr:0xfcc2b0
+2025-06-30 09:26:02.013 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:setWatchThroughAdsManager:, (IDA)funAddr:0xfccf0c
+2025-06-30 09:26:24.464 22865-22954 STest_Lib               com...occer:platform.gameplugin.P00  E  initGameParam:1
+                                                                                                    mTable:0x6e41a088
+                                                                                                    mSoccerControls:0xa828dd08
+                                                                                                    mTeam1:0xa84a6438
+                                                                                                    mTeam2:0xa84a6768
+                                                                                                    mFlipped:0
+2025-06-30 09:26:24.464 22865-22954 STest_Lib               com...occer:platform.gameplugin.P00  E  游戏开始，记录进入时间: 1751246784.464283
+2025-06-30 09:28:33.668 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:wonGame, (IDA)funAddr:0xfcc414
+2025-06-30 09:28:38.500 22865-22954 STest_Lib               com...occer:platform.gameplugin.P00  E  游戏退出，重置进入时间
+2025-06-30 09:28:38.500 22865-22954 STest_Lib               com...occer:platform.gameplugin.P00  E  initGameParam:0
+                                                                                                    mTable:0x0
+                                                                                                    mSoccerControls:0x0
+                                                                                                    mTeam1:0x0
+                                                                                                    mTeam2:0x0
+                                                                                                    mFlipped:0
+2025-06-30 09:28:51.664 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:interstitials, (IDA)funAddr:0xfcb9c8
+2025-06-30 09:28:54.100 22865-22963 STest_Lib               com...occer:platform.gameplugin.P00  E  getClassFunc:param:e30f7fa8[adsManager_v], funOffset:willResignActive, (IDA)funAddr:0xfcb2f8

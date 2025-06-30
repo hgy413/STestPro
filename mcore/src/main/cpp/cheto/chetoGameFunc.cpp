@@ -23,6 +23,10 @@ u_long chetoGameFunc::menuManager() {
     return mGP->mMenuManager;
 }
 
+u_long chetoGameFunc::adsManager() {
+    return mGP->mAdsManager;
+}
+
 u_long chetoGameFunc::stateManager() {
     return mGP->mStateManager;
 }

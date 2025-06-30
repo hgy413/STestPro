@@ -33,6 +33,7 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
         u_long mainManager_v = cheto->mCGF->mainManager();
         u_long gameManager_v = cheto->mCGF->gameManager();
         u_long menuManager_v = cheto->mCGF->menuManager();
+        u_long adsManager_v = cheto->mCGF->adsManager();
         u_long stateManager_v = cheto->mCGF->stateManager();
         u_long table_v = cheto->mCGF->table();
         u_long soccerControls_v = cheto->mCGF->soccerControls();
@@ -43,6 +44,8 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
             RLOGE("getClassFunc:param:%08x[gameManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (menuManager_v != 0 && param == menuManager_v) {
             RLOGE("getClassFunc:param:%08x[menuManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
+        } else if (adsManager_v != 0 && param == adsManager_v) {
+            RLOGE("getClassFunc:param:%08x[adsManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (stateManager_v != 0 && param == stateManager_v) {
             RLOGE("getClassFunc:param:%08x[stateManager_v], funOffset:%s, (IDA)funAddr:%p", param, strFunName.c_str(), realAddr);
         } else if (table_v != 0 && param == table_v) {

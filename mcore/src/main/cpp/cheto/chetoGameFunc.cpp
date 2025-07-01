@@ -370,7 +370,7 @@ u_long chetoGameFunc::cc_objectAtIndex(u_long a1, int index) {
         if (count > index) {// count
             // return *(u_long *)(*(u_long *)(a1 + 3 * sizeof(u_long)) + 4 * index);
             safe_read(u_long, base_addr, a1, 3 * sizeof(u_long));
-            safe_read(u_long, result, base_addr, 4 * index);
+            safe_read(u_long, result, base_addr, sizeof(u_long) * index);
             return result;
         }
     }

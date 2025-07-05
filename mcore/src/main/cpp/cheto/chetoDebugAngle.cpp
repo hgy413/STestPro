@@ -43,7 +43,7 @@ HOOK_DEF(double, getPower, u_long soccerControls_v, char** a2) {
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
 
-    return ret; // 如果这里改值，会锁死拉杆方向
+    return ret;  // 如果这里改值，效果上看不出，但放开后，力量一定是满的
 }
 
 HOOK_DEF(bool, hasEnoughPower, u_long soccerControls_v) {
@@ -72,7 +72,7 @@ HOOK_DEF(double, getControlsPower, u_long gameManager_v, char** a2) {
         RLOGE("getControlsPower:ret:%.15f,my_ret:%.15f,%.15f,%d",
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
-    return ret; // 如果这里改值，不会锁死拉杆方向，但放开后，一定会向着改的值方向移动
+    return ret; // 如果这里改值，效果上看不出，但放开后，力量一定是满的
 }
 
 chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {

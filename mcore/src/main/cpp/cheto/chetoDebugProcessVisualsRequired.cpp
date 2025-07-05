@@ -11,6 +11,29 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
     
     u_long table_v = cheto->mCGF->table();
     //RLOGE("process_visualsRequired:table:%08x[%08x], oneLoopTime:%f, isSpin:%d", table, table_v, oneLoopTime, isSpin);
+    // process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，
+    // 所以mSelectedBall会为null，你只能通过遍历打印velocity，你会发现第一次进来时，process_visualsRequired 和 takeActualShot_angle_spin_playSound设置的velocity相同
+//    chetoGameFunc* CGF = cheto->mCGF;
+//    u_long balls_v = CGF->balls();
+//    u_long v20[16] = {0};
+//    u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
+//    if (count) {
+//        do {
+//            for (int i = 0; i < count; ++i) {
+//                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+//                if (!isValidPtr(ball)) {
+//                    return false;
+//                }
+//                safe_read(double, velocityX, ball, cheto->mCGF->mCGD->Ball_velocity_off);
+//                safe_read(double, velocityY, ball, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+//                if (velocityX != 0 || velocityY != 0) {
+//                    RLOGE("process_visualsRequired:ball:%08x, velocity:{%f--%f}", ball, velocityX, velocityY);
+//                }
+//            }
+//            count = CGF->countByEnumeratingWithState(balls_v, v20);
+//        } while (count);
+//    }
+
     bool ret = orig_process_visualsRequired(table, oneLoopTime, isSpin);
     //RLOGE("process_visualsRequired ret:%d", ret);
     

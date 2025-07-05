@@ -81,15 +81,15 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
           table_v, power, angle, spin0, spin1, isPlaySound);
     u_long mSelectedBall = cheto->mCGF->cc_selectedBall();
     // 打印来看，这里velocity为0
-    double *velocity = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
-    RLOGE("takeActualShot_angle_spin_playSound bef:mSelectedBall:%08x, velocity:{%f--%f}",
-          mSelectedBall, velocity[0], velocity[1]);
+//    safe_read(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
+//    safe_read(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+//    RLOGE("takeActualShot_angle_spin_playSound bef:mSelectedBall:%08x, velocity:{%f--%f}",mSelectedBall, velocityX, velocityY);
     orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
 
     // 打印来看，这里velocity有值了
-    double *velocity_aft = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
-    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",
-          mSelectedBall, velocity_aft[0], velocity_aft[1]);
+//    safe_readex(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
+//    safe_readex(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+//    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",mSelectedBall, velocityX, velocityY);
 }
 
 chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {

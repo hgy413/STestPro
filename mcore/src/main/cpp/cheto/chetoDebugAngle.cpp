@@ -75,6 +75,23 @@ HOOK_DEF(double, getControlsPower, u_long gameManager_v, char** a2) {
     return ret; // 如果这里改值，效果上看不出，但放开后，力量一定是满的
 }
 
+HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, double power,
+         double angle, double spin0, double spin1, bool isPlaySound) {
+    RLOGE("takeActualShot_angle_spin_playSound:table_v:%08x, power:%f, angle:%f, spin:{%f--%f}, isPlaySound:%d",
+          table_v, power, angle, spin0, spin1, isPlaySound);
+    u_long mSelectedBall = cheto->mCGF->cc_selectedBall();
+    // 打印来看，这里velocity为0
+    double *velocity = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
+    RLOGE("takeActualShot_angle_spin_playSound bef:mSelectedBall:%08x, velocity:{%f--%f}",
+          mSelectedBall, velocity[0], velocity[1]);
+    orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
+
+    // 打印来看，这里velocity有值了
+    double *velocity_aft = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
+    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",
+          mSelectedBall, velocity_aft[0], velocity_aft[1]);
+}
+
 chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -88,6 +105,7 @@ u_long getPower_off = 0;
 u_long hasEnoughPower_off = 0;
 u_long getControlsAngle_off = 0;
 u_long getControlsPower_off = 0;
+u_long takeActualShot_angle_spin_playSound = 0;
 void chetoDebugAngle::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -98,6 +116,7 @@ void chetoDebugAngle::hook() const {
         hasEnoughPower_off = 0xe9aa10;
         getControlsAngle_off = 0xa2730c;
         getControlsPower_off = 0xa273a4;
+        takeActualShot_angle_spin_playSound = 0xf2f6dc;
     }
 
     // hook
@@ -142,5 +161,11 @@ void chetoDebugAngle::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + getControlsPower_off),
                                   (void *) new_getControlsPower,
                                   (void **) &orig_getControlsPower);
+    }
+
+    if (takeActualShot_angle_spin_playSound) {
+        shadowhook_hook_func_addr((void *) (sobase + takeActualShot_angle_spin_playSound),
+                                  (void *) new_takeActualShot_angle_spin_playSound,
+                                  (void **) &orig_takeActualShot_angle_spin_playSound);
     }
 }

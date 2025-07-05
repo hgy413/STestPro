@@ -506,3 +506,11 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
 //          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }
 
+u_long chetoGameFunc::cc_selectedBall() {
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return 0;
+    }
+    safe_read(u_long, mSelectedBall, table_v, cheto->mCGF->mCGD->Table_mSelectedBall_off);
+    return mSelectedBall;
+}

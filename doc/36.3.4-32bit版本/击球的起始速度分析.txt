@@ -1,0 +1,63 @@
+8球：
+球杆数据：
+ u_long cueId = CGF->selectedCueId();
+ CGF->getCueStatsWithBonus(cueData, sharedUserInfo_v, cueId); 
+ 看起来是sharedUserInfo的函数
+ 
+ 
+ 
+ 
+ 
+ carrom:
+ int __fastcall firstSetCueProperty(int tableLogic_v, int index, double power, double angle)
+ 来自于 takeShot_power_angle_
+ 
+ 
+ 
+ 
+soccer:
+ 猜：
+int __fastcall selectedTeam(int sharedUserInfo_v)
+ 
+ 猜：
+void __fastcall takeActualShot_angle_spin_playSound_(
+        u_long table_v,
+        char **a2,
+        double power,
+        double angle,
+        double spin0,
+        double spin1,
+        bool isPlaySound)
+
+hook试一下
+ #00 pc 00053ee7  /data/app/~~QKo7gGD0X1Au41lkLebMFQ==/com.abcd.soccer-wBCBL_0xDdn-OzaKQWvh4w==/lib/arm/libscpro.so (_Z13callstackDumpiPKcPPvj+00)
+ #01 pc 000541bf  /data/app/~~QKo7gGD0X1Au41lkLebMFQ==/com.abcd.soccer-wBCBL_0xDdn-OzaKQWvh4w==/lib/arm/libscpro.so (_Z15callstackLogcatiPKc+00)
+ #02 pc 0006b47f  /data/app/~~QKo7gGD0X1Au41lkLebMFQ==/com.abcd.soccer-wBCBL_0xDdn-OzaKQWvh4w==/lib/arm/libscpro.so (_Z33new_takeShot_angle_spin_playSoundmddPdb+00)
+ #03 pc 009c6527  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ #04 pc 009c49ab  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ #05 pc 00a287df  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ 
+HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, double power,
+         double angle, double spin0, double spin1, bool isPlaySound) {
+    RLOGE("takeActualShot_angle_spin_playSound:table_v:%08x, power:%f, angle:%f, spin:{%f--%f}, isPlaySound:%d",
+          table_v, power, angle, spin0, spin1, isPlaySound);
+    u_long mSelectedBall = cheto->mCGF->cc_selectedBall();
+    // 打印来看，这里velocity为0
+    double *velocity = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
+    RLOGE("takeActualShot_angle_spin_playSound bef:mSelectedBall:%08x, velocity:{%f--%f}",
+          mSelectedBall, velocity[0], velocity[1]);
+    orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
+
+    // 打印来看，这里velocity有值了
+    double *velocity_aft = (double *) (mSelectedBall + cheto->mCGF->mCGD->Ball_velocity_off);
+    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",
+          mSelectedBall, velocity_aft[0], velocity_aft[1]);
+}
+
+确认在调用后加速度从0变成有值，
+2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound:table_v:87a96c78, power:1.000000, angle:-0.026400, spin:{0.000000--0.000000}, isPlaySound:1
+2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound bef:mSelectedBall:f66e4238, velocity:{0.000000--0.000000}
+2025-07-05 18:37:39.338 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound aft :mSelectedBall:f66e4238, velocity:{241.915673---6.388058}
+ 
+
+

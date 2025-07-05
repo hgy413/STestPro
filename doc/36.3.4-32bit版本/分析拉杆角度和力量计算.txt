@@ -193,3 +193,6 @@ double __fastcall calculateFinalPower_forBall_(int table_v, double power, int ba
   return v7;
 }
 这里应该可以做入一个切入口，倒推到得power的计算
+
+我们先模拟 getControlsPower
+

@@ -89,7 +89,17 @@ bool chetoGameFunc::wasSomethingMoving() {
     return false;
 }
 
-// angle
+// angle + power
+double chetoGameFunc::getControlsPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+    double power = getPower();
+    double truncatedPower = truncateValue(power);
+    return truncatedPower;
+}
+
 double chetoGameFunc::getControlsAngle() {
     u_long soccerControls_v = soccerControls();
     if (!isValidPtr(soccerControls_v)) {
@@ -146,6 +156,60 @@ double chetoGameFunc::getAngle() {
 
     // 使用atan2计算角度
     return atan2(pointY - centerY, pointX - centerX);
+}
+
+double chetoGameFunc::getPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    if (!hasEnoughPower()) {
+        return 0.0; // 如果没有足够的力量，返回0
+    }
+
+    // 使用safe_read读取virtualPowerCenter和virtualPowerPoint坐标
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 计算距离
+    double deltaX = centerX - pointX;
+    double deltaY = centerY - pointY;
+    double distance = sqrt(deltaX * deltaX + deltaY * deltaY);
+
+    // maxPower的两个值
+    double maxPower[2] = {69.732283464566791, 133.942779776961970};
+    double maxPowerValue = maxPower[mGP->mIsTableMode ? 1 : 0];
+
+    // 计算力量比例
+    double powerRatio = distance / maxPowerValue;
+
+    // 返回最小值，不超过1.0
+    return fmin(powerRatio, 1.0);
+}
+
+bool chetoGameFunc::hasEnoughPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return false;
+    }
+
+    // 使用safe_read读取virtualPowerCenter和virtualPowerPoint坐标
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 计算当前力量值
+    double curPower = sqrt((centerY - pointY) * (centerY - pointY) + (centerX - pointX) * (centerX - pointX));
+
+    // minPower的两个值可以这样取得:
+    // safe_read(double, minPower, cheto->mCGF->mCGD->sobase, 0xE9AA78);
+    // safe_read(double, minPower_Pad, cheto->mCGF->mCGD->sobase, 0xE9AA78 + 8);
+    double minPower[2] = {20.409448818897598, 39.202764812769360};
+    return curPower >= minPower[mGP->mIsTableMode ? 1 : 0];
 }
 
 u_long chetoGameFunc::getGlobalClass(char* clzName) {

@@ -30,11 +30,14 @@ public:
     u_long balls(); // mBalls
     bool wasSomethingMoving(); // mWasSomethingMoving
 
-    // angle
+    // angle + power
+    double getControlsPower(); // 这应该是真实计算power的函数
     double getControlsAngle(); // 这应该是真实计算angle的函数
     double fixControlsAngle(double angle);
     double truncateValue(double value);
     double getAngle();
+    double getPower(); // 这个函数是计算power的函数，但不是真实的power
+    bool hasEnoughPower(); // 是否有足够的力量
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);

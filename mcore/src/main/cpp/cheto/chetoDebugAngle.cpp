@@ -34,11 +34,42 @@ HOOK_DEF(double, getAngle, u_long soccerControls_v, char** a2) {
     return ret; // 如果这里改值，会锁死拉杆方向
 }
 
+HOOK_DEF(double, getPower, u_long soccerControls_v, char** a2) {
+    double ret = orig_getPower(soccerControls_v, a2);
+    double my_ret = cheto->mCGF->getPower();
+    if (!cheto->mCGF->isEqual(ret, my_ret))
+    {// 理论上要相等，不打印
+        RLOGE("getPower:ret:%.15f,my_ret:%.15f,%.15f,%d",
+              ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+    }
+
+    return ret; // 如果这里改值，会锁死拉杆方向
+}
+
+HOOK_DEF(bool, hasEnoughPower, u_long soccerControls_v) {
+    bool ret = orig_hasEnoughPower(soccerControls_v);
+    bool my_ret = cheto->mCGF->hasEnoughPower();
+    if (ret != my_ret) {
+        RLOGE("hasEnoughPower:ret:%d,my_ret:%d,", ret, my_ret);
+    }
+    return ret;
+}
+
 HOOK_DEF(double, getControlsAngle, u_long gameManager_v, char** a2) {
     double ret = orig_getControlsAngle(gameManager_v, a2);
     double my_ret = cheto->mCGF->getControlsAngle();
    if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
         RLOGE("getControlsAngle:ret:%.15f,my_ret:%.15f,%.15f,%d",
+              ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+    }
+    return ret; // 如果这里改值，不会锁死拉杆方向，但放开后，一定会向着改的值方向移动
+}
+
+HOOK_DEF(double, getControlsPower, u_long gameManager_v, char** a2) {
+    double ret = orig_getControlsPower(gameManager_v, a2);
+    double my_ret = cheto->mCGF->getControlsPower();
+    if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
+        RLOGE("getControlsPower:ret:%.15f,my_ret:%.15f,%.15f,%d",
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
     return ret; // 如果这里改值，不会锁死拉杆方向，但放开后，一定会向着改的值方向移动
@@ -53,14 +84,20 @@ chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {
 u_long fixControlsAngle_off = 0;
 u_long truncateValue_off = 0;
 u_long getAngle_off = 0;
+u_long getPower_off = 0;
+u_long hasEnoughPower_off = 0;
 u_long getControlsAngle_off = 0;
+u_long getControlsPower_off = 0;
 void chetoDebugAngle::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         fixControlsAngle_off = 0xf2e400;
         truncateValue_off = 0xD754C8;
         getAngle_off = 0xe9a59c;
+        getPower_off = 0xe9a4d8;
+        hasEnoughPower_off = 0xe9aa10;
         getControlsAngle_off = 0xa2730c;
+        getControlsPower_off = 0xa273a4;
     }
 
     // hook
@@ -83,9 +120,27 @@ void chetoDebugAngle::hook() const {
                                   (void **) &orig_getAngle);
     }
 
+    if (getPower_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getPower_off),
+                                  (void *) new_getPower,
+                                  (void **) &orig_getPower);
+    }
+
+    if (hasEnoughPower_off) {
+        shadowhook_hook_func_addr((void *) (sobase + hasEnoughPower_off),
+                                  (void *) new_hasEnoughPower,
+                                  (void **) &orig_hasEnoughPower);
+    }
+
     if (getControlsAngle_off) {
         shadowhook_hook_func_addr((void *) (sobase + getControlsAngle_off),
                                   (void *) new_getControlsAngle,
                                   (void **) &orig_getControlsAngle);
+    }
+
+    if (getControlsPower_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getControlsPower_off),
+                                  (void *) new_getControlsPower,
+                                  (void **) &orig_getControlsPower);
     }
 }

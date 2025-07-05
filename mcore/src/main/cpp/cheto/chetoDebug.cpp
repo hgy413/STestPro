@@ -67,7 +67,7 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
 
 u_long getClassFunc_off = 0;
 void chetoDebug::hookSys() {
-    if (!mIsEnableDebug && mIsInitHook) {
+    if (!mIsEnableDebug || mIsInitHook) {
         return;
     }
     mIsInitHook = true;

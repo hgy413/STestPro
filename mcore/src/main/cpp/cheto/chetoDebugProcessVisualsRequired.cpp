@@ -124,8 +124,9 @@ void chetoDebugProcessVisualsRequired::hook() const {
         isMoving_off = 0x90a310;
         isMovingOrSpinning_off = 0x90a340;
         //nodeToParentTransform_off = 0x12984e0;
-        nodeToWorldTransform_off = 0x12988f4;
-        convertToWorldSpace_off = 0x1298c50;
+        // 如果要测试坐标系，就得把 chetoGameFunc::nodeToParentTransform中注释函数打开
+//        nodeToWorldTransform_off = 0x12988f4;
+//        convertToWorldSpace_off = 0x1298c50;
         ballPositionInPoints_off = 0xf35820;
     }
 

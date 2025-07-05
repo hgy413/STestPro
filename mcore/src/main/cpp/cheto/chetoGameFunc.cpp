@@ -285,9 +285,10 @@ void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v)
         return;
     }
     if (*(unsigned char *) (node_v + mCGD->_isTransformDirty_off)) {
-        u_long (*nodeToParentTransform_func)(Gl_type *Transform_out, u_long node_v, u_long unused);
-        *(u_long *) (&nodeToParentTransform_func) = (u_long) (mCGD->sobase + 0x12984e0);
-        nodeToParentTransform_func(Transform_out, node_v, 0);
+        // 坐标转换不需要
+//        u_long (*nodeToParentTransform_func)(Gl_type *Transform_out, u_long node_v, u_long unused);
+//        *(u_long *) (&nodeToParentTransform_func) = (u_long) (mCGD->sobase + 0x12984e0);
+//        nodeToParentTransform_func(Transform_out, node_v, 0);
     } else {
         _Transform = (Gl_type *) (node_v + mCGD->_transform_off);
         if (isValidPtr((u_long) _Transform)) {

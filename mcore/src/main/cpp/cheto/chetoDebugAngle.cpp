@@ -8,9 +8,8 @@ HOOK_DEF(double, fixControlsAngle, u_long table_v, char** a2, double angle) {
     double ret = orig_fixControlsAngle(table_v, a2, angle);
     double my_ret = cheto->mCGF->fixControlsAngle(angle);
     if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
-        safe_read(double , unk_1A43BF0, cheto->mCGF->mCGD->sobase, 0x1A43BF0);
-        RLOGE("fixControlsAngle:ret:%.15f,my_ret:%.15f,%.15f,%d, unk_1A43BF0:%.15f",
-              ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret), unk_1A43BF0);
+        RLOGE("fixControlsAngle:ret:%.15f,my_ret:%.15f,%.15f,%d",
+              ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }
     return ret;
 }

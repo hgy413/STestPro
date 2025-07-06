@@ -94,8 +94,12 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
 
 HOOK_DEF(double, calculateFinalPower_forBall, u_long table_v, char **a2, double power, u_long ball) {
     double ret = orig_calculateFinalPower_forBall(table_v, a2, power, ball);
-    RLOGE("calculateFinalPower_forBall:table_v:%08x, power:%f, ball:%08x, ret:%.15f",
-          table_v, power, ball, ret);
+    safe_read(int, ballNumber, ball, cheto->mCGF->mCGD->Ball_number_off);
+    double my_ret = cheto->mCGF->calculateFinalPower_forBall(ballNumber, power);
+    if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
+        RLOGE("calculateFinalPower_forBall:ret:%.15f,my_ret:%.15f,%.15f,%d",
+              ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+    }
     return ret;
 }
 

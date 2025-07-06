@@ -212,6 +212,30 @@ bool chetoGameFunc::hasEnoughPower() {
     return curPower >= minPower[mGP->mIsTableMode ? 1 : 0];
 }
 
+double chetoGameFunc::calculateFinalPower_forBall(int number, double power) {
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return 0.0;
+    }
+    chetoCalcBackUp* mBK = mCalc->mBK;
+    safe_read(double, minPower, table_v, mCGD->Table_minPower_off);
+    safe_read(double, maxPower, table_v, mCGD->Table_maxPower_off);
+    double finalPower = minPower + (1.0 - sqrt(1.0 - power)) * (maxPower - minPower);
+    if (finalPower == maxPower) {
+        double teamPowerBonus = 0.0; // 队伍属性加成
+        chetoBkBallPtr ballPtr = mBK->objectAtNumber(number);
+        if (ballPtr != nullptr) {
+            // 根据球的队伍类型和翻转状态决定使用哪个队伍的属性
+            bool useTeam1 = (ballPtr->mTeamType == 0) ? !mGP->mFlipped : mGP->mFlipped;
+            teamPowerBonus = useTeam1 ? mBK->mTeam1Properties.getPowerProperty()
+                                      : mBK->mTeam2Properties.getPowerProperty();
+        }
+        return finalPower + teamPowerBonus;
+    }
+
+    return finalPower;
+}
+
 u_long chetoGameFunc::getGlobalClass(char* clzName) {
     u_long (*GetGlobalClass_func)(char*);
     *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);

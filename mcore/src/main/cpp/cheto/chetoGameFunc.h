@@ -38,6 +38,7 @@ public:
     double getAngle();
     double getPower(); // 这个函数是计算power的函数，但不是真实的power
     bool hasEnoughPower(); // 是否有足够的力量
+    double calculateFinalPower_forBall(int number, double power);
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);

@@ -3,6 +3,7 @@ package com.hj.assistpro.norecord;
 import android.graphics.Paint;
 import android.graphics.PointF;
 
+import com.aimline.pro.helper.utils.VLog;
 import com.google.gson.annotations.SerializedName;
 import com.hj.assistpro.MainApp;
 
@@ -106,7 +107,13 @@ public class ChetoBall {
 
  public int getTeamType(int index) { //0我方球 1对手球 2小足球
      if (index >= 0 && index < mBallCount) {
-         return mBalls[index].mTeamType;
+         int teamType = mBalls[index].mTeamType;
+         if (teamType == -1) {
+             VLog.e("MyTest", "getTeamType: teamType is -1, index: " + index);
+             return 0;
+         } else {
+             return teamType;
+         }
      }
      return 0; // 索引无效，默认返回0
  }

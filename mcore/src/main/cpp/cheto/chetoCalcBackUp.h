@@ -10,7 +10,7 @@ class chetoBkTeamProperties {
 public:
     chetoBkTeamProperties();
     void reset();
-    void init(chetoCalc* CALC, u_long teamProperties_v);
+    void init(chetoCalc* CALC, u_long teamSettings_v);
 
     double getPowerProperty();
     double getAimProperty();

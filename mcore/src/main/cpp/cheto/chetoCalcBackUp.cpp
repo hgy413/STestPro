@@ -14,12 +14,16 @@ void chetoBkTeamProperties::reset() {
     mLevels[0] = mLevels[1] = mLevels[2] = 0.0; // 力量，角度，时间
 }
 
-void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamProperties_v) {
+void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamSettings_v) {
+    if (!isValidPtr(teamSettings_v)) {
+        return;
+    }
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    safe_read(u_long, teamProperties_v, teamSettings_v, CGD->SoccerTeamSettings_mProperties_off);
     if (!isValidPtr(teamProperties_v)) {
         return;
     }
     reset();
-    chetoGameData* CGD = CALC->mCGF->mCGD;
     // 读取力量，角度，时间
     safe_readex(double, mValues[0], teamProperties_v, CGD->TeamProperties_values_off);
     safe_readex(double, mValues[1], teamProperties_v, CGD->TeamProperties_values_off + 8);
@@ -29,6 +33,11 @@ void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamProperties_v) {
     safe_readex(double, mLevels[0], teamProperties_v, CGD->TeamProperties_levels_off);
     safe_readex(double, mLevels[1], teamProperties_v, CGD->TeamProperties_levels_off + 8);
     safe_readex(double, mLevels[2], teamProperties_v, CGD->TeamProperties_levels_off + 16);
+
+//    RLOGE("chetoBkTeamProperties--init: "
+//          "Power:%f, Aim:%f, Time:%f, PowerLevel:%f, AimLevel:%f, TimeLevel:%f",
+//          mValues[0], mValues[1], mValues[2],
+//          mLevels[0], mLevels[1], mLevels[2]);
 }
 
 double chetoBkTeamProperties::getPowerProperty() {

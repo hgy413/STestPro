@@ -49,6 +49,15 @@ public:
     u_long Table_mSelectedBall_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
     u_long Table_mFlipped_off = 0;
+    u_long Table_minPower_off = 0;
+    u_long Table_maxPower_off = 0;
+
+    // SoccerTeamSettings
+    u_long SoccerTeamSettings_mProperties_off = 0; // mProperties
+
+    // TeamProperties
+    u_long TeamProperties_values_off = 0; // values [3d]对应 getPowerProperty，getAimProperty,getTimeProperty
+    u_long TeamProperties_levels_off = 0; // levels [3d]对应 getPowerLevel，getAimLevel,getTimeLevel
 
     // Ball
     u_long Ball_position_off = 0;

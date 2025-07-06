@@ -1782,195 +1782,174 @@
 .data:0184D9A8 EB 42 6C 00                                   DCD aSoccercontrols_0   ; "SoccerControls"
 
 
-12.AdsManager 定位：
- 0
-.data:018BD90F 00                                            DCB    0
-.data:018BD910 65 A2 78 00                                   DCD aInit               ; "init"
-.data:018BD914 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
-.data:018BD918 DC A8 FC 00                                   DCD init_fca8dc
-.data:018BD91C B2 83 6F 00                                   DCD aDealloc            ; "dealloc"
-.data:018BD920 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD924 F8 AA FC 00                                   DCD dealloc_fcaaf8
-.data:018BD928 68 9F 80 00                                   DCD aStart              ; "start"
-.data:018BD92C B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD930 A0 AC FC 00                                   DCD start_fcaca0
-.data:018BD934 B1 05 79 00                                   DCD aWillresignacti_0   ; "willResignActive"
-.data:018BD938 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD93C F8 B2 FC 00                                   DCD willResignActive
-.data:018BD940 31 02 81 00                                   DCD aDidbecomeactiv     ; "didBecomeActive"
-.data:018BD944 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD948 A8 B6 FC 00                                   DCD didBecomeActive
-.data:018BD94C 47 D4 75 00                                   DCD aConfigureapplo     ; "configureAppLovinProvider:useInterstiti"...
-.data:018BD950 05 79 7B 00                                   DCD aV1604b8b12         ; "v16@0:4B8B12"
-.data:018BD954 EC B7 FC 00                                   DCD configureAppLovinProvider_useInterstitials_
-.data:018BD958 23 58 70 00                                   DCD aInterstitials      ; "interstitials"
-.data:018BD95C 30 F9 6E 00                                   DCD aAdsserviceSocc     ; "^{AdsService=^^?^{SoccerAdsPlacement}{b"...
-.data:018BD960 C8 B9 FC 00                                   DCD interstitials
-.data:018BD964 7D DC 6C 00                                   DCD aRewardedvideos_0   ; "rewardedVideos"
-.data:018BD968 30 F9 6E 00                                   DCD aAdsserviceSocc     ; "^{AdsService=^^?^{SoccerAdsPlacement}{b"...
-.data:018BD96C D0 B9 FC 00                                   DCD rewardedVideos
-.data:018BD970 59 17 78 00                                   DCD aPreloadwithtok     ; "preloadWithToken:"
-.data:018BD974 F0 EF 76 00                                   DCD aV12048_4           ; "v12@0:4@8"
-.data:018BD978 D8 B9 FC 00                                   DCD preloadWithToken__fcb9d8
-.data:018BD97C E8 1F 7A 00                                   DCD aWatchmovie         ; "watchMovie"
-.data:018BD980 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD984 48 BC FC 00                                   DCD watchMovie
-.data:018BD988 47 13 75 00                                   DCD aIsvideoreadyto_0   ; "isVideoReadyToShow"
-.data:018BD98C C3 5D 6B 00                                   DCD aB804               ; "B8@0:4"
-.data:018BD990 4C BD FC 00                                   DCD isVideoReadyToShow
-.data:018BD994 26 FE 6A 00                                   DCD aCanwatchmovie      ; "canWatchMovie"
-.data:018BD998 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BD99C A8 BD FC 00                                   DCD canWatchMovie
-.data:018BD9A0 C2 05 79 00                                   DCD aIsrequestingvi     ; "isRequestingVideo"
-.data:018BD9A4 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BD9A8 F8 BF FC 00                                   DCD isRequestingVideo
-.data:018BD9AC C6 BE 70 00                                   DCD aIsshowingvideo     ; "isShowingVideo"
-.data:018BD9B0 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BD9B4 A0 C0 FC 00                                   DCD isShowingVideo
-.data:018BD9B8 E5 54 7C 00                                   DCD aNetworkeventus_2   ; "networkEventUserInfoUpdate:"
-.data:018BD9BC F0 EF 76 00                                   DCD aV12048_4           ; "v12@0:4@8"
-.data:018BD9C0 BC C0 FC 00                                   DCD networkEventUserInfoUpdate__fcc0bc
-.data:018BD9C4 C5 77 71 00                                   DCD aShowvideoadsic     ; "showVideoAdsIcentivise"
-.data:018BD9C8 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BD9CC B0 C2 FC 00                                   DCD showVideoAdsIcentivise
-.data:018BD9D0 FB 1C 7E 00                                   DCD aWongame            ; "wonGame"
-.data:018BD9D4 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD9D8 14 C4 FC 00                                   DCD wonGame
-.data:018BD9DC BC A7 7C 00                                   DCD aSetrewardattri     ; "setRewardAttributionHandled:"
-.data:018BD9E0 F3 F0 76 00                                   DCD aV1204b8            ; "v12@0:4B8"
-.data:018BD9E4 24 C4 FC 00                                   DCD setRewardAttributionHandled_
-.data:018BD9E8 96 67 77 00                                   DCD aTryshowtargete_3   ; "tryShowTargetedAdsByIncentivise"
-.data:018BD9EC B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD9F0 2C C4 FC 00                                   DCD tryShowTargetedAdsByIncentivise
-.data:018BD9F4 66 D2 7E 00                                   DCD aWatchbyincenti     ; "watchByIncentivise"
-.data:018BD9F8 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BD9FC E8 C4 FC 00                                   DCD watchByIncentivise
-.data:018BDA00 40 89 6E 00                                   DCD aLaterbyincenti     ; "laterByIncentivise"
-.data:018BDA04 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA08 08 C7 FC 00                                   DCD laterByIncentivise
-.data:018BDA0C 41 02 81 00                                   DCD aWatchbyredirec_0   ; "watchByRedirect"
-.data:018BDA10 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA14 7C C7 FC 00                                   DCD watchByRedirect
-.data:018BDA18 F2 77 7F 00                                   DCD aWatchbyredirec     ; "watchByRedirectCallback"
-.data:018BDA1C B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA20 90 C8 FC 00                                   DCD watchByRedirectCallback
-.data:018BDA24 C2 AB 6A 00                                   DCD aAdsrewardtoken     ; "adsRewardTokenReceived:"
-.data:018BDA28 F0 EF 76 00                                   DCD aV12048_4           ; "v12@0:4@8"
-.data:018BDA2C B4 C9 FC 00                                   DCD adsRewardTokenReceived__fcc9b4
-.data:018BDA30 D4 05 79 00                                   DCD aTryshowtargete_4   ; "tryShowTargetedAds"
-.data:018BDA34 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA38 2C CA FC 00                                   DCD tryShowTargetedAds
-.data:018BDA3C 19 F4 6F 00                                   DCD aTryshowtargete_2   ; "tryShowTargetedAdsWithOfferwall"
-.data:018BDA40 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA44 A0 CA FC 00                                   DCD tryShowTargetedAdsWithOfferwall
-.data:018BDA48 FF C9 78 00                                   DCD aTryshowofferwa_1   ; "tryShowOfferwall"
-.data:018BDA4C B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA50 24 CB FC 00                                   DCD tryShowOfferwall_fccb24
-.data:018BDA54 E1 1B 77 00                                   DCD aTryshowvideoad     ; "tryShowVideoAds"
-.data:018BDA58 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDA5C 38 CB FC 00                                   DCD tryShowVideoAds_fccb38
-.data:018BDA60 3A 48 74 00                                   DCD aRewardedvideos_3   ; "rewardedVideosButtonPress:"
-.data:018BDA64 F0 EF 76 00                                   DCD aV12048_4           ; "v12@0:4@8"
-.data:018BDA68 2C CD FC 00                                   DCD rewardedVideosButtonPress_
-.data:018BDA6C 8D 37 6F 00                                   DCD aRewardedvideos_1   ; "rewardedVideosRewardAttribution:amount:"
-.data:018BDA70 14 BC 72 00                                   DCD aV1604rBasicStr_4   ; "v16@0:4r^{basic_string<char, std::char_"...
-.data:018BDA74 D4 CE FC 00                                   DCD rewardedVideosRewardAttribution_amount_
-.data:018BDA78 99 CB 68 00                                   DCD aIsplacementini     ; "isPlacementInitialized"
-.data:018BDA7C 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BDA80 F0 CE FC 00                                   DCD isPlacementInitialized
-.data:018BDA84 9A 05 79 00                                   DCD aWatchthroughad     ; "watchThroughAdsManager"
-.data:018BDA88 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BDA8C 00 CF FC 00                                   DCD watchThroughAdsManager
-.data:018BDA90 2C 13 75 00                                   DCD aSetwatchthroug     ; "setWatchThroughAdsManager:"
-.data:018BDA94 12 EA 73 00                                   DCD aV1204c8            ; "v12@0:4c8"
-.data:018BDA98 0C CF FC 00                                   DCD setWatchThroughAdsManager_
-.data:018BDA9C B5 82 7A 00                                   DCD aCxxDestruct        ; ".cxx_destruct"
-.data:018BDAA0 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDAA4 14 CF FC 00                                   DCD cxx_destruct_fccf14
-.data:018BDAA8 52 36 73 00                                   DCD aCxxConstruct       ; ".cxx_construct"
-.data:018BDAAC 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
-.data:018BDAB0 78 CF FC 00                                   DCD cxx_construct_fccf78
-.data:018BDAB4 00                            unk_18BDAB4     DCB    0                ; DATA XREF: .data:018BDB78↓o
-.data:018BDAB5 00                                            DCB    0
-.data:018BDAB6 00                                            DCB    0
-.data:018BDAB7 00                                            DCB    0
-.data:018BDAB8 03                                            DCB    3
-.data:018BDAB9 00                                            DCB    0
-.data:018BDABA 00                                            DCB    0
-.data:018BDABB 00                                            DCB    0
-.data:018BDABC B5 37 6F 00                                   DCD aSharedadsmanag     ; "sharedAdsManager"
-.data:018BDAC0 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
-.data:018BDAC4 D4 A7 FC 00                                   DCD sharedAdsManager
-.data:018BDAC8 D9 A7 7C 00                                   DCD aIsadsmanagerin     ; "isAdsManagerInitialized"
-.data:018BDACC 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
-.data:018BDAD0 64 A8 FC 00                                   DCD isAdsManagerInitialized
-.data:018BDAD4 53 89 6E 00                                   DCD aReleaseshareda     ; "releaseSharedAdsManager"
-.data:018BDAD8 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
-.data:018BDADC 7C A8 FC 00                                   DCD releaseSharedAdsManager
-.data:018BDAE0 0A                            unk_18BDAE0     DCB  0xA                ; DATA XREF: .data:018BDBBC↓o
-.data:018BDAE1 00                                            DCB    0
-.data:018BDAE2 00                                            DCB    0
-.data:018BDAE3 00                                            DCB    0
-.data:018BDAE4 53 D2 7E 00                                   DCD aMingamestotrig     ; "_minGamesToTrigger"
-.data:018BDAE8 9E 26 6C 00                                   DCD aI_1                ; "i"
-.data:018BDAEC 04                                            DCB    4
-.data:018BDAED 00                                            DCB    0
-.data:018BDAEE 00                                            DCB    0
-.data:018BDAEF 00                                            DCB    0
-.data:018BDAF0 32 D4 75 00                                   DCD aIsincentivisea     ; "_isIncentiviseActive"
-.data:018BDAF4 4A A2 78 00                                   DCD aC_2                ; "c"
-.data:018BDAF8 08                                            DCB    8
-.data:018BDAF9 00                                            DCB    0
-.data:018BDAFA 00                                            DCB    0
-.data:018BDAFB 00                                            DCB    0
-.data:018BDAFC 59 A8 69 00                                   DCD aCanappearwhile     ; "_canAppearWhileRequesting"
-.data:018BDB00 4A A2 78 00                                   DCD aC_2                ; "c"
-.data:018BDB04 09                                            DCB    9
-.data:018BDB05 00                                            DCB    0
-.data:018BDB06 00                                            DCB    0
-.data:018BDB07 00                                            DCB    0
-.data:018BDB08 CD BE 72 00                                   DCD aGameswon_0         ; "_gamesWon"
-.data:018BDB0C 9E 26 6C 00                                   DCD aI_1                ; "i"
-.data:018BDB10 0C                                            DCB  0xC
-.data:018BDB11 00                                            DCB    0
-.data:018BDB12 00                                            DCB    0
-.data:018BDB13 00                                            DCB    0
-.data:018BDB14 58 85 73 00                                   DCD aRewardedvideos_2   ; "_rewardedVideos"
-.data:018BDB18 B2 11 72 00                                   DCD aUniquePtrAdsse     ; "{unique_ptr<AdsService, std::default_de"...
-.data:018BDB1C 10                                            DCB 0x10
-.data:018BDB1D 00                                            DCB    0
-.data:018BDB1E 00                                            DCB    0
-.data:018BDB1F 00                                            DCB    0
-.data:018BDB20 6E DC 6C 00                                   DCD aInterstitials_0    ; "_interstitials"
-.data:018BDB24 B2 11 72 00                                   DCD aUniquePtrAdsse     ; "{unique_ptr<AdsService, std::default_de"...
-.data:018BDB28 14                                            DCB 0x14
-.data:018BDB29 00                                            DCB    0
-.data:018BDB2A 00                                            DCB    0
-.data:018BDB2B 00                                            DCB    0
-.data:018BDB2C 88 67 77 00                                   DCD aProvidername       ; "_providerName"
-.data:018BDB30 EC A5 74 00                                   DCD aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
-.data:018BDB34 18                                            DCB 0x18
-.data:018BDB35 00                                            DCB    0
-.data:018BDB36 00                                            DCB    0
-.data:018BDB37 00                                            DCB    0
-.data:018BDB38 F3 C7 7B 00                                   DCD aWatchthroughad_0   ; "_watchThroughAdsManager"
-.data:018BDB3C 4A A2 78 00                                   DCD aC_2                ; "c"
-.data:018BDB40 24 00 00 00                                   DCD dword_24
-.data:018BDB44 A9 BE 70 00                                   DCD aWasrewardattri     ; "_wasRewardAttributionHandled"
-.data:018BDB48 36 1E 69 00                                   DCD aB                  ; "B"
-.data:018BDB4C 25 00 00 00                                   DCD dword_24+1
-.data:018BDB50 73 A8 69 00                                   DCD aHasstarted         ; "_hasStarted"
-.data:018BDB54 36 1E 69 00                                   DCD aB                  ; "B"
-.data:018BDB58 26                                            DCB 0x26 ; &
-.data:018BDB59 00                                            DCB    0
-.data:018BDB5A 00                                            DCB    0
-.data:018BDB5B 00                                            DCB    0
-.data:018BDB5C 00                            unk_18BDB5C     DCB    0                ; DATA XREF: .data:off_18BDBA4↓o
-.data:018BDB5D 00                                            DCB    0
-.data:018BDB5E 00                                            DCB    0
-.data:018BDB5F 00                                            DCB    0
-.data:018BDB60 00                                            DCB    0
-.data:018BDB61 00                                            DCB    0
-.data:018BDB62 00                                            DCB    0
-.data:018BDB63 00                                            DCB    0
-.data:018BDB64 91 C3 71 00                                   DCD aAdsmanager         ; "AdsManager"
+12.SoccerTeamSettings 定位（对应 NSObject<TeamSettingsProtocol> 类型）：
+.data:01865C14 65 A2 78 00                                   DCD aInit               ; "init"
+.data:01865C18 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:01865C1C 90 1F ED 00                                   DCD init_ed1f90
+.data:01865C20 B2 83 6F 00                                   DCD aDealloc            ; "dealloc"
+.data:01865C24 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:01865C28 60 20 ED 00                                   DCD dealloc_ed2060
+.data:01865C2C D3 FF 71 00                                   DCD aSetupwithteami_1   ; "setupWithTeamId:formationId:bootId:boot"...
+.data:01865C30 83 3B 80 00                                   DCD aV3604i8i12i16i     ; "v36@0:4i8i12i16i20{Optional<int>={uniqu"...
+.data:01865C34 5C 21 ED 00                                   DCD setupWithTeamId_formationId_bootId_bootCount_trailId_allowTeamFiltering_powers_
+.data:01865C38 5B 3B 78 00                                   DCD aSetupwithteami_2   ; "setupWithTeamId:formationId:force:"
+.data:01865C3C 9F 37 6D 00                                   DCD aV2004i8i12i16      ; "v20@0:4i8i12i16"
+.data:01865C40 38 23 ED 00                                   DCD setupWithTeamId_formationId_force_
+.data:01865C44 88 43 6A 00                                   DCD unk_6A4388
+.data:01865C48 79 4C 7C 00                                   DCD aV2004i8i12c16_0    ; "v20@0:4i8i12c16"
+.data:01865C4C 10 25 ED 00                                   DCD setupWithTeamId_formationId_allowTeamFiltering_
+.data:01865C50 96 7F 7A 00                                   DCD aTeamid_0           ; "teamId"
+.data:01865C54 2E DC 6E 00                                   DCD aI804               ; "i8@0:4"
+.data:01865C58 D0 27 ED 00                                   DCD teamId_ed27d0
+.data:01865C5C EA 6E 75 00                                   DCD aTrailid            ; "trailId"
+.data:01865C60 30 D5 7D 00                                   DCD aOptionalIntUni     ; "{Optional<int>={unique_ptr<int, std::de"...
+.data:01865C64 D8 27 ED 00                                   DCD trailId
+.data:01865C68 BA BF 71 00                                   DCD aVisualteamid       ; "visualTeamId"
+.data:01865C6C 2E DC 6E 00                                   DCD aI804               ; "i8@0:4"
+.data:01865C70 14 28 ED 00                                   DCD visualTeamId_ed2814
+.data:01865C74 AD BE 7D 00                                   DCD aProperties_0       ; "properties"
+.data:01865C78 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:01865C7C 50 28 ED 00                                   DCD properties
+.data:01865C80 C6 1D 69 00                                   DCD aFormationid        ; "formationId"
+.data:01865C84 2E DC 6E 00                                   DCD aI804               ; "i8@0:4"
+.data:01865C88 58 28 ED 00                                   DCD formationId_ed2858
+.data:01865C8C 5C 2F 7C 00                                   DCD aSetformationid     ; "setFormationId:"
+.data:01865C90 FE 3E 68 00                                   DCD aV1204i8            ; "v12@0:4i8"
+.data:01865C94 60 28 ED 00                                   DCD setFormationId_
+.data:01865C98 93 71 7B 00                                   DCD aIsopponent         ; "isOpponent"
+.data:01865C9C 35 7F 7A 00                                   DCD aC804               ; "c8@0:4"
+.data:01865CA0 68 28 ED 00                                   DCD isOpponent
+.data:01865CA4 35 DC 6E 00                                   DCD aSetisopponent      ; "setIsOpponent:"
+.data:01865CA8 12 EA 73 00                                   DCD aV1204c8            ; "v12@0:4c8"
+.data:01865CAC 70 28 ED 00                                   DCD setIsOpponent_
+.data:01865CB0 C3 33 73 00                                   DCD aBootid_0           ; "bootId"
+.data:01865CB4 2E DC 6E 00                                   DCD aI804               ; "i8@0:4"
+.data:01865CB8 78 28 ED 00                                   DCD bootId
+.data:01865CBC 08 3F 68 00                                   DCD aSetbootidWithb     ; "setBootId:withBootCount:"
+.data:01865CC0 94 A3 74 00                                   DCD aV1604i8i12_2       ; "v16@0:4i8i12"
+.data:01865CC4 80 28 ED 00                                   DCD setBootId_withBootCount_
+.data:01865CC8 A1 A3 74 00                                   DCD aPuckskin           ; "puckSkin"
+.data:01865CCC 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:01865CD0 8C 28 ED 00                                   DCD puckSkin
+.data:01865CD4 1C EA 73 00                                   DCD aCreatepuck         ; "createPuck:"
+.data:01865CD8 4A 3B 76 00                                   DCD a1204i8             ; "@12@0:4I8"
+.data:01865CDC 9C 28 ED 00                                   DCD createPuck_
+.data:01865CE0 B5 82 7A 00                                   DCD aCxxDestruct        ; ".cxx_destruct"
+.data:01865CE4 B0 36 6D 00                                   DCD aV804               ; "v8@0:4"
+.data:01865CE8 34 29 ED 00                                   DCD cxx_destruct_ed2934
+.data:01865CEC 52 36 73 00                                   DCD aCxxConstruct       ; ".cxx_construct"
+.data:01865CF0 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:01865CF4 50 29 ED 00                                   DCD cxx_construct_ed2950
+.data:01865CF8 08                            unk_1865CF8     DCB    8                ; DATA XREF: .data:01865DC8↓o
+.data:01865CF9 00                                            DCB    0
+.data:01865CFA 00                                            DCB    0
+.data:01865CFB 00                                            DCB    0
+.data:01865CFC 24 C2 6C 00                                   DCD aMteamid            ; "mTeamId"
+.data:01865D00 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:01865D04 04                                            DCB    4
+.data:01865D05 00                                            DCB    0
+.data:01865D06 00                                            DCB    0
+.data:01865D07 00                                            DCB    0
+.data:01865D08 08 FA 7A 00                                   DCD aMformationid       ; "mFormationId"
+.data:01865D0C 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:01865D10 08                                            DCB    8
+.data:01865D11 00                                            DCB    0
+.data:01865D12 00                                            DCB    0
+.data:01865D13 00                                            DCB    0
+.data:01865D14 5E 14 7A 00                                   DCD aMbootid            ; "mBootId"
+.data:01865D18 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:01865D1C 0C                                            DCB  0xC
+.data:01865D1D 00                                            DCB    0
+.data:01865D1E 00                                            DCB    0
+.data:01865D1F 00                                            DCB    0
+.data:01865D20 31 9A 69 00                                   DCD aMbootcount         ; "mBootCount"
+.data:01865D24 9E 26 6C 00                                   DCD aI_1                ; "i"
+.data:01865D28 10                                            DCB 0x10
+.data:01865D29 00                                            DCB    0
+.data:01865D2A 00                                            DCB    0
+.data:01865D2B 00                                            DCB    0
+.data:01865D2C 54 43 6A 00                                   DCD aMtrailid           ; "mTrailId"
+.data:01865D30 5D 98 76 00                                   DCD aOptionalIntTUn     ; "{Optional<int>=\"_t\"{unique_ptr<int, s"...
+.data:01865D34 14                                            DCB 0x14
+.data:01865D35 00                                            DCB    0
+.data:01865D36 00                                            DCB    0
+.data:01865D37 00                                            DCB    0
+.data:01865D38 38 5B 7D 00                                   DCD aMisopponent        ; "mIsOpponent"
+.data:01865D3C 4A A2 78 00                                   DCD aC_2                ; "c"
+.data:01865D40 18                                            DCB 0x18
+.data:01865D41 00                                            DCB    0
+.data:01865D42 00                                            DCB    0
+.data:01865D43 00                                            DCB    0
+.data:01865D44 A1 F3 6A 00                                   DCD aMpucksettigs       ; "mPuckSettigs"
+.data:01865D48 08 6E 71 00                                   DCD aPucksoccerball_0   ; "@\"PuckSoccerBallSettings\""
+.data:01865D4C 1C                                            DCB 0x1C
+.data:01865D4D 00                                            DCB    0
+.data:01865D4E 00                                            DCB    0
+.data:01865D4F 00                                            DCB    0
+.data:01865D50 67 C3 68 00                                   DCD aMproperties        ; "mProperties"
+.data:01865D54 C2 E2 6F 00                                   DCD aTeamproperties_1   ; "@\"TeamProperties\""
+.data:01865D58 20                                            DCB 0x20
+.data:01865D59 00                                            DCB    0
+.data:01865D5A 00                                            DCB    0
+.data:01865D5B 00                                            DCB    0
+.data:01865D5C 00                            unk_1865D5C     DCB    0                ; DATA XREF: .data:off_1865DB0↓o
+.data:01865D5D 00                                            DCB    0
+.data:01865D5E 00                                            DCB    0
+.data:01865D5F 00                                            DCB    0
+.data:01865D60 00                                            DCB    0
+.data:01865D61 00                                            DCB    0
+.data:01865D62 00                                            DCB    0
+.data:01865D63 00                                            DCB    0
+.data:01865D64 80 41 6C 00                                   DCD aSoccerteamsett     ; "SoccerTeamSettings"
+
+
+14 TeamProperties ，这里要重点说明一下values是3d类型，也就是三个double，分别对应getPowerProperty， getAimProperty, getTimeProperty，同样  levels也是，：
+.data:018662D4 65 A2 78 00                                   DCD aInit               ; "init"
+.data:018662D8 1A 69 79 00                                   DCD a804_2              ; "@8@0:4"
+.data:018662DC 6C 29 ED 00                                   DCD init_ed296c
+.data:018662E0 53 38 74 00                                   DCD aSetupwithpower     ; "setupWithPowerLevels:"
+.data:018662E4 F0 EF 76 00                                   DCD aV12048_4           ; "v12@0:4@8"
+.data:018662E8 34 2A ED 00                                   DCD setupWithPowerLevels_
+.data:018662EC AE F3 6A 00                                   DCD aGetpowerproper     ; "getPowerProperty"
+.data:018662F0 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:018662F4 10 2E ED 00                                   DCD getPowerProperty
+.data:018662F8 DB A7 70 00                                   DCD aGettimepropert     ; "getTimeProperty"
+.data:018662FC 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:01866300 1C 2E ED 00                                   DCD getTimeProperty
+.data:01866304 DB E2 6F 00                                   DCD aGetaimproperty     ; "getAimProperty"
+.data:01866308 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:0186630C 28 2E ED 00                                   DCD getAimProperty
+.data:01866310 66 14 7A 00                                   DCD aGetpowerlevel      ; "getPowerLevel"
+.data:01866314 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:01866318 34 2E ED 00                                   DCD getPowerLevel
+.data:0186631C 73 C3 68 00                                   DCD aGettimelevel       ; "getTimeLevel"
+.data:01866320 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:01866324 40 2E ED 00                                   DCD getTimeLevel
+.data:01866328 35 7A 6E 00                                   DCD aGetaimlevel        ; "getAimLevel"
+.data:0186632C 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:01866330 4C 2E ED 00                                   DCD getAimLevel
+.data:01866334 02                            unk_1866334     DCB    2                ; DATA XREF: .data:018663B0↓o
+.data:01866335 00                                            DCB    0
+.data:01866336 00                                            DCB    0
+.data:01866337 00                                            DCB    0
+.data:01866338 44 5B 7D 00                                   DCD aValues             ; "values"
+.data:0186633C 75 3D 80 00                                   DCD a3d_0               ; "[3d]"
+.data:01866340 08                                            DCB    8
+.data:01866341 00                                            DCB    0
+.data:01866342 00                                            DCB    0
+.data:01866343 00                                            DCB    0
+.data:01866344 D4 E2 6F 00                                   DCD aLevels_0           ; "levels"
+.data:01866348 75 3D 80 00                                   DCD a3d_0               ; "[3d]"
+.data:0186634C 20                                            DCB 0x20
+.data:0186634D 00                                            DCB    0
+.data:0186634E 00                                            DCB    0
+.data:0186634F 00                                            DCB    0
+.data:01866350 00                            unk_1866350     DCB    0                ; DATA XREF: .data:off_1866398↓o
+.data:01866351 00                                            DCB    0
+.data:01866352 00                                            DCB    0
+.data:01866353 00                                            DCB    0
+.data:01866354 00                                            DCB    0
+.data:01866355 00                                            DCB    0
+.data:01866356 00                                            DCB    0
+.data:01866357 00                                            DCB    0
+.data:01866358 11 3C 80 00                                   DCD aTeamproperties_6   ; "TeamProperties"

@@ -92,6 +92,13 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
 //    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",mSelectedBall, velocityX, velocityY);
 }
 
+HOOK_DEF(double, calculateFinalPower_forBall, u_long table_v, char **a2, double power, u_long ball) {
+    double ret = orig_calculateFinalPower_forBall(table_v, a2, power, ball);
+    RLOGE("calculateFinalPower_forBall:table_v:%08x, power:%f, ball:%08x, ret:%.15f",
+          table_v, power, ball, ret);
+    return ret;
+}
+
 chetoDebugAngle::chetoDebugAngle(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -105,7 +112,8 @@ u_long getPower_off = 0;
 u_long hasEnoughPower_off = 0;
 u_long getControlsAngle_off = 0;
 u_long getControlsPower_off = 0;
-u_long takeActualShot_angle_spin_playSound = 0;
+u_long takeActualShot_angle_spin_playSound_off = 0;
+u_long calculateFinalPower_forBall_off = 0;
 void chetoDebugAngle::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -116,7 +124,8 @@ void chetoDebugAngle::hook() const {
         hasEnoughPower_off = 0xe9aa10;
         getControlsAngle_off = 0xa2730c;
         getControlsPower_off = 0xa273a4;
-        takeActualShot_angle_spin_playSound = 0xf2f6dc;
+        takeActualShot_angle_spin_playSound_off = 0xf2f6dc;
+        calculateFinalPower_forBall_off = 0xf2f4a8;
     }
 
     // hook
@@ -163,9 +172,15 @@ void chetoDebugAngle::hook() const {
                                   (void **) &orig_getControlsPower);
     }
 
-    if (takeActualShot_angle_spin_playSound) {
-        shadowhook_hook_func_addr((void *) (sobase + takeActualShot_angle_spin_playSound),
+    if (takeActualShot_angle_spin_playSound_off) {
+        shadowhook_hook_func_addr((void *) (sobase + takeActualShot_angle_spin_playSound_off),
                                   (void *) new_takeActualShot_angle_spin_playSound,
                                   (void **) &orig_takeActualShot_angle_spin_playSound);
+    }
+
+    if (calculateFinalPower_forBall_off) {
+        shadowhook_hook_func_addr((void *) (sobase + calculateFinalPower_forBall_off),
+                                  (void *) new_calculateFinalPower_forBall,
+                                  (void **) &orig_calculateFinalPower_forBall);
     }
 }

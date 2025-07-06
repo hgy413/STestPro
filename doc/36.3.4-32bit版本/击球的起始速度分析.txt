@@ -58,6 +58,8 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
 2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound:table_v:87a96c78, power:1.000000, angle:-0.026400, spin:{0.000000--0.000000}, isPlaySound:1
 2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound bef:mSelectedBall:f66e4238, velocity:{0.000000--0.000000}
 2025-07-05 18:37:39.338 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound aft :mSelectedBall:f66e4238, velocity:{241.915673---6.388058}
+
+不过很奇怪，我发现 process_visualsRequired在takeActualShot_angle_spin_playSound之后调用，但这时 velocity 为 0
  
 
 

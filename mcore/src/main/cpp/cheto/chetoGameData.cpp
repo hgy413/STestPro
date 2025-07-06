@@ -78,6 +78,25 @@ int *sub_133F2F4()
     Table_mSelectedBall_off = 0x2A8;
     Table_mWasSomethingMoving_off = 0x2C1;
     Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
+    Table_minPower_off = 0x320;
+    Table_maxPower_off = 0x328;
+
+    // SoccerTeamSettings
+    /*
+.data:01865D50 67 C3 68 00                                   DCD aMproperties        ; "mProperties"
+.data:01865D54 C2 E2 6F 00                                   DCD aTeamproperties_1   ; "@\"TeamProperties\""
+.data:01865D58 20                                            DCB 0x20
+     * */
+    SoccerTeamSettings_mProperties_off = 0x20;
+
+    // TeamProperties
+    /*
+.data:01866338 44 5B 7D 00                                   DCD aValues             ; "values"
+.data:0186633C 75 3D 80 00                                   DCD a3d_0               ; "[3d]"
+.data:01866340 08                                            DCB    8
+     * */
+    TeamProperties_values_off = 0x8;
+    TeamProperties_levels_off = 0x20;
 
     // Ball
     /*

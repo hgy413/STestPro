@@ -108,7 +108,7 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
         // 确定我方队伍ID
         u_long myTeamId;
         chetoGameParam* mGP = CALC->mGP;
-        if (mGP->mFlipped == 0) {
+        if (mGP->mFlipped == false) {
             myTeamId = mGP->mTeam1; // 我方是team1
         } else {
             myTeamId = mGP->mTeam2; // 我方是team2

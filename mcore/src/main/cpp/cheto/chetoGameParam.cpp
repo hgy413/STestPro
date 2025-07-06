@@ -68,7 +68,7 @@ void chetoGameParam::initGameParam(bool isInit) {
     if (!isInit) {
         mTable = 0;
         mSoccerControls = 0;
-        mFlipped = 0;
+        mFlipped = false;
         mTeam1 = 0;
         mTeam2 = 0;
     } else {

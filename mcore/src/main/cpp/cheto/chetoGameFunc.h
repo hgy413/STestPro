@@ -31,6 +31,8 @@ public:
     bool wasSomethingMoving(); // mWasSomethingMoving
 
     // angle + power
+    void calcFirstVelocity_my(double* startVelocity, double* startSpin,
+                              int selectBallNum, double angle, double power);
     double getControlsPower(); // 这应该是真实计算power的函数
     double getControlsAngle(); // 这应该是真实计算angle的函数
     double fixControlsAngle(double angle);

@@ -90,6 +90,11 @@ bool chetoGameFunc::wasSomethingMoving() {
 }
 
 // angle + power
+void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
+                                         int selectBallNum, double angle, double power) {
+
+}
+
 double chetoGameFunc::getControlsPower() {
     u_long soccerControls_v = soccerControls();
     if (!isValidPtr(soccerControls_v)) {

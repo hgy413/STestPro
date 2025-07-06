@@ -12,7 +12,19 @@ public:
     void reset();
 
 public:
+    // 力量，角度
+    int mSelectedBallNumber;             // 选中的球的编号
+
+    double mPower;
+    double mAngle;
+
+    // 首次击球的cue数据
+    double mStartVelocity[2];
+    double mStartSpin[3];                // 旋转数据,默认都是0
+
     bool mIsCalcFinished;                // 本次数据是否已计算完成
 };
+
+
 
 

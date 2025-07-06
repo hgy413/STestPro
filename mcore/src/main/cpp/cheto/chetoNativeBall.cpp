@@ -68,7 +68,7 @@ void chetoBall::reset() {
         delete mPts[i];
     }
     mPts.clear();
-    mTeamId = -1; // 默认没有队伍
+    mTeamType = -1;
     mIsSelected = false;
 }
 
@@ -88,8 +88,8 @@ cJSON* chetoBall::toJson() {
     }
     cJSON_AddItemToObject(obj, "f", array_pts);
 
-    cJSON* item_teamid = cJSON_CreateNumber(mTeamId);
-    cJSON_AddItemToObject(obj, "g", item_teamid);
+    cJSON* item_teamtype = cJSON_CreateNumber(mTeamType);
+    cJSON_AddItemToObject(obj, "g", item_teamtype);
 
     cJSON* item_isselected = cJSON_CreateBool(mIsSelected);
     cJSON_AddItemToObject(obj, "h", item_isselected);
@@ -103,9 +103,7 @@ chetoTable::chetoTable() {
 void chetoTable::reset() {
     mIsInGame = false;
     mIsTableMode = false; // 是否是平板模式
-    mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
-    mTeam1 = 0;
-    mTeam2 = 0;
+    mFlipped = false; // 对手先出手，mFlipped 为 1，我方先出手为0
     mAngle = 0.0; // 当前击球角度
 }
 
@@ -113,15 +111,11 @@ cJSON* chetoTable::toJson() {
     cJSON *obj = cJSON_CreateObject();
     cJSON* item_isInGame = cJSON_CreateBool(mIsInGame);
     cJSON* item_isTableMode = cJSON_CreateBool(mIsTableMode);
-    cJSON* item_flipped = cJSON_CreateNumber(mFlipped);
-    cJSON* item_team1 = cJSON_CreateNumber(mTeam1);
-    cJSON* item_team2 = cJSON_CreateNumber(mTeam2);
+    cJSON* item_flipped = cJSON_CreateBool(mFlipped);
     cJSON* item_angle = cJSON_CreateNumber(mAngle);
     cJSON_AddItemToObject(obj, "a0", item_isInGame);
     cJSON_AddItemToObject(obj, "a1", item_isTableMode);
     cJSON_AddItemToObject(obj, "a2", item_flipped);
-    cJSON_AddItemToObject(obj, "a3", item_team1);
-    cJSON_AddItemToObject(obj, "a4", item_team2);
     cJSON_AddItemToObject(obj, "a5", item_angle);
     return obj;
 }
@@ -138,14 +132,14 @@ void chetoNativeBall::reset() {
     mTableInfo.reset();
 }
 
-void chetoNativeBall::addPosition(int index, int number, double radius, int teamId, bool isSelected,  double x, double y) {
+void chetoNativeBall::addPosition(int index, int number, double radius, int teamType, bool isSelected,  double x, double y) {
     if (number >= 0 && number < 30 && index >= 0 && index < 30) { // 这里只能用30限制，因为可能mPuckCount还没初始化
         if (x != 0.0 || y != 0.0) { // 增加一层过滤
             mBalls[index].mIndex = index;
             mBalls[index].mNumber = number;
             mBalls[index].mRadius = radius;
             mBalls[index].mPts.push_back(new chetoPoint(x, y));
-            mBalls[index].mTeamId = teamId; // 球的队伍类型
+            mBalls[index].mTeamType = teamType; // 球的队伍类型
             mBalls[index].mIsSelected = isSelected; // 是否被选中，作为击球点
             //RLOGE("chetoNativeBall::addPosition: size:%d index:%d, number:%d, x:%f, y:%f", mBalls[index].mPts.size(), index, number, x, y);
         }

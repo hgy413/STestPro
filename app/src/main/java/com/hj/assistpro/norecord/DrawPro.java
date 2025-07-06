@@ -134,7 +134,7 @@ public class DrawPro {
 
                 if (sChetoBall.mTableInfo.mAngle != 0) {
                     double angle = sChetoBall.mTableInfo.mAngle;
-                    if (0 != sChetoBall.mTableInfo.mFlipped) {
+                    if (sChetoBall.mTableInfo.mFlipped) {
                         angle = Math.PI - angle; // 如果翻转了，角度取反
                     }
                     

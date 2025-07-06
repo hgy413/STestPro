@@ -46,8 +46,8 @@ public:
     u_long mTable = 0;
     u_long mSoccerControls = 0;
     int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
-    int mTeam1 = 0;
-    int mTeam2 = 0;
+    u_long mTeam1 = 0;
+    u_long mTeam2 = 0;
     bool mIsTableMode = false; // 是否是平板模式
 
 public:

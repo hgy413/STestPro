@@ -15,7 +15,7 @@ void chetoBkBall::reset() {
     mVelocity[0] = mVelocity[1] = 0.0;
     mSpin[0] = mSpin[1] = mSpin[2] = 0.0;
     mRadius = 0.0;
-    mTeamId = -1; // 默认没有队伍
+    mTeamType = -1; // 默认没有队伍
     mIsSelected = false;
 }
 
@@ -100,36 +100,26 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
     ptr->mSpin[1] = *(double *) (ball + CGD->Ball_spin_off + 8);// spin[1]
     ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
     ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
-    ptr->mTeamId = *(int *) (ball + CGD->Ball_team_off); // 球的队伍类型
-}
-
-int chetoCalcBackUp::getTeamType(chetoCalc* CALC, int number) {
-    chetoBkBallPtr ptr = objectAtNumber(number);
-    if (ptr == nullptr) {
-        RLOGE("ccb--getTeamType not found ball number:%d", number);
-        return -1; // 未找到球
-    }
-    int ballTeamId = ptr->mTeamId;
+    u_long ballTeamId = *(u_long *) (ball + CGD->Ball_team_off); // 球的队伍类型
     // 如果是小足球
     if (ballTeamId == 0) {
-        return 2; // 小足球
-    }
-    // 确定我方队伍ID
-    int myTeamId;
-    chetoGameParam* mGP = CALC->mGP;
-    if (mGP->mFlipped == 0) {
-        myTeamId = mGP->mTeam1; // 我方是team1
+        ptr->mTeamType = 2; // 小足球
     } else {
-        myTeamId = mGP->mTeam2; // 我方是team2
+        // 确定我方队伍ID
+        u_long myTeamId;
+        chetoGameParam* mGP = CALC->mGP;
+        if (mGP->mFlipped == 0) {
+            myTeamId = mGP->mTeam1; // 我方是team1
+        } else {
+            myTeamId = mGP->mTeam2; // 我方是team2
+        }
+        // 判断球是我方还是对手方
+        if (ballTeamId == myTeamId) {
+            ptr->mTeamType = 0; // 我方球
+        } else {
+            ptr->mTeamType = 1; // 对手球
+        }
     }
-    // 判断球是我方还是对手方
-    if (ballTeamId == myTeamId) {
-        return 0; // 我方球
-    } else {
-        return 1; // 对手球
-    }
-
-    return 0; // 索引无效，默认返回0
 }
 
 chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {

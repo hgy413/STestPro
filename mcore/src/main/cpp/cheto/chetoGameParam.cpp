@@ -74,8 +74,8 @@ void chetoGameParam::initGameParam(bool isInit) {
     } else {
         mTable = table();
         mSoccerControls = soccerControls();
-        safe_readex(int, mTeam1, mTable, mCGD->Table_mTeam1_off);
-        safe_readex(int, mTeam2, mTable, mCGD->Table_mTeam2_off);
+        safe_readex(u_long, mTeam1, mTable, mCGD->Table_mTeam1_off);
+        safe_readex(u_long, mTeam2, mTable, mCGD->Table_mTeam2_off);
         safe_readex(bool, mFlipped, mTable, mCGD->Table_mFlipped_off);
         mIsInGame = mTable != 0 && mSoccerControls != 0 && mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍都不为0，则认为在游戏中
     }
@@ -213,8 +213,8 @@ bool chetoGameParam::isInGame(int menuStateId) {
     if (!isValidPtr(mSoccerControls)) {
         return false;
     }
-    safe_readex(int, mTeam1, table_v, mCGD->Table_mTeam1_off);
-    safe_readex(int, mTeam2, table_v, mCGD->Table_mTeam2_off);
+    safe_readex(u_long, mTeam1, table_v, mCGD->Table_mTeam1_off);
+    safe_readex(u_long, mTeam2, table_v, mCGD->Table_mTeam2_off);
     return mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍id都不为0，则认为在游戏中
 }
 

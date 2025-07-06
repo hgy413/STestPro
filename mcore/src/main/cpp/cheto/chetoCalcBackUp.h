@@ -23,7 +23,7 @@ public:
 
     int mIndex;  // 快速记录
     int mNumber; // 64位so显示也是4位，所以是int
-    int mTeamId;
+    int mTeamType; // 0我方球 1对手球 2小足球
     bool mIsSelected; // 被选中的做为击球点
 };
 typedef chetoBkBall* chetoBkBallPtr;
@@ -36,7 +36,6 @@ public:
 
     bool copyBalls(chetoCalc* CALC);
     void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
-    int getTeamType(chetoCalc* CALC, int number); //0我方球 1对手球 2小足球, 这里和java有一点区别，这里传的是number，而java传的是ball的index
     chetoBkBallPtr objectAtNumber(int number);
 
 public:

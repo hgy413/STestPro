@@ -48,7 +48,7 @@ public class ChetoBall {
         public Vector<chetoPoint> mPts = new Vector<>();   // 球在一次运行计算中，所有碰撞的坐标点
 
         @SerializedName("g")
-        public int mTeamId;
+        public int mTeamType;                            // 球的类型，0我方球 1对手球 2小足球
 
         @SerializedName("h")
         public boolean mIsSelected;                            // 是否被选中，作为击球点
@@ -60,12 +60,7 @@ public class ChetoBall {
         @SerializedName("a1")
         public boolean mIsTableMode;
         @SerializedName("a2")
-        public int mFlipped;
-        @SerializedName("a3")
-        public int mTeam1;
-        @SerializedName("a4")
-        public int mTeam2;
-
+        public boolean mFlipped;
         /*
 1.Android坐标系：
     原点在左上角(0,0)
@@ -111,27 +106,7 @@ public class ChetoBall {
 
  public int getTeamType(int index) { //0我方球 1对手球 2小足球
      if (index >= 0 && index < mBallCount) {
-         int ballTeamId = mBalls[index].mTeamId;
-
-         // 如果是小足球
-         if (ballTeamId == 0) {
-             return 2; // 小足球
-         }
-
-         // 确定我方队伍ID
-         int myTeamId;
-         if (mTableInfo.mFlipped == 0) {
-             myTeamId = mTableInfo.mTeam1; // 我方是team1
-         } else {
-             myTeamId = mTableInfo.mTeam2; // 我方是team2
-         }
-
-         // 判断球是我方还是对手方
-         if (ballTeamId == myTeamId) {
-             return 0; // 我方球
-         } else {
-             return 1; // 对手球
-         }
+         return mBalls[index].mTeamType;
      }
      return 0; // 索引无效，默认返回0
  }

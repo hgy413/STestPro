@@ -111,7 +111,7 @@ void chetoCalc::addBallPosition(chetoBkBallPtr ball, int index) {
     int number = ball->getBallNumber();
     double *position = ball->getBallPosition();
     double radius = ball->getBallRadius();
-    mTableBD->addPosition(index, number, radius, ball->mTeamId, ball->mIsSelected, position[0], position[1]);
+    mTableBD->addPosition(index, number, radius, ball->mTeamType, ball->mIsSelected, position[0], position[1]);
 }
 
 void chetoCalc::addAllBallPosition() {
@@ -120,8 +120,6 @@ void chetoCalc::addAllBallPosition() {
         addBallPosition(ball, i);
     }
     mTableBD->mTableInfo.mFlipped = mGP->mFlipped;
-    mTableBD->mTableInfo.mTeam1 = mGP->mTeam1;
-    mTableBD->mTableInfo.mTeam2 = mGP->mTeam2;
 }
 
 void chetoCalc::tableBD2ScreenBD() {
@@ -161,7 +159,7 @@ void chetoCalc::tableBD2ScreenBD() {
                                                    pts_gl[1], mWidth, mHeight);
                 mScreenBD->addPosition(mTableBD->mBalls[i].mIndex, mTableBD->mBalls[i].mNumber,
                                        ball_radius_screen,
-                                       mTableBD->mBalls[i].mTeamId,
+                                       mTableBD->mBalls[i].mTeamType,
                                         mTableBD->mBalls[i].mIsSelected,
                                        pts_screen[0], pts_screen[1]);
 //                RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f][%f--%f]",
@@ -170,8 +168,6 @@ void chetoCalc::tableBD2ScreenBD() {
         }
         mScreenBD->mBallCount = mTableBD->mBallCount = mBK->mCopyCount;
         mScreenBD->mTableInfo.mFlipped = mTableBD->mTableInfo.mFlipped;
-        mScreenBD->mTableInfo.mTeam1 = mTableBD->mTableInfo.mTeam1;
-        mScreenBD->mTableInfo.mTeam2 = mTableBD->mTableInfo.mTeam2;
     }
 }
 

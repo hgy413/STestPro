@@ -45,7 +45,7 @@ public:
     int mNumber;                    // 球的编号
     double mRadius;                 // 球的半径
     std::vector<chetoPtr> mPts;     // 球在一次运行计算中，所有碰撞的坐标点
-    int mTeamId;
+    int mTeamType;                  // 0我方球 1对手球 2小足球
     bool mIsSelected;                // 是否被选中，作为击球点
 };
 
@@ -58,18 +58,16 @@ public:
 
 public:
     bool mIsInGame;
-    bool mIsTableMode; // 是否是平板模式
-    int mFlipped = 0; // 对手先出手，mFlipped 为 1，我方先出手为0
-    int mTeam1 = 0;
-    int mTeam2 = 0;
-    double mAngle;    // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
+    bool mIsTableMode;      // 是否是平板模式
+    bool mFlipped = false;  // 对手先出手，mFlipped 为 1，我方先出手为0
+    double mAngle;          // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
 };
 
 class chetoNativeBall {
 public:
     chetoNativeBall();
     void reset();
-    void addPosition(int index, int number, double radius, int teamId, bool isSelected, double x, double y);
+    void addPosition(int index, int number, double radius, int teamType, bool isSelected, double x, double y);
     char* toJson(); // 注意外部要free
 
 public:

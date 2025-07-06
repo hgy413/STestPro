@@ -34,10 +34,10 @@ void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamSettings_v) {
     safe_readex(double, mLevels[1], teamProperties_v, CGD->TeamProperties_levels_off + 8);
     safe_readex(double, mLevels[2], teamProperties_v, CGD->TeamProperties_levels_off + 16);
 
-//    RLOGE("chetoBkTeamProperties--init: "
-//          "Power:%f, Aim:%f, Time:%f, PowerLevel:%f, AimLevel:%f, TimeLevel:%f",
-//          mValues[0], mValues[1], mValues[2],
-//          mLevels[0], mLevels[1], mLevels[2]);
+    RLOGE("chetoBkTeamProperties--init: "
+          "Power:%f, Aim:%f, Time:%f, PowerLevel:%f, AimLevel:%f, TimeLevel:%f",
+          mValues[0], mValues[1], mValues[2],
+          mLevels[0], mLevels[1], mLevels[2]);
 }
 
 double chetoBkTeamProperties::getPowerProperty() {
@@ -107,8 +107,6 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
     }
 
     resetCopy();
-    mTeam1Properties.init(CALC, CALC->mGP->mTeam1);
-    mTeam2Properties.init(CALC, CALC->mGP->mTeam2);
     u_long v20[16] = {0};
     u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
     if (count) {

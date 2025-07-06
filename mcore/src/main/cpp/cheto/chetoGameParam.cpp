@@ -2,6 +2,7 @@
 #include "chetoCalc.h"
 #include "chetoGameFunc.h"
 #include "chetoGameData.h"
+#include "chetoCalcBackUp.h"
 
 chetoGameParam::chetoGameParam(chetoCalc* calc) {
     mCalc = calc;
@@ -11,6 +12,7 @@ bool chetoGameParam::initParamGlobal() {
     if (!mIsInitGlobal) {
         // 不能放在构造函数中，因为这时mCGF还没创建
         mCGD = mCalc->mCGF->mCGD;
+        mBK = mCalc->mBK;
         mMainManager = mainManager();
         mGameManager = gameManager();
         mMenuManager = menuManager();
@@ -71,12 +73,17 @@ void chetoGameParam::initGameParam(bool isInit) {
         mFlipped = false;
         mTeam1 = 0;
         mTeam2 = 0;
+        mBK->mTeam1Properties.reset();
+        mBK->mTeam2Properties.reset();
     } else {
         mTable = table();
         mSoccerControls = soccerControls();
         safe_readex(u_long, mTeam1, mTable, mCGD->Table_mTeam1_off);
         safe_readex(u_long, mTeam2, mTable, mCGD->Table_mTeam2_off);
         safe_readex(bool, mFlipped, mTable, mCGD->Table_mFlipped_off);
+        // 在table中没有机会换Team，所以就在这里初始化一次吧
+        mBK->mTeam1Properties.init(mCalc, mTeam1);
+        mBK->mTeam2Properties.init(mCalc, mTeam2);
         mIsInGame = mTable != 0 && mSoccerControls != 0 && mTeam1 != 0 && mTeam2 != 0; // 如果两个队伍都不为0，则认为在游戏中
     }
     RLOGE("initGameParam:%d\n"

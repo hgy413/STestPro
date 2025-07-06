@@ -3,6 +3,7 @@
 
 class chetoCalc;
 class chetoGameData;
+class chetoCalcBackUp;
 class chetoGameParam {
 public:
     chetoGameParam(chetoCalc *calc);
@@ -53,5 +54,6 @@ public:
 public:
     chetoCalc *mCalc;
     chetoGameData *mCGD;
+    chetoCalcBackUp* mBK;
 };
 

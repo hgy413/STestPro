@@ -36,6 +36,8 @@ public:
 
     bool copyBalls(chetoCalc* CALC);
     void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
+    int getTeamType(chetoCalc* CALC, int number); //0我方球 1对手球 2小足球, 这里和java有一点区别，这里传的是number，而java传的是ball的index
+    chetoBkBallPtr objectAtNumber(int number);
 
 public:
     void initCopy();

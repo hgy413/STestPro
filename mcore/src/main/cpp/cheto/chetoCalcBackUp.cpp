@@ -1,6 +1,7 @@
 #include "chetoCalcBackUp.h"
 #include "chetoGameFunc.h"
 #include "chetoCalc.h"
+#include "chetoGameParam.h"
 #include "core/log.h"
 
 chetoBkBall::chetoBkBall() {
@@ -100,6 +101,44 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
     ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
     ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
     ptr->mTeamId = *(int *) (ball + CGD->Ball_team_off); // 球的队伍类型
+}
+
+int chetoCalcBackUp::getTeamType(chetoCalc* CALC, int number) {
+    chetoBkBallPtr ptr = objectAtNumber(number);
+    if (ptr == nullptr) {
+        RLOGE("ccb--getTeamType not found ball number:%d", number);
+        return -1; // 未找到球
+    }
+    int ballTeamId = ptr->mTeamId;
+    // 如果是小足球
+    if (ballTeamId == 0) {
+        return 2; // 小足球
+    }
+    // 确定我方队伍ID
+    int myTeamId;
+    chetoGameParam* mGP = CALC->mGP;
+    if (mGP->mFlipped == 0) {
+        myTeamId = mGP->mTeam1; // 我方是team1
+    } else {
+        myTeamId = mGP->mTeam2; // 我方是team2
+    }
+    // 判断球是我方还是对手方
+    if (ballTeamId == myTeamId) {
+        return 0; // 我方球
+    } else {
+        return 1; // 对手球
+    }
+
+    return 0; // 索引无效，默认返回0
+}
+
+chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
+        if (it->second->getBallNumber() == number) {
+            return it->second;
+        }
+    }
+    return nullptr;
 }
 
 void chetoCalcBackUp::initCopy() {

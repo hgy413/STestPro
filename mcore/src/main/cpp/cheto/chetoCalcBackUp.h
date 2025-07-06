@@ -6,6 +6,26 @@ class chetoGameFunc;
 class chetoCalc;
 using namespace std;
 
+class chetoBkTeamProperties {
+public:
+    chetoBkTeamProperties();
+    void reset();
+    void init(chetoCalc* CALC, u_long teamProperties_v);
+
+    double getPowerProperty();
+    double getAimProperty();
+    double getTimeProperty();
+
+    double getPowerLevel();
+    double getAimLevel();
+    double getTimeLevel();
+
+public:
+    double mValues[3]; // 0:力量 1:角度 2:时间
+    double mLevels[3]; // 0:力量 1:角度 2:时间
+};
+typedef chetoBkTeamProperties* chetoBkTeamPropertiesPtr;
+
 class chetoBkBall {
 public:
     chetoBkBall();
@@ -46,4 +66,7 @@ public:
 public:
     std::map<int, chetoBkBallPtr> mCopyBallMap;
     int mCopyCount;
+
+    chetoBkTeamProperties mTeam1Properties; // team1球杆属性
+    chetoBkTeamProperties mTeam2Properties; // team2球杆属性
 };

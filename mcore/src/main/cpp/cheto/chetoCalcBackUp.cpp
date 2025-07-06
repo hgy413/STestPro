@@ -2,7 +2,58 @@
 #include "chetoGameFunc.h"
 #include "chetoCalc.h"
 #include "chetoGameParam.h"
+#include "chetoGameData.h"
 #include "core/log.h"
+
+chetoBkTeamProperties::chetoBkTeamProperties() {
+   reset();
+}
+
+void chetoBkTeamProperties::reset() {
+    mValues[0] = mValues[1] = mValues[2] = 0.0; // 力量，角度，时间
+    mLevels[0] = mLevels[1] = mLevels[2] = 0.0; // 力量，角度，时间
+}
+
+void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamProperties_v) {
+    if (!isValidPtr(teamProperties_v)) {
+        return;
+    }
+    reset();
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    // 读取力量，角度，时间
+    safe_readex(double, mValues[0], teamProperties_v, CGD->TeamProperties_values_off);
+    safe_readex(double, mValues[1], teamProperties_v, CGD->TeamProperties_values_off + 8);
+    safe_readex(double, mValues[2], teamProperties_v, CGD->TeamProperties_values_off + 16);
+
+    // 读取力量，角度，时间等级
+    safe_readex(double, mLevels[0], teamProperties_v, CGD->TeamProperties_levels_off);
+    safe_readex(double, mLevels[1], teamProperties_v, CGD->TeamProperties_levels_off + 8);
+    safe_readex(double, mLevels[2], teamProperties_v, CGD->TeamProperties_levels_off + 16);
+}
+
+double chetoBkTeamProperties::getPowerProperty() {
+    return mValues[0];
+}
+
+double chetoBkTeamProperties::getAimProperty() {
+    return mValues[1];
+}
+
+double chetoBkTeamProperties::getTimeProperty() {
+    return mValues[2];
+}
+
+double chetoBkTeamProperties::getPowerLevel() {
+    return mLevels[0];
+}
+
+double chetoBkTeamProperties::getAimLevel() {
+    return mLevels[1];
+}
+
+double chetoBkTeamProperties::getTimeLevel() {
+    return mLevels[2];
+}
 
 chetoBkBall::chetoBkBall() {
     reset();
@@ -47,6 +98,8 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
     }
 
     resetCopy();
+    mTeam1Properties.init(CALC, CALC->mGP->mTeam1);
+    mTeam2Properties.init(CALC, CALC->mGP->mTeam2);
     u_long v20[16] = {0};
     u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
     if (count) {

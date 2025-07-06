@@ -24,9 +24,9 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
     if (CGF->isEqual(mPower, power_v)
         && CGF->isEqual(mAngle, angle_v)
         && selectedBallNumber == mSelectedBallNumber) {
-        RLOGE("chetoCueProperty[cue-same]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
-              mPower, mAngle, mSelectedBallNumber,
-              mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
+//        RLOGE("chetoCueProperty[cue-same]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
+//              mPower, mAngle, mSelectedBallNumber,
+//              mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
         return 0;
     }
 

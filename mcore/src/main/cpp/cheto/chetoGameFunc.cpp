@@ -92,7 +92,40 @@ bool chetoGameFunc::wasSomethingMoving() {
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {
-
+    double spin0 = 0.0;
+    double spin1 = 0.0;
+    double adjustPower = 1.0;
+    if (power <= 1.0) {
+        adjustPower = power;
+        if (power < 0.0) {
+            adjustPower = 0.0;
+        }
+    }
+    u_long table_v = table();
+    double finalPower = 0.0;
+    if (isValidPtr(table_v)) {
+        finalPower = calculateFinalPower_forBall(selectBallNum, adjustPower);
+    }
+    chetoCalcBackUp* mBK = mCalc->mBK;
+    chetoBkBallPtr ballPtr = mBK->objectAtNumber(selectBallNum);
+    if (ballPtr != nullptr) {
+        double spin_force = spin1 * -0.689655172 * finalPower; // 原 v12
+        double sin_angle = sin(angle);                         // 原 v13
+        double cos_angle = cos(angle);                         // 原 v14
+        double radius = ballPtr->mRadius;
+        startSpin[2] = spin0 * 0.689655172 * finalPower / radius; // spin2
+        startVelocity[0] = finalPower * cos_angle;                // velocity0
+        startVelocity[1] = finalPower * sin_angle;                // velocity1
+        startSpin[0] = -(sin_angle * (spin_force / radius));      // spin0
+        startSpin[1] = cos_angle * (spin_force / radius);         // spin1
+    } else {
+        // 如果没有找到对应的球，返回0速度和0旋转
+        startVelocity[0] = 0.0;
+        startVelocity[1] = 0.0;
+        startSpin[0] = 0.0;
+        startSpin[1] = 0.0;
+        startSpin[2] = 0.0;
+    }
 }
 
 double chetoGameFunc::getControlsPower() {

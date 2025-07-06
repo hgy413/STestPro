@@ -12,12 +12,7 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
         return curState;
     }
 
-
-    u_long table_v = CGF->table();
-    safe_read(u_long, selectedBall, table_v, CGF->mCGD->Table_mSelectedBall_off);
-//    if (selectedBall == 0) { // 没有选中球也计算，计算坐标
-//        return 0;
-//    }
+    u_long selectedBall = CGF->selectedBall();// getGameState中只保留了我方拉杆才会走到这
     safe_read(int, selectedBallNumber, selectedBall, CGF->mCGD->Ball_number_off);
     double power_v = CGF->getControlsPower();
     double angle_v = CGF->getControlsAngle();
@@ -35,9 +30,9 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
     mAngle = angle_v;
     mSelectedBallNumber = selectedBallNumber;
     CGF->calcFirstVelocity_my(mStartVelocity, mStartSpin, selectedBallNumber, angle_v, power_v);
-    RLOGE("chetoCueProperty[cue-change]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
-          mPower, mAngle, mSelectedBallNumber,
-          mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
+//    RLOGE("chetoCueProperty[cue-change]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
+//          mPower, mAngle, mSelectedBallNumber,
+//          mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
     mIsCalcFinished = false; // 表示本属性还未计算成功过
     return 1;
 }
@@ -52,6 +47,11 @@ u_long chetoCueProperty::getGameState(chetoCalc* CALC, chetoGameFunc* CGF) {
     mGP->initParam(menuStateId);
     if (!mGP->mIsInGame) {
         return 2;
+    }
+
+    u_long selectedBall = CGF->selectedBall();
+    if (0 != CGF->getTeamType(selectedBall)) {
+        return 5;// 没有选中球，或对手在选中球
     }
 
     if (CGF->wasSomethingMoving()) {

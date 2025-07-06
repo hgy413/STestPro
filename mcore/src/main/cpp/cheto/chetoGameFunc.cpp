@@ -89,6 +89,40 @@ bool chetoGameFunc::wasSomethingMoving() {
     return false;
 }
 
+u_long chetoGameFunc::selectedBall() {
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return 0;
+    }
+    safe_read(u_long, mSelectedBall, table_v, cheto->mCGF->mCGD->Table_mSelectedBall_off);
+    return mSelectedBall;
+}
+
+int chetoGameFunc::getTeamType(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return -1; // 无效指针
+    }
+    u_long ballTeamId = *(u_long *) (ball + mCGD->Ball_team_off); // 球的队伍类型
+    // 如果是小足球
+    if (ballTeamId == 0) {
+        return 2; // 小足球
+    } else {
+        // 确定我方队伍ID
+        u_long myTeamId;
+        if (mGP->mFlipped == false) {
+            myTeamId = mGP->mTeam1; // 我方是team1
+        } else {
+            myTeamId = mGP->mTeam2; // 我方是team2
+        }
+        // 判断球是我方还是对手方
+        if (ballTeamId == myTeamId) {
+            return 0; // 我方球
+        } else {
+            return 1; // 对手球
+        }
+    }
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {
@@ -568,11 +602,3 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
 //          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }
 
-u_long chetoGameFunc::cc_selectedBall() {
-    u_long table_v = table();
-    if (!isValidPtr(table_v)) {
-        return 0;
-    }
-    safe_read(u_long, mSelectedBall, table_v, cheto->mCGF->mCGD->Table_mSelectedBall_off);
-    return mSelectedBall;
-}

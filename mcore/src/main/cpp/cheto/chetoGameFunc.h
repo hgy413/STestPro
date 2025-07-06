@@ -29,6 +29,8 @@ public:
     u_long playgroundNode(); // mTableNode
     u_long balls(); // mBalls
     bool wasSomethingMoving(); // mWasSomethingMoving
+    u_long selectedBall();
+    int getTeamType(u_long ball); // 获取球的队伍类型
 
     // angle + power
     void calcFirstVelocity_my(double* startVelocity, double* startSpin,
@@ -68,7 +70,7 @@ public:
     bool cc_isMoving(u_long ball);
     bool cc_isMovingOrSpinning(u_long ball);
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
-    u_long cc_selectedBall();
+
 
 };
 

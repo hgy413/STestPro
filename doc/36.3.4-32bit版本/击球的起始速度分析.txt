@@ -55,9 +55,9 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
 }
 
 确认在调用后加速度从0变成有值，
-2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound:table_v:87a96c78, power:1.000000, angle:-0.026400, spin:{0.000000--0.000000}, isPlaySound:1
-2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound bef:mSelectedBall:f66e4238, velocity:{0.000000--0.000000}
-2025-07-05 18:37:39.338 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound aft :mSelectedBall:f66e4238, velocity:{241.915673---6.388058}
+E  takeActualShot_angle_spin_playSound:table_v:87a96c78, power:1.000000, angle:-0.026400, spin:{0.000000--0.000000}, isPlaySound:1
+E  takeActualShot_angle_spin_playSound bef:mSelectedBall:f66e4238, velocity:{0.000000--0.000000}
+E  takeActualShot_angle_spin_playSound aft :mSelectedBall:f66e4238, velocity:{241.915673---6.388058}
 
 process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，所以mSelectedBall会为null，你只能通过遍历打印velocity，你会发现第一次进来时，process_visualsRequired 和 takeActualShot_angle_spin_playSound设置的velocity相同
 
@@ -70,6 +70,24 @@ void __fastcall calculateShot_power_angle_spin_(
         double angle,
         double spin0,
         double spin1)
+		
+		
+发现对手击球时没有调用 getControlsAngle，分析打印它的调用栈
+ W  backtrace:
+ W  #00 pc 00054557  /data/app/~~Pe_cmOYkwZcKjaPfcCsF6A==/com.abcd.soccer-zzYzDPO2TpbbIGkV7Kx9PA==/lib/arm/libscpro.so (_Z13callstackDumpiPKcPPvj+00)
+ W  #01 pc 0005482f  /data/app/~~Pe_cmOYkwZcKjaPfcCsF6A==/com.abcd.soccer-zzYzDPO2TpbbIGkV7Kx9PA==/lib/arm/libscpro.so (_Z15callstackLogcatiPKc+00)
+ W  #02 pc 0006c153  /data/app/~~Pe_cmOYkwZcKjaPfcCsF6A==/com.abcd.soccer-zzYzDPO2TpbbIGkV7Kx9PA==/lib/arm/libscpro.so (_Z39new_takeActualShot_angle_spin_playSoundmPPcddddb+00)
+ W  #03 pc 00f2f97f  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #04 pc 009c8863  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #05 pc 009c1937  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #06 pc 012c7b03  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #07 pc 00d43fbf  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #08 pc 00e00ffb  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ W  #09 pc 00e006ff  /data/app/~~hOO7-fYYO4PyL6WriFvWkw==/com.miniclip.soccerstars-Cx9CxoZhRt6OgcwfPvh8tg==/split_config.armeabi_v7a.apk!/lib/armeabi-v7a/libgame-SSM-GooglePlay-Gold-Release-Module-949.so
+ E  takeActualShot:angle bef diff:3.331700000000000,my_angle:-2.950700000000000,6.282400000000000,0
  
+ 是从 networkEventAnimateShot_ 发过来的
+ 
+
 
 

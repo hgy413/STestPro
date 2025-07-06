@@ -55,6 +55,7 @@ HOOK_DEF(bool, hasEnoughPower, u_long soccerControls_v) {
     return ret;
 }
 
+// 对手击球时，并不会走这个函数
 HOOK_DEF(double, getControlsAngle, u_long gameManager_v, char** a2) {
     double ret = orig_getControlsAngle(gameManager_v, a2);
     double my_ret = cheto->mCGF->getControlsAngle();
@@ -79,40 +80,63 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
          double angle, double spin0, double spin1, bool isPlaySound) {
 //    RLOGE("takeActualShot_angle_spin_playSound:table_v:%08x, power:%f, angle:%f, spin:{%f--%f}, isPlaySound:%d",
 //          table_v, power, angle, spin0, spin1, isPlaySound);
-    u_long mSelectedBall = cheto->mCGF->cc_selectedBall();
-    // 打印来看，这里velocity为0
-    safe_read(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
-    safe_read(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
-    safe_read(double, spinX, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off);
-    safe_read(double, spinY, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 8);
-    safe_read(double, spinZ, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 16);
-    RLOGE("takeActualShot_angle_spin_playSound bf :mSelectedBall:%08x, velocity:{%f--%f}, spin:{%f--%f--%f}",
-          mSelectedBall, velocityX, velocityY, spinX, spinY, spinZ);
+
     orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
 
-    // 打印来看，这里velocity有值了
-    safe_readex(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
-    safe_readex(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
-    safe_readex(double, spinX, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off);
-    safe_readex(double, spinY, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 8);
-    safe_readex(double, spinZ, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 16);
-    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}, spin:{%f--%f--%f}",
-          mSelectedBall, velocityX, velocityY, spinX, spinY, spinZ);
-    orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
+    u_long mSelectedBall = cheto->mCGF->selectedBall();
+    int teamType = cheto->mCGF->getTeamType(mSelectedBall);
+    if (0 == teamType) {
+        //只有我方击球才分析
+        // 打印来看，这里velocity有值了
+        safe_read(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
+        safe_read(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+        safe_read(double, spinX, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off);
+        safe_read(double, spinY, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 8);
+        safe_read(double, spinZ, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 16);
+        // 强制更新一次
+        cheto->mCuePty->update(cheto, cheto->mCGF);
+        if (!cheto->mCGF->isEqual(power, cheto->mCuePty->mPower)) {
+            RLOGE("takeActualShot_angle_spin_playSound:power:%.15f,mPower:%.15f,%.15f,%d",
+                  power, cheto->mCuePty->mPower, power - cheto->mCuePty->mPower,
+                  cheto->mCGF->isEqual(power, cheto->mCuePty->mPower));
+        }
+
+        if (!cheto->mCGF->isEqual(angle, cheto->mCuePty->mAngle)) {
+            RLOGE("takeActualShot_angle_spin_playSound:angle:%.15f,mAngle:%.15f,%.15f,%d",
+                  angle, cheto->mCuePty->mAngle, angle - cheto->mCuePty->mAngle,
+                  cheto->mCGF->isEqual(angle, cheto->mCuePty->mAngle));
+        }
+
+        if (!cheto->mCGF->isEqual(velocityX, cheto->mCuePty->mStartVelocity[0])) {
+            RLOGE("takeActualShot_angle_spin_playSound:velocityX:%.15f,mStartVelocity[0]:%.15f,%.15f,%d",
+                  velocityX, cheto->mCuePty->mStartVelocity[0], velocityX - cheto->mCuePty->mStartVelocity[0],
+                  cheto->mCGF->isEqual(velocityX, cheto->mCuePty->mStartVelocity[0]));
+        }
+        if (!cheto->mCGF->isEqual(velocityY, cheto->mCuePty->mStartVelocity[1])) {
+            RLOGE("takeActualShot_angle_spin_playSound:velocityY:%.15f,mStartVelocity[1]:%.15f,%.15f,%d",
+                  velocityY, cheto->mCuePty->mStartVelocity[1], velocityY - cheto->mCuePty->mStartVelocity[1],
+                  cheto->mCGF->isEqual(velocityY, cheto->mCuePty->mStartVelocity[1]));
+        }
+    }
 }
 
 // 这里必须传double spin0, double spin1，虽然它们一直为0，不传就会乱掉，因为需要它们来初始化spin
 HOOK_DEF(void, calculateShot_power_angle_spin,  u_long table_v,char **a2,u_long selectedBall,double power, double angle, double spin0, double spin1) {
-    double my_power = cheto->mCGF->getControlsPower();
-    double my_angle = cheto->mCGF->getControlsAngle();
-    if (!cheto->mCGF->isEqual(power, my_power)) {
-        RLOGE("calculateShot_power_angle_spin:power:%.15f,my_power:%.15f,%.15f,%d",
-              power, my_power, power - my_power, cheto->mCGF->isEqual(power, my_power));
-    }
+    u_long mSelectedBall = cheto->mCGF->selectedBall();
+    int teamType = cheto->mCGF->getTeamType(mSelectedBall);
+    if (0 == teamType) {
+        //只有我方击球才分析
+        double my_power = cheto->mCGF->getControlsPower();
+        double my_angle = cheto->mCGF->getControlsAngle();
+        if (!cheto->mCGF->isEqual(power, my_power)) {
+            RLOGE("calculateShot_power_angle_spin:power:%.15f,my_power:%.15f,%.15f,%d",
+                  power, my_power, power - my_power, cheto->mCGF->isEqual(power, my_power));
+        }
 
-    if (!cheto->mCGF->isEqual(angle, my_angle)) {
-        RLOGE("calculateShot_power_angle_spin:angle:%.15f,my_angle:%.15f,%.15f,%d",
-              angle, my_angle, angle - my_angle, cheto->mCGF->isEqual(angle, my_angle));
+        if (!cheto->mCGF->isEqual(angle, my_angle)) {
+            RLOGE("calculateShot_power_angle_spin:angle:%.15f,my_angle:%.15f,%.15f,%d",
+                  angle, my_angle, angle - my_angle, cheto->mCGF->isEqual(angle, my_angle));
+        }
     }
     orig_calculateShot_power_angle_spin(table_v, a2, selectedBall, power, angle, spin0, spin1);
 }

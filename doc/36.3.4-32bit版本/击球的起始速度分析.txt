@@ -59,7 +59,17 @@ HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, d
 2025-07-05 18:37:39.337 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound bef:mSelectedBall:f66e4238, velocity:{0.000000--0.000000}
 2025-07-05 18:37:39.338 11628-11771 STest_Lib               com.abcd.soccer                      E  takeActualShot_angle_spin_playSound aft :mSelectedBall:f66e4238, velocity:{241.915673---6.388058}
 
-不过很奇怪，我发现 process_visualsRequired在takeActualShot_angle_spin_playSound之后调用，但这时 velocity 为 0
+process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，所以mSelectedBall会为null，你只能通过遍历打印velocity，你会发现第一次进来时，process_visualsRequired 和 takeActualShot_angle_spin_playSound设置的velocity相同
+
+另外在 takeActualShot_angle_spin_playSound_ 内部的 calculateShot_power_angle_spin，最后一定要带上spin参数，它们为0，但必须有
+void __fastcall calculateShot_power_angle_spin_(
+        u_long table_v,
+        char **a2,
+        u_long selectedBall,
+        double power,
+        double angle,
+        double spin0,
+        double spin1)
  
 
 

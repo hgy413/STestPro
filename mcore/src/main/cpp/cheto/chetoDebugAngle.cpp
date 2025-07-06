@@ -77,19 +77,44 @@ HOOK_DEF(double, getControlsPower, u_long gameManager_v, char** a2) {
 
 HOOK_DEF(void, takeActualShot_angle_spin_playSound, u_long table_v, char **a2, double power,
          double angle, double spin0, double spin1, bool isPlaySound) {
-    RLOGE("takeActualShot_angle_spin_playSound:table_v:%08x, power:%f, angle:%f, spin:{%f--%f}, isPlaySound:%d",
-          table_v, power, angle, spin0, spin1, isPlaySound);
+//    RLOGE("takeActualShot_angle_spin_playSound:table_v:%08x, power:%f, angle:%f, spin:{%f--%f}, isPlaySound:%d",
+//          table_v, power, angle, spin0, spin1, isPlaySound);
     u_long mSelectedBall = cheto->mCGF->cc_selectedBall();
     // 打印来看，这里velocity为0
-//    safe_read(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
-//    safe_read(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
-//    RLOGE("takeActualShot_angle_spin_playSound bef:mSelectedBall:%08x, velocity:{%f--%f}",mSelectedBall, velocityX, velocityY);
+    safe_read(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
+    safe_read(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+    safe_read(double, spinX, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off);
+    safe_read(double, spinY, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 8);
+    safe_read(double, spinZ, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 16);
+    RLOGE("takeActualShot_angle_spin_playSound bf :mSelectedBall:%08x, velocity:{%f--%f}, spin:{%f--%f--%f}",
+          mSelectedBall, velocityX, velocityY, spinX, spinY, spinZ);
     orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
 
     // 打印来看，这里velocity有值了
-//    safe_readex(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
-//    safe_readex(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
-//    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}",mSelectedBall, velocityX, velocityY);
+    safe_readex(double, velocityX, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off);
+    safe_readex(double, velocityY, mSelectedBall, cheto->mCGF->mCGD->Ball_velocity_off + 8);
+    safe_readex(double, spinX, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off);
+    safe_readex(double, spinY, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 8);
+    safe_readex(double, spinZ, mSelectedBall, cheto->mCGF->mCGD->Ball_spin_off + 16);
+    RLOGE("takeActualShot_angle_spin_playSound aft :mSelectedBall:%08x, velocity:{%f--%f}, spin:{%f--%f--%f}",
+          mSelectedBall, velocityX, velocityY, spinX, spinY, spinZ);
+    orig_takeActualShot_angle_spin_playSound(table_v, a2, power, angle, spin0, spin1, isPlaySound);
+}
+
+// 这里必须传double spin0, double spin1，虽然它们一直为0，不传就会乱掉，因为需要它们来初始化spin
+HOOK_DEF(void, calculateShot_power_angle_spin,  u_long table_v,char **a2,u_long selectedBall,double power, double angle, double spin0, double spin1) {
+    double my_power = cheto->mCGF->getControlsPower();
+    double my_angle = cheto->mCGF->getControlsAngle();
+    if (!cheto->mCGF->isEqual(power, my_power)) {
+        RLOGE("calculateShot_power_angle_spin:power:%.15f,my_power:%.15f,%.15f,%d",
+              power, my_power, power - my_power, cheto->mCGF->isEqual(power, my_power));
+    }
+
+    if (!cheto->mCGF->isEqual(angle, my_angle)) {
+        RLOGE("calculateShot_power_angle_spin:angle:%.15f,my_angle:%.15f,%.15f,%d",
+              angle, my_angle, angle - my_angle, cheto->mCGF->isEqual(angle, my_angle));
+    }
+    orig_calculateShot_power_angle_spin(table_v, a2, selectedBall, power, angle, spin0, spin1);
 }
 
 HOOK_DEF(double, calculateFinalPower_forBall, u_long table_v, char **a2, double power, u_long ball) {
@@ -117,6 +142,7 @@ u_long hasEnoughPower_off = 0;
 u_long getControlsAngle_off = 0;
 u_long getControlsPower_off = 0;
 u_long takeActualShot_angle_spin_playSound_off = 0;
+u_long calculateShot_power_angle_spin_off = 0;
 u_long calculateFinalPower_forBall_off = 0;
 void chetoDebugAngle::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
@@ -129,6 +155,7 @@ void chetoDebugAngle::hook() const {
         getControlsAngle_off = 0xa2730c;
         getControlsPower_off = 0xa273a4;
         takeActualShot_angle_spin_playSound_off = 0xf2f6dc;
+        calculateShot_power_angle_spin_off = 0xf2f5a0;
         calculateFinalPower_forBall_off = 0xf2f4a8;
     }
 
@@ -180,6 +207,12 @@ void chetoDebugAngle::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + takeActualShot_angle_spin_playSound_off),
                                   (void *) new_takeActualShot_angle_spin_playSound,
                                   (void **) &orig_takeActualShot_angle_spin_playSound);
+    }
+
+    if (calculateShot_power_angle_spin_off) {
+        shadowhook_hook_func_addr((void *) (sobase + calculateShot_power_angle_spin_off),
+                                  (void *) new_calculateShot_power_angle_spin,
+                                  (void **) &orig_calculateShot_power_angle_spin);
     }
 
     if (calculateFinalPower_forBall_off) {

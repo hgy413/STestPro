@@ -4,6 +4,7 @@
 #include "chetoDebugProcessVisualsRequired.h"
 #include "chetoDebugAngle.h"
 #include "chetoDebugAds.h"
+#include "chetoDebugTransform.h"
 
 class chetoCalc;
 class chetoDebug {
@@ -20,6 +21,7 @@ public:
     chetoDebugProcessVisualsRequired* mPVR;     // 处理process_visualsRequired这个函数内部的所有hook
     chetoDebugAngle* mAngle;                    // 处理角度相关的hook
     chetoDebugAds* mAds;                        // 处理广告相关的hook
+    chetoDebugTransform* mTransform;            // 处理坐标变换相关的hook
     chetoCalc* mCALC;
 };
 

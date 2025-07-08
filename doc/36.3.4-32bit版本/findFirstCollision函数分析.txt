@@ -1,8 +1,51 @@
 先hook试下，确认下函数原型
-  findFirstCollision:table_v:90529af8, oneLoopTime:0.016000
-
-再确认下内部的
+findFirstCollision:table_v:90529af8, oneLoopTime:0.016000
+我们先确认下time，从逻辑看下，
 findFirstCollisionBall_timeSliceFraction_
+传入的时间和cc_time是相同的，也就是如果前面撞球了，返回collision对象，collision对象的时间应该就是 getTimeB2Ball 返回的时间了
+也应该是下次 findFirstCollisionBall_timeSliceFraction_ 传入的时间了，我们先确认下这个逻辑的正确性，
+也就是我们不打印time为0.016或 DBL_MAX的时间，
+打印确认：
+HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long ball,double remainTime) {
+    //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, ball, remainTime);
+    if (!cheto->mCGF->isEqual(remainTime, 0.016)) {
+        RLOGE("findFirstCollisionBall_timeSliceFraction: remainTime is not 0.016, but %.15f", remainTime);
+    }
+    u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+    return ret;
+}
+
+HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
+    double ret = orig_getTimeB2Ball(moveBall_v, ball_v, time);
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    chetoBkBallPtr chetoBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoBallPtr, ball_v);
+    double my_ret = cheto->mCGF->getTimeB2Ball_my(chetoMoveBallPtr, chetoBallPtr, time);
+    //if (!cheto->mCGF->isEqual(ret, my_ret))
+    {// 理论上要相等，不打印
+        if (!cheto->mCGF->isEqual(ret, DBL_MAX))
+        {
+            RLOGE("getTimeB2Ball:ret:%.15f,my_ret:%.15f,%.15f,%d",
+                  ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+        }
+    }
+    delete chetoMoveBallPtr;
+    delete chetoBallPtr;
+
+    return ret;
+}
+2025-07-08 22:19:41.529 12173-12305 STest_Lib               com.abcd.soccer                      E  getTimeB2Ball:ret:0.008808347453329,my_ret:0.008808347453329,0.000000000000000,1
+2025-07-08 22:19:41.529 12173-12305 STest_Lib               com.abcd.soccer                      E  getBallBallCollision_ballB_time_force: moveBall:0x882532f8[5], ball:0x88268fb8[9], time:0.008808347453329, ballV_deltaXY:20.671402065489307
+2025-07-08 22:19:41.530 12173-12305 STest_Lib               com.abcd.soccer                      E  findFirstCollisionBall_timeSliceFraction: remainTime is not 0.016, but 0.008808347453329
+
+
+
+
+
+
+
+
 
 先自实现 getTimeB2Ball 看起来它和carrom完全一样
 

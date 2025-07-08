@@ -12,4 +12,6 @@ public:
     chetoDebug *mDebug;
     chetoCalc* mCALC;
     chetoGameFunc* mCGF;
+
+    bool mIsInFirstCollision = false;    // 标志是否在FirstCollision执行期间
 }; 

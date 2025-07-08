@@ -6,7 +6,10 @@
 
 HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTime) {
     //RLOGE("findFirstCollision:table_v:%08x, oneLoopTime:%f", table_v, oneLoopTime);
-    u_long ret = orig_findFirstCollision(table_v, a2, oneLoopTime);
+    cheto->mDebug->mFirstCollision->mIsInFirstCollision = true;
+    //u_long ret = orig_findFirstCollision(table_v, a2, oneLoopTime);
+    u_long ret = cheto->mCGF->cc_findFirstCollision(oneLoopTime);
+    cheto->mDebug->mFirstCollision->mIsInFirstCollision = false;
     return ret;
 }
 
@@ -40,8 +43,8 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
 HOOK_DEF(u_long, getBallBallCollision_ballB_time_force, u_long g_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY) {
     safe_read(int, moveBallNum, moveBall, cheto->mCGF->mCGD->Ball_number_off);
     safe_read(int, ballNum, ball, cheto->mCGF->mCGD->Ball_number_off);
-    RLOGE("getBallBallCollision_ballB_time_force:g_BallBallCollision:0x%08lx, moveBall:0x%08lx[%d], ball:0x%08lx[%d], time:%.15f, ballV_deltaXY:%.15f",
-          g_BallBallCollision, moveBall, moveBallNum, ball, ballNum, time, ballV_deltaXY);
+//    RLOGE("getBallBallCollision_ballB_time_force: moveBall:0x%08lx[%d], ball:0x%08lx[%d], time:%.15f, ballV_deltaXY:%.15f",
+//          moveBall, moveBallNum, ball, ballNum, time, ballV_deltaXY);
     u_long ret = orig_getBallBallCollision_ballB_time_force(g_BallBallCollision, a2, moveBall, ball, time, ballV_deltaXY);
     return ret;
 }

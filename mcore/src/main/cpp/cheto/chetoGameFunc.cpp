@@ -631,3 +631,41 @@ void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table
 //          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
 }
 
+bool chetoGameFunc::cc_onTable(u_long ball) {
+    safe_read(int, state, ball, mCGD->Ball_state_off);
+    return state == 1;
+}
+
+u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
+    if (!isEqual(oneLoopTime, 0.016)) {
+        RLOGE("cc_findFirstCollision: oneLoopTime is not 0.016, but %lf", oneLoopTime);
+    }
+    u_long ret = 0;
+    u_long table_v = table();
+    u_long balls_v = balls();
+    u_long v20[16] = {0};
+    double localLoopTime = oneLoopTime;
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count) {
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (!isValidPtr(ball)) {
+                    return false;
+                }
+                if (cc_onTable(ball)) {
+                   u_long (*findFirstCollisionBall_timeSliceFraction_func)(u_long table_v, char** a2, u_long ball,double remainTime);
+                   *(u_long *) (&findFirstCollisionBall_timeSliceFraction_func) = (u_long) (mCGD->sobase + 0xF31000);
+                   u_long collision_cur = findFirstCollisionBall_timeSliceFraction_func(table_v, nullptr, ball, localLoopTime);// 第二个参数没用
+                   if (collision_cur) {
+                       localLoopTime = cc_time(collision_cur);
+                       ret = collision_cur;
+                   }
+                }
+            }
+            count = countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+    return ret;
+}
+

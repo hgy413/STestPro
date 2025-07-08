@@ -102,6 +102,26 @@ HOOK_DEF(bool, isMovingOrSpinning, u_long a1, char** a2) {
     return ret;
 }
 
+HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
+    double ret = orig_getTimeB2Ball(moveBall_v, ball_v, time);
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    chetoBkBallPtr chetoBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoBallPtr, ball_v);
+    double my_ret = cheto->mCGF->getTimeB2Ball_my(chetoMoveBallPtr, chetoBallPtr, time);
+    if (!cheto->mCGF->isEqual(ret, my_ret))
+    {// 理论上要相等，不打印
+        //if (!cheto->mCGF->isEqual(ret, DBL_MAX))
+        {
+            RLOGE("getTimeB2Ball:ret:%.15f,my_ret:%.15f,%.15f,%d",
+                  ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+        }
+    }
+    delete chetoMoveBallPtr;
+    delete chetoBallPtr;
+
+    return ret;
+}
 
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
@@ -117,6 +137,7 @@ u_long time_off = 0;
 u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
+u_long getTimeB2Ball_off = 0;
 
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
@@ -129,7 +150,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         objectAtIndex_off = 0x11ae518;
         isMoving_off = 0x90a310;
         isMovingOrSpinning_off = 0x90a340;
-
+        getTimeB2Ball_off = 0xD748A0;
     }
 
     // hook
@@ -180,6 +201,12 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + isMovingOrSpinning_off),
                                   (void *) new_isMovingOrSpinning,
                                   (void **) &orig_isMovingOrSpinning);
+    }
+
+    if (getTimeB2Ball_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getTimeB2Ball_off),
+                                  (void *) new_getTimeB2Ball,
+                                  (void **) &orig_getTimeB2Ball);
     }
 
 

@@ -3,6 +3,7 @@
 class chetoDebug;
 class chetoCalc;
 class chetoGameFunc;
+class chetoCalcBackUp;
 class chetoDebugProcessVisualsRequired {
 public:
     chetoDebugProcessVisualsRequired(chetoDebug *debug);

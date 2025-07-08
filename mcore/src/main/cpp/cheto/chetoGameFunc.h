@@ -3,6 +3,7 @@
 
 #include "chetoGameData.h"
 #include "chetoGameFixFunc.h"
+#include "chetoCalcBackUp.h"
 
 class chetoCalc;
 class chetoGameFunc : public chetoGameFixFunc {
@@ -32,6 +33,9 @@ public:
     u_long selectedBall();
     int getTeamType(u_long ball); // 获取球的队伍类型
 
+    // ball
+    double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
+
     // angle + power
     void calcFirstVelocity_my(double* startVelocity, double* startSpin,
                               int selectBallNum, double angle, double power);
@@ -43,6 +47,7 @@ public:
     double getPower(); // 这个函数是计算power的函数，但不是真实的power
     bool hasEnoughPower(); // 是否有足够的力量
     double calculateFinalPower_forBall(int number, double power);
+
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);

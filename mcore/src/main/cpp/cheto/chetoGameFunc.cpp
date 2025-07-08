@@ -123,6 +123,35 @@ int chetoGameFunc::getTeamType(u_long ball) {
     }
 }
 
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
+    double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];
+    double dy = ball_v->mPosition[1] - moveBall_v->mPosition[1];
+    double vx = ball_v->mVelocity[0] - moveBall_v->mVelocity[0];
+    double vy = ball_v->mVelocity[1] - moveBall_v->mVelocity[1];
+
+    double dot2 = 2.0 * (dx * vx + dy * vy);
+    if (dot2 >= 0.0) {
+        return std::numeric_limits<double>::max(); // 两球在远离
+    }
+
+    double v2 = vx * vx + vy * vy;
+    double rSum = moveBall_v->mRadius + ball_v->mRadius;
+    double d2 = dx * dx + dy * dy - rSum * rSum;
+    double discr = 4.0 * v2 * d2;
+
+    if (dot2 * dot2 < discr) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 无实根，无碰撞
+    }
+
+    double t = (-dot2 - sqrt(dot2 * dot2 - discr)) / (2.0 * v2);
+    if (t < 0.0 || t > time + 1.0e-11) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 时间非法
+    }
+
+    return t;
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {

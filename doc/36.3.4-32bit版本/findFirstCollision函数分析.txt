@@ -1,0 +1,7 @@
+先hook试下，确认下函数原型
+  findFirstCollision:table_v:90529af8, oneLoopTime:0.016000
+
+再确认下内部的
+findFirstCollisionBall_timeSliceFraction_
+
+先自实现 getTimeB2Ball 看起来它和carrom完全一样

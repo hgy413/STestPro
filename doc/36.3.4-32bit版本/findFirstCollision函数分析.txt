@@ -5,9 +5,13 @@
 findFirstCollisionBall_timeSliceFraction_
 
 先自实现 getTimeB2Ball 看起来它和carrom完全一样
-getBallBallCollision_ballB_time_force_ 的定义如下：
 
+getBallBallCollision_ballB_time_force_分析：
+
+getBallBallCollision_ballB_time_force_ 的定义如下：
 Collision* __fastcall getBallBallCollision_ballB_time_force_(u_long g_BallBallCollision, char **a2, Ball* moveBall, Ball* ball, double time, double ballV_deltaXY)
 u_long __fastcall getBallBallCollision_ballB_time_force_(u_long g_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY)
-								 
+内部的 
+int __fastcall initWithTime_force_(int a1, int a2, double time_v, double force)
+就是设置mTime, mForce								 
 								 

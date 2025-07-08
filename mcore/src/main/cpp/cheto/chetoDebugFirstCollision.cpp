@@ -1,0 +1,93 @@
+#include "chetoDebugFirstCollision.h"
+#include "chetoCalc.h"
+#include "chetoDebug.h"
+#include "chetoGameFunc.h"
+#include "mystack.h"
+
+HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTime) {
+    //RLOGE("findFirstCollision:table_v:%08x, oneLoopTime:%f", table_v, oneLoopTime);
+    u_long ret = orig_findFirstCollision(table_v, a2, oneLoopTime);
+    return ret;
+}
+
+HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long ball,double remainTime) {
+    //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, ball, remainTime);
+    u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+    return ret;
+}
+
+HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
+    double ret = orig_getTimeB2Ball(moveBall_v, ball_v, time);
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    chetoBkBallPtr chetoBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoBallPtr, ball_v);
+    double my_ret = cheto->mCGF->getTimeB2Ball_my(chetoMoveBallPtr, chetoBallPtr, time);
+    if (!cheto->mCGF->isEqual(ret, my_ret))
+    {// 理论上要相等，不打印
+        //if (!cheto->mCGF->isEqual(ret, DBL_MAX))
+        {
+            RLOGE("getTimeB2Ball:ret:%.15f,my_ret:%.15f,%.15f,%d",
+                  ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+        }
+    }
+    delete chetoMoveBallPtr;
+    delete chetoBallPtr;
+
+    return ret;
+}
+
+HOOK_DEF(u_long, getBallBallCollision_ballB_time_force, u_long g_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY) {
+    safe_read(int, moveBallNum, moveBall, cheto->mCGF->mCGD->Ball_number_off);
+    safe_read(int, ballNum, ball, cheto->mCGF->mCGD->Ball_number_off);
+    RLOGE("getBallBallCollision_ballB_time_force:g_BallBallCollision:0x%08lx, moveBall:0x%08lx[%d], ball:0x%08lx[%d], time:%.15f, ballV_deltaXY:%.15f",
+          g_BallBallCollision, moveBall, moveBallNum, ball, ballNum, time, ballV_deltaXY);
+    u_long ret = orig_getBallBallCollision_ballB_time_force(g_BallBallCollision, a2, moveBall, ball, time, ballV_deltaXY);
+    return ret;
+}
+
+chetoDebugFirstCollision::chetoDebugFirstCollision(chetoDebug *debug) {
+    mDebug = debug;
+    mCALC = debug->mCALC;
+    mCGF = mCALC->mCGF;
+}
+
+u_long findFirstCollision_off = 0;
+u_long findFirstCollisionBall_timeSliceFraction_off = 0;
+u_long getTimeB2Ball_off = 0;
+u_long getBallBallCollision_ballB_time_force_off = 0;
+void chetoDebugFirstCollision::hook() const {
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
+        //36.3.4
+        findFirstCollision_off = 0xF31484;
+        findFirstCollisionBall_timeSliceFraction_off = 0xF31000;
+        getTimeB2Ball_off = 0xD748A0;
+        getBallBallCollision_ballB_time_force_off = 0x951138;
+    }
+
+    // hook
+    u_long sobase = mCALC->mCGF->mCGD->sobase;
+    if (findFirstCollision_off) {
+        shadowhook_hook_func_addr((void *) (sobase + findFirstCollision_off),
+                                  (void *) new_findFirstCollision,
+                                  (void **) &orig_findFirstCollision);
+    }
+
+    if (findFirstCollisionBall_timeSliceFraction_off) {
+        shadowhook_hook_func_addr((void *) (sobase + findFirstCollisionBall_timeSliceFraction_off),
+                                  (void *) new_findFirstCollisionBall_timeSliceFraction,
+                                  (void **) &orig_findFirstCollisionBall_timeSliceFraction);
+    }
+
+    if (getTimeB2Ball_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getTimeB2Ball_off),
+                                  (void *) new_getTimeB2Ball,
+                                  (void **) &orig_getTimeB2Ball);
+    }
+
+    if (getBallBallCollision_ballB_time_force_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getBallBallCollision_ballB_time_force_off),
+                                  (void *) new_getBallBallCollision_ballB_time_force,
+                                  (void **) &orig_getBallBallCollision_ballB_time_force);
+    }
+} 

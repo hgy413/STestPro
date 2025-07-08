@@ -5,6 +5,7 @@
 #include "chetoDebugAngle.h"
 #include "chetoDebugAds.h"
 #include "chetoDebugTransform.h"
+#include "chetoDebugFirstCollision.h"
 
 class chetoCalc;
 class chetoDebug {
@@ -22,6 +23,7 @@ public:
     chetoDebugAngle* mAngle;                    // 处理角度相关的hook
     chetoDebugAds* mAds;                        // 处理广告相关的hook
     chetoDebugTransform* mTransform;            // 处理坐标变换相关的hook
+    chetoDebugFirstCollision* mFirstCollision; // 处理碰撞检测相关的hook
     chetoCalc* mCALC;
 };
 

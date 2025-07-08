@@ -1953,3 +1953,60 @@
 .data:01866356 00                                            DCB    0
 .data:01866357 00                                            DCB    0
 .data:01866358 11 3C 80 00                                   DCD aTeamproperties_6   ; "TeamProperties"
+
+
+15.Collision结构体：
+.data:016CC6F4 1B B2 74 00                                   DCD aSettimeForce       ; "setTime:force:"
+.data:016CC6F8 4D C6 7F 00                                   DCD aV2404d8d16         ; "v24@0:4d8d16"
+.data:016CC6FC 7C 0D 95 00                                   DCD setTime_force_
+.data:016CC700 8B CA 71 00                                   DCD aInitwithtimeFo     ; "initWithTime:force:"
+.data:016CC704 65 3B 7C 00                                   DCD a2404d8d16          ; "@24@0:4d8d16"
+.data:016CC708 94 0D 95 00                                   DCD initWithTime_force_
+.data:016CC70C 1D ED 77 00                                   DCD aTime_0             ; "time"
+.data:016CC710 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:016CC714 E8 0E 95 00                                   DCD time_950ee8
+.data:016CC718 4A 6A 6B 00                                   DCD aSettime            ; "setTime:"
+.data:016CC71C BB 72 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:016CC720 F4 0E 95 00                                   DCD setTime_
+.data:016CC724 ED D1 7D 00                                   DCD aForce_0            ; "force"
+.data:016CC728 3E 5D 6B 00                                   DCD aD804               ; "d8@0:4"
+.data:016CC72C 04 0F 95 00                                   DCD force
+.data:016CC730 53 20 7D 00                                   DCD aSetforce           ; "setForce:"
+.data:016CC734 BB 72 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:016CC738 10 0F 95 00                                   DCD setForce_
+.data:016CC73C 00                            unk_16CC73C     DCB    0                ; DATA XREF: .data:016CC788↓o
+.data:016CC73D 00                                            DCB    0
+.data:016CC73E 00                                            DCB    0
+.data:016CC73F 00                                            DCB    0
+.data:016CC740 01                                            DCB    1
+.data:016CC741 00                                            DCB    0
+.data:016CC742 00                                            DCB    0
+.data:016CC743 00                                            DCB    0
+.data:016CC744 6A 2F 6C 00                                   DCD aGetcollisionFo     ; "getCollision:force:"
+.data:016CC748 65 3B 7C 00                                   DCD a2404d8d16          ; "@24@0:4d8d16"
+.data:016CC74C 44 0E 95 00                                   DCD getCollision_force_
+.data:016CC750 02                            unk_16CC750     DCB    2                ; DATA XREF: .data:016CC7CC↓o
+.data:016CC751 00                                            DCB    0
+.data:016CC752 00                                            DCB    0
+.data:016CC753 00                                            DCB    0
+.data:016CC754 17 ED 77 00                                   DCD aMtime              ; "mTime"
+.data:016CC758 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:016CC75C 08                                            DCB    8
+.data:016CC75D 00                                            DCB    0
+.data:016CC75E 00                                            DCB    0
+.data:016CC75F 00                                            DCB    0
+.data:016CC760 9E 2C 7F 00                                   DCD aMforce             ; "mForce"
+.data:016CC764 7F 34 7C 00                                   DCD aD_8                ; "d"
+.data:016CC768 10                                            DCB 0x10
+.data:016CC769 00                                            DCB    0
+.data:016CC76A 00                                            DCB    0
+.data:016CC76B 00                                            DCB    0
+.data:016CC76C 00                            unk_16CC76C     DCB    0                ; DATA XREF: .data:off_16CC7B4↓o
+.data:016CC76D 00                                            DCB    0
+.data:016CC76E 00                                            DCB    0
+.data:016CC76F 00                                            DCB    0
+.data:016CC770 00                                            DCB    0
+.data:016CC771 00                                            DCB    0
+.data:016CC772 00                                            DCB    0
+.data:016CC773 00                                            DCB    0
+.data:016CC774 D8 43 73 00                                   DCD aCollision          ; "Collision"

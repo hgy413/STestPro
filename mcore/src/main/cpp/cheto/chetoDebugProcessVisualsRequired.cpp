@@ -43,6 +43,20 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
     return ret;// 返回true表示继续循环，返回false表示结束计算
 }
 
+HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTime) {
+    //RLOGE("findFirstCollision:table_v:%08x, oneLoopTime:%f", table_v, oneLoopTime);
+    u_long ret = orig_findFirstCollision(table_v, a2, oneLoopTime);
+    return ret;
+}
+
+
+HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long ball,double remainTime) {
+    //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, ball, remainTime);
+    u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+    return ret;
+}
+
+
 HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *result) {
     //u_long ret = orig_countByEnumeratingWithState(a1, a2, a3);
     u_long ret = cheto->mCGF->countByEnumeratingWithState(a1, result);
@@ -53,7 +67,7 @@ HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *resu
     return ret;
 }
 
-HOOK_DEF(double, time, u_long collision, u_long a2) {
+HOOK_DEF(double, time, u_long collision, char** a2) {
     double ret = cheto->mCGF->cc_time(collision);
 //    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
 //        RLOGE("time:collision:0x%08lx, ret:%f", collision, ret);
@@ -96,15 +110,20 @@ chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *d
 }
 
 u_long process_visualsRequired_off = 0;
+u_long findFirstCollision_off = 0;
+u_long findFirstCollisionBall_timeSliceFraction_off = 0;
 u_long countByEnumeratingWithState_off = 0;
 u_long time_off = 0;
 u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
+
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
         process_visualsRequired_off = 0xF31FB8;
+        findFirstCollision_off = 0xF31484;
+        findFirstCollisionBall_timeSliceFraction_off = 0xF31000;
         countByEnumeratingWithState_off = 0x11af0b4;
         time_off = 0x950ee8;
         objectAtIndex_off = 0x11ae518;
@@ -119,6 +138,18 @@ void chetoDebugProcessVisualsRequired::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + process_visualsRequired_off),
                                   (void *) new_process_visualsRequired,
                                   (void **) &orig_process_visualsRequired);
+    }
+
+    if (findFirstCollision_off) {
+        shadowhook_hook_func_addr((void *) (sobase + findFirstCollision_off),
+                                  (void *) new_findFirstCollision,
+                                  (void **) &orig_findFirstCollision);
+    }
+
+    if (findFirstCollisionBall_timeSliceFraction_off) {
+        shadowhook_hook_func_addr((void *) (sobase + findFirstCollisionBall_timeSliceFraction_off),
+                                  (void *) new_findFirstCollisionBall_timeSliceFraction,
+                                  (void **) &orig_findFirstCollisionBall_timeSliceFraction);
     }
 
     if (countByEnumeratingWithState_off) {

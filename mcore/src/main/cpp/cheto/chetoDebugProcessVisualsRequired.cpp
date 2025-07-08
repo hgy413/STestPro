@@ -123,6 +123,15 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
     return ret;
 }
 
+HOOK_DEF(u_long, getBallBallCollision_ballB_time_force, u_long g_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY) {
+    safe_read(int, moveBallNum, moveBall, cheto->mCGF->mCGD->Ball_number_off);
+    safe_read(int, ballNum, ball, cheto->mCGF->mCGD->Ball_number_off);
+    RLOGE("getBallBallCollision_ballB_time_force:g_BallBallCollision:0x%08lx, moveBall:0x%08lx[%d], ball:0x%08lx[%d], time:%.15f, ballV_deltaXY:%.15f",
+          g_BallBallCollision, moveBall, moveBallNum, ball, ballNum, time, ballV_deltaXY);
+    u_long ret = orig_getBallBallCollision_ballB_time_force(g_BallBallCollision, a2, moveBall, ball, time, ballV_deltaXY);
+    return ret;
+}
+
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -138,6 +147,7 @@ u_long objectAtIndex_off = 0;
 u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
 u_long getTimeB2Ball_off = 0;
+u_long getBallBallCollision_ballB_time_force_off = 0;
 
 void chetoDebugProcessVisualsRequired::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
@@ -151,6 +161,7 @@ void chetoDebugProcessVisualsRequired::hook() const {
         isMoving_off = 0x90a310;
         isMovingOrSpinning_off = 0x90a340;
         getTimeB2Ball_off = 0xD748A0;
+        getBallBallCollision_ballB_time_force_off = 0x951138;
     }
 
     // hook
@@ -209,5 +220,10 @@ void chetoDebugProcessVisualsRequired::hook() const {
                                   (void **) &orig_getTimeB2Ball);
     }
 
+    if (getBallBallCollision_ballB_time_force_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getBallBallCollision_ballB_time_force_off),
+                                  (void *) new_getBallBallCollision_ballB_time_force,
+                                  (void **) &orig_getBallBallCollision_ballB_time_force);
+    }
 
 }

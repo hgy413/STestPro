@@ -146,6 +146,7 @@ HOOK_DEF(double, calculateFinalPower_forBall, u_long table_v, char **a2, double 
     safe_read(int, ballNumber, ball, cheto->mCGF->mCGD->Ball_number_off);
     double my_ret = cheto->mCGF->calculateFinalPower_forBall(ballNumber, power);
     if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
+        callstackLogcat(ANDROID_LOG_WARN, TAG);
         RLOGE("calculateFinalPower_forBall:ret:%.15f,my_ret:%.15f,%.15f,%d",
               ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
     }

@@ -40,6 +40,15 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
     return ret;
 }
 
+HOOK_DEF(double, getTimeB2Line, u_long moveBall_v, double pointStartX, double pointStartY,
+         double pointEndX, double pointEndY, double movingTime_v) {
+    safe_read(int, moveBallNum, moveBall_v, cheto->mCGF->mCGD->Ball_number_off);
+//    RLOGE("getTimeB2Line: moveBall:0x%08lx[%d], pointStart:(%.15f,%.15f), pointEnd:(%.15f,%.15f), movingTime:%.15f",
+//          moveBall_v, moveBallNum, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    double ret = orig_getTimeB2Line(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    return ret;
+}
+
 HOOK_DEF(u_long, getBallBallCollision_ballB_time_force, u_long g_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY) {
     safe_read(int, moveBallNum, moveBall, cheto->mCGF->mCGD->Ball_number_off);
     safe_read(int, ballNum, ball, cheto->mCGF->mCGD->Ball_number_off);
@@ -58,6 +67,7 @@ chetoDebugFirstCollision::chetoDebugFirstCollision(chetoDebug *debug) {
 u_long findFirstCollision_off = 0;
 u_long findFirstCollisionBall_timeSliceFraction_off = 0;
 u_long getTimeB2Ball_off = 0;
+u_long getTimeB2Line_off = 0;
 u_long getBallBallCollision_ballB_time_force_off = 0;
 void chetoDebugFirstCollision::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
@@ -65,6 +75,7 @@ void chetoDebugFirstCollision::hook() const {
         findFirstCollision_off = 0xF31484;
         findFirstCollisionBall_timeSliceFraction_off = 0xF31000;
         getTimeB2Ball_off = 0xD748A0;
+        getTimeB2Line_off = 0xD74998;
         getBallBallCollision_ballB_time_force_off = 0x951138;
     }
 
@@ -86,6 +97,12 @@ void chetoDebugFirstCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + getTimeB2Ball_off),
                                   (void *) new_getTimeB2Ball,
                                   (void **) &orig_getTimeB2Ball);
+    }
+
+    if (getTimeB2Line_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getTimeB2Line_off),
+                                  (void *) new_getTimeB2Line,
+                                  (void **) &orig_getTimeB2Line);
     }
 
     if (getBallBallCollision_ballB_time_force_off) {

@@ -197,6 +197,32 @@ double chetoGameFunc::getTimeB2Line_my(chetoBkBallPtr moveBall_v,
     return t;
 }
 
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v) {
+    double vx = movingBall->mVelocity[0];
+    double vy = movingBall->mVelocity[1];
+    double dx = pointX - movingBall->mPosition[0];
+    double dy = pointY - movingBall->mPosition[1];
+
+    double b = -2.0 * (dx * vx + dy * vy); // Quadratic coefficient b
+    double result = std::numeric_limits<double>::max();
+
+    if (b < 0.0) {
+        double v2 = vx * vx + vy * vy; // Velocity squared
+        double d2 = dx * dx + dy * dy; // Distance squared
+        double r2 = movingBall->mRadius * movingBall->mRadius; // Radius squared
+
+        if (d2 - b * b / (4.0 * v2) < r2) {
+            double t = (-b - sqrt(b * b - 4.0 * v2 * (d2 - r2))) / (2.0 * v2);
+            if (t >= 0.0 && t <= movingTime_v + 1.0e-11) {
+                return t;
+            }
+        }
+    }
+
+    return result;
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {

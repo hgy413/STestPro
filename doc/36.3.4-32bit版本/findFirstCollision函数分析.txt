@@ -35,21 +35,41 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
 
     return ret;
 }
-2025-07-08 22:19:41.529 12173-12305 STest_Lib               com.abcd.soccer                      E  getTimeB2Ball:ret:0.008808347453329,my_ret:0.008808347453329,0.000000000000000,1
-2025-07-08 22:19:41.529 12173-12305 STest_Lib               com.abcd.soccer                      E  getBallBallCollision_ballB_time_force: moveBall:0x882532f8[5], ball:0x88268fb8[9], time:0.008808347453329, ballV_deltaXY:20.671402065489307
-2025-07-08 22:19:41.530 12173-12305 STest_Lib               com.abcd.soccer                      E  findFirstCollisionBall_timeSliceFraction: remainTime is not 0.016, but 0.008808347453329
+getTimeB2Ball:ret:0.008808347453329,my_ret:0.008808347453329,0.000000000000000,1
+getBallBallCollision_ballB_time_force: moveBall:0x882532f8[5], ball:0x88268fb8[9], time:0.008808347453329, ballV_deltaXY:20.671402065489307
+findFirstCollisionBall_timeSliceFraction: remainTime is not 0.016, but 0.008808347453329
+
+先自实现 cc_findFirstCollision 最外围，然后再自实现其他的，如果不能自实现，可以先写成函数地址来调用，这样最简单
+double __fastcall getTimeB2Point(Ball *a1, double pointX, double pointY, double movingTime_v)
 
 
 
 
 
+2.自实现 getTimeB2Ball 看起来它和carrom完全一样
+3.自实现 getTimeB2Line
+double __fastcall getTimeB2Line(u_long moveBall_v, double pointStartX, double pointStartY, double pointEndX, double pointEndY, double movingTime_v)
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(-126.414803981781006,75.196676275716513), pointEnd:(-122.889803886413574,76.141197204589844), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(122.889803886413574,76.141197204589844), pointEnd:(126.414803981781006,75.196676275716513), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(126.414803981781006,75.196676275716513), pointEnd:(128.995283148275092,72.616197109222412), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(128.995283148275092,72.616197109222412), pointEnd:(129.939804077148438,69.091197013854980), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(129.939804077148438,69.091197013854980), pointEnd:(129.939804077148438,27.046297073364258), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(129.939804077148438,27.046297073364258), pointEnd:(146.402774810791016,27.046297073364258), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(146.402774810791016,27.046297073364258), pointEnd:(146.402774810791016,-27.046297073364258), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(146.402774810791016,-27.046297073364258), pointEnd:(129.939804077148438,-27.046297073364258), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(129.939804077148438,-27.046297073364258), pointEnd:(129.939804077148438,-69.091197013854980), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(129.939804077148438,-69.091197013854980), pointEnd:(128.995283148275092,-72.616197109222412), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(128.995283148275092,-72.616197109222412), pointEnd:(126.414803981781006,-75.196676275716513), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(126.414803981781006,-75.196676275716513), pointEnd:(122.889803886413574,-76.141197204589844), movingTime:0.016000000000000
+getTimeB2Line: moveBall:0x81396db8[10], pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844), movingTime:0.016000000000000
+
+4.自实现 getTimeB2Point  看起来它和carrom完全一样
+double __fastcall getTimeB2Point(u_long moveBall_v, double pointX, double pointY, double movingTime_v)
 
 
 
-
-先自实现 getTimeB2Ball 看起来它和carrom完全一样
-
-getBallBallCollision_ballB_time_force_分析：
+5.getBallBallCollision_ballB_time_force_分析：
 
 getBallBallCollision_ballB_time_force_ 的定义如下：
 Collision* __fastcall getBallBallCollision_ballB_time_force_(u_long g_BallBallCollision, char **a2, Ball* moveBall, Ball* ball, double time, double ballV_deltaXY)
@@ -57,4 +77,32 @@ u_long __fastcall getBallBallCollision_ballB_time_force_(u_long g_BallBallCollis
 内部的 
 int __fastcall initWithTime_force_(int a1, int a2, double time_v, double force)
 就是设置mTime, mForce								 
+								 
+6.	getBallLineCollision_angle_time_force_pointA_pointB 分析
+u_long __fastcall getBallLineCollision_angle_time_force_pointA_pointB(u_long g_BallLineCollision, char **a2, Ball* moveBall, double lineAngle, double lineTime, double ballV_deltaXY, double pointStartX, double pointStartY, double pointEndX, double pointEndY)
+u_long __fastcall getBallLineCollision_angle_time_force_pointA_pointB(u_long g_BallLineCollision, char **a2, u_long moveBall, double lineAngle, double lineTime, double ballV_deltaXY, double pointStartX, double pointStartY, double pointEndX, double pointEndY)				
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.000923528588201, ballV_deltaXY:85.580878041629120, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.261799387799149, lineTime:0.005917648375882, ballV_deltaXY:41.974635903036450, pointStart:(-126.414803981781006,75.196676275716513), pointEnd:(-122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.000287632594350, ballV_deltaXY:41.974635903036450, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66ec618[1], lineAngle:-1.570796326794897, lineTime:0.003521094469818, ballV_deltaXY:41.083649238700275, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.785398163397451, lineTime:0.006780723665528, ballV_deltaXY:33.601385463353189, pointStart:(-128.995283148275092,72.616197109222412), pointEnd:(-126.414803981781006,75.196676275716513)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.308996938995744, lineTime:0.001482837656327, ballV_deltaXY:27.107019499372917, pointStart:(-129.939804077148438,69.091197013854980), pointEnd:(-128.995283148275092,72.616197109222412)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.001485808549270, ballV_deltaXY:23.151998294080908, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.009126601032887, ballV_deltaXY:11.483965593530554, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.000733242087324, ballV_deltaXY:336.614530503038111, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66ec618[1], lineAngle:-1.570796326794897, lineTime:0.008565696154751, ballV_deltaXY:158.696952701841553, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.004654739833528, ballV_deltaXY:254.024489503231962, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.004762745372459, ballV_deltaXY:162.735992759894714, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.011315110503957, ballV_deltaXY:90.358242642466706, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-0.000000000000000, lineTime:0.012082607553178, ballV_deltaXY:178.379979335616412, pointStart:(-122.889803886413574,76.141197204589844), pointEnd:(122.889803886413574,76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.015725707640591, ballV_deltaXY:83.025999715649064, pointStart:(-129.939804077148438,27.046297073364258), pointEnd:(-129.939804077148438,69.091197013854980)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.011748439783315, ballV_deltaXY:308.167628332631693, pointStart:(-129.939804077148438,-69.091197013854980), pointEnd:(-129.939804077148438,-27.046297073364258)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-3.141592653589793, lineTime:0.008946809420696, ballV_deltaXY:216.680083328800606, pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xe78c3d58[3], lineAngle:-1.570796326794897, lineTime:0.000117041536364, ballV_deltaXY:80.390402877957513, pointStart:(-146.402774810791016,-27.046297073364258), pointEnd:(-146.402774810791016,27.046297073364258)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-3.141592653589793, lineTime:0.014066188681378, ballV_deltaXY:66.214740315686853, pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-3.141592653589793, lineTime:0.015753140184424, ballV_deltaXY:234.765598448808817, pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66ffdf8[7], lineAngle:-3.141592653589793, lineTime:0.012177663533991, ballV_deltaXY:83.717306940691941, pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844)
+getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.009653032328710, ballV_deltaXY:162.406901193817021, pointStart:(-129.939804077148438,-69.091197013854980), pointEnd:(-129.939804077148438,-27.046297073364258)
+				 
+								 
 								 

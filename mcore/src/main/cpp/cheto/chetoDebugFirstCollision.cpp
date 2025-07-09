@@ -87,6 +87,17 @@ HOOK_DEF(u_long, getBallBallCollision_ballB_time_force, u_long g_BallBallCollisi
     return ret;
 }
 
+HOOK_DEF(u_long, getBallLineCollision_angle_time_force_pointA_pointB, u_long g_BallLineCollision, char **a2, u_long moveBall,
+         double lineAngle, double lineTime, double ballV_deltaXY, double pointStartX, double pointStartY, double pointEndX, double pointEndY) {
+    u_long ret = orig_getBallLineCollision_angle_time_force_pointA_pointB(g_BallLineCollision, a2, moveBall,
+                                                                          lineAngle, lineTime, ballV_deltaXY,
+                                                                          pointStartX, pointStartY, pointEndX, pointEndY);
+//    safe_read(int, moveBallNum, moveBall, cheto->mCGF->mCGD->Ball_number_off);
+//    RLOGE("getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0x%08lx[%d], lineAngle:%.15f, lineTime:%.15f, ballV_deltaXY:%.15f, pointStart:(%.15f,%.15f), pointEnd:(%.15f,%.15f)",
+//          moveBall, moveBallNum, lineAngle, lineTime, ballV_deltaXY, pointStartX, pointStartY, pointEndX, pointEndY);
+    return ret;
+}
+
 chetoDebugFirstCollision::chetoDebugFirstCollision(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -99,6 +110,7 @@ u_long getTimeB2Ball_off = 0;
 u_long getTimeB2Line_off = 0;
 u_long getTimeB2Point_off = 0;
 u_long getBallBallCollision_ballB_time_force_off = 0;
+u_long getBallLineCollision_angle_time_force_pointA_pointB_off = 0;
 void chetoDebugFirstCollision::hook() const {
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
         //36.3.4
@@ -108,6 +120,7 @@ void chetoDebugFirstCollision::hook() const {
         getTimeB2Line_off = 0xD74998;
         getTimeB2Point_off = 0xD74B18;
         getBallBallCollision_ballB_time_force_off = 0x951138;
+        getBallLineCollision_angle_time_force_pointA_pointB_off = 0x9515B8;
     }
 
     // hook
@@ -146,5 +159,11 @@ void chetoDebugFirstCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + getBallBallCollision_ballB_time_force_off),
                                   (void *) new_getBallBallCollision_ballB_time_force,
                                   (void **) &orig_getBallBallCollision_ballB_time_force);
+    }
+
+    if (getBallLineCollision_angle_time_force_pointA_pointB_off) {
+        shadowhook_hook_func_addr((void *) (sobase + getBallLineCollision_angle_time_force_pointA_pointB_off),
+                                  (void *) new_getBallLineCollision_angle_time_force_pointA_pointB,
+                                  (void **) &orig_getBallLineCollision_angle_time_force_pointA_pointB);
     }
 } 

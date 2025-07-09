@@ -33,7 +33,12 @@ public:
 
     int getBallNumber();
     double* getBallPosition();
+    double* getBallVelocity();
+    double* getBallSpin();
     double getBallRadius();
+
+    bool isMovingOrSpinning();
+    bool isMoving();
 
 public:
     double mPosition[2];

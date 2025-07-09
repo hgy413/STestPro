@@ -35,6 +35,12 @@ public:
 
     // ball
     double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
+    double getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                            double pointStartX,
+                            double pointStartY,
+                            double pointEndX,
+                            double pointEndY,
+                            double movingTime_v);
 
     // angle + power
     void calcFirstVelocity_my(double* startVelocity, double* startSpin,

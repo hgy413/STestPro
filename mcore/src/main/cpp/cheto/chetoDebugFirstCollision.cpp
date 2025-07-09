@@ -42,10 +42,22 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
 
 HOOK_DEF(double, getTimeB2Line, u_long moveBall_v, double pointStartX, double pointStartY,
          double pointEndX, double pointEndY, double movingTime_v) {
-    safe_read(int, moveBallNum, moveBall_v, cheto->mCGF->mCGD->Ball_number_off);
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+//    safe_read(int, moveBallNum, moveBall_v, cheto->mCGF->mCGD->Ball_number_off);
 //    RLOGE("getTimeB2Line: moveBall:0x%08lx[%d], pointStart:(%.15f,%.15f), pointEnd:(%.15f,%.15f), movingTime:%.15f",
 //          moveBall_v, moveBallNum, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
     double ret = orig_getTimeB2Line(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    double my_ret = cheto->mCGF->getTimeB2Line_my(chetoMoveBallPtr, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    if (!cheto->mCGF->isEqual(ret, my_ret)) {// 理论上要相等，不打印
+        //if (!cheto->mCGF->isEqual(ret, DBL_MAX))
+        {
+            RLOGE("getTimeB2Line:ret:%.15f,my_ret:%.15f,%.15f,%d",
+                  ret, my_ret, ret - my_ret, cheto->mCGF->isEqual(ret, my_ret));
+        }
+    }
+
+    delete chetoMoveBallPtr;
     return ret;
 }
 

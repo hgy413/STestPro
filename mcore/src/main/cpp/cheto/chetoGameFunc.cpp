@@ -152,6 +152,51 @@ double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr
     return t;
 }
 
+// 直接copy 8 ball的逻辑改写
+double chetoGameFunc::getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                        double pointStartX,
+                        double pointStartY,
+                        double pointEndX,
+                        double pointEndY,
+                        double movingTime_v) {
+    double result = std::numeric_limits<double>::max();
+    if (!moveBall_v->isMoving()) {
+        return result;
+    }
+
+    double dx = pointEndX - pointStartX;
+    double dy = pointEndY - pointStartY;
+    double len = sqrt(dx * dx + dy * dy);
+    double vx = moveBall_v->mVelocity[0];
+    double vy = moveBall_v->mVelocity[1];
+    double ds = dy * vx - dx * vy;
+
+    if (ds == 0.0) {
+        return result;
+    }
+
+    double invLen = 1.0 / len;
+    double r = moveBall_v->mRadius;
+    double ry = moveBall_v->mPosition[1] - pointStartY + r * (dx * invLen);
+    double rx = moveBall_v->mPosition[0] - pointStartX - r * (dy * invLen);
+    double s = (vx * ry - vy * rx) / ds;
+
+    if (s <= 0.0 || s >= 1.0) {
+        return result;
+    }
+
+    double t = (dx * ry - dy * rx) / ds;
+    if (t <= 0.0 || t > movingTime_v + 1.0e-11) {
+        return result;
+    }
+
+    if (dy * invLen * vx - dx * invLen * vy > 0.0) {
+        return result;
+    }
+
+    return t;
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {
@@ -638,7 +683,7 @@ bool chetoGameFunc::cc_onTable(u_long ball) {
 
 u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
     if (!isEqual(oneLoopTime, 0.016)) {
-        RLOGE("cc_findFirstCollision: oneLoopTime is not 0.016, but %lf", oneLoopTime);
+       // RLOGE("cc_findFirstCollision: oneLoopTime is not 0.016, but %lf", oneLoopTime);
     }
     u_long ret = 0;
     u_long table_v = table();

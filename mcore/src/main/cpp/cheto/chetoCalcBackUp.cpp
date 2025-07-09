@@ -87,8 +87,30 @@ double* chetoBkBall::getBallPosition() {
     return mPosition;
 }
 
+double* chetoBkBall::getBallVelocity() {
+    return mVelocity;
+}
+
+double* chetoBkBall::getBallSpin() {
+    return mSpin;
+}
+
 double chetoBkBall::getBallRadius() {
     return mRadius;
+}
+
+bool chetoBkBall::isMovingOrSpinning() {
+    double *velocity = getBallVelocity();
+    double *spin = getBallSpin(); // velocity和spin同时为0时，不运动也不转动
+    if (velocity[0] == 0.0 && velocity[1] == 0.0
+        && spin[0] == 0.0 && spin[1] == 0.0) {
+        return spin[2] != 0.0;
+    }
+    return true;
+}
+
+bool chetoBkBall::isMoving() {
+    return mVelocity[0] != 0.0 || mVelocity[1] != 0.0;
 }
 
 chetoCalcBackUp::chetoCalcBackUp() {

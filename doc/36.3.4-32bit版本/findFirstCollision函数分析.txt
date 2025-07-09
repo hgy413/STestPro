@@ -104,5 +104,9 @@ getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lin
 getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66ffdf8[7], lineAngle:-3.141592653589793, lineTime:0.012177663533991, ballV_deltaXY:83.717306940691941, pointStart:(122.889803886413574,-76.141197204589844), pointEnd:(-122.889803886413574,-76.141197204589844)
 getBallLineCollision_angle_time_force_pointA_pointB: moveBall:0xf66d5198[0], lineAngle:-1.570796326794897, lineTime:0.009653032328710, ballV_deltaXY:162.406901193817021, pointStart:(-129.939804077148438,-69.091197013854980), pointEnd:(-129.939804077148438,-27.046297073364258)
 				 
-								 
+7.	getBallPointCollision_point_time_force_ 的定义分析
+u_long __fastcall getBallPointCollision_point_time_force_(u_long g_BallPointCollision, char **a2, u_long moveBall,double pointX, double pointY, double time, double ballV_deltaXY)		
+
+撞角是指撞到了足球网框边上
+		 
 								 

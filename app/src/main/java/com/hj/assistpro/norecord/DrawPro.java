@@ -3,10 +3,13 @@ package com.hj.assistpro.norecord;
 import static com.hj.assistpro.norecord.LineFragment.sChetoBall;
 
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.RectF;
 import android.util.Log;
+
+import com.hj.assistpro.MainApp;
 
 /**
  * Soccer Stars 游戏辅助绘制类 - 集成专业反射计算算法
@@ -88,11 +91,28 @@ public class DrawPro {
     }
 
     public static void onDrawTableFrame(Canvas canvas) {
-        if (sTableFrameRect == null) {
-            initTableFrame(mScreenWidth, mScreenHeight);
+        // 绘制 mTableShape 的首尾相连线条
+        if (sChetoBall != null && sChetoBall.mTableInfo != null && sChetoBall.mTableInfo.mTableShape != null && sChetoBall.mTableInfo.mTableShape.size() > 1) {
+            // 绘制首尾相连的线条
+            for (int i = 0; i < sChetoBall.mTableInfo.mTableShape.size(); i++) {
+                ChetoBall.chetoPoint currentPoint = sChetoBall.mTableInfo.mTableShape.get(i);
+                ChetoBall.chetoPoint nextPoint;
+                
+                // 如果是最后一个点，连接到第一个点形成闭合图形
+                if (i == sChetoBall.mTableInfo.mTableShape.size() - 1) {
+                    nextPoint = sChetoBall.mTableInfo.mTableShape.get(0);
+                } else {
+                    nextPoint = sChetoBall.mTableInfo.mTableShape.get(i + 1);
+                }
+                
+                // 绘制线条
+                canvas.drawLine(
+                    (float) currentPoint.x, (float) currentPoint.y,
+                    (float) nextPoint.x, (float) nextPoint.y,
+                    mTableFramePaint
+                );
+            }
         }
-        // 绘制台球桌边框
-        canvas.drawRect(sTableFrameRect, mTableFramePaint);
     }
 
     // 封装初始化tableFrame的函数
@@ -118,9 +138,9 @@ public class DrawPro {
         // 初始化画笔
         if (mTableFramePaint == null) {
             mTableFramePaint = new Paint();
-            mTableFramePaint.setColor(android.graphics.Color.RED);
-            mTableFramePaint.setStyle(Paint.Style.STROKE);
-            mTableFramePaint.setStrokeWidth(1);
+            mTableFramePaint.setColor(Color.RED); // 设置边框颜色为白色
+            mTableFramePaint.setStyle(Paint.Style.FILL);
+            mTableFramePaint.setStrokeWidth(MainApp.getApp().getResources().getDisplayMetrics().density * 2.5f);
         }
     }
 

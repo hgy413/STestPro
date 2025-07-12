@@ -105,6 +105,12 @@ void chetoTable::reset() {
     mIsTableMode = false; // 是否是平板模式
     mFlipped = false; // 对手先出手，mFlipped 为 1，我方先出手为0
     mAngle = 0.0; // 当前击球角度
+    
+    // 清理 mTableShape
+    for (int i = 0; i < mTableShape.size(); ++i) {
+        delete mTableShape[i];
+    }
+    mTableShape.clear();
 }
 
 cJSON* chetoTable::toJson() {
@@ -117,6 +123,14 @@ cJSON* chetoTable::toJson() {
     cJSON_AddItemToObject(obj, "a1", item_isTableMode);
     cJSON_AddItemToObject(obj, "a2", item_flipped);
     cJSON_AddItemToObject(obj, "a5", item_angle);
+    
+    // 添加 mTableShape 序列化
+    cJSON* array_tableShape = cJSON_CreateArray();
+    for (int i = 0; i < mTableShape.size(); ++i) {
+        cJSON_AddItemToArray(array_tableShape, mTableShape[i]->toJson());
+    }
+    cJSON_AddItemToObject(obj, "a6", array_tableShape);
+    
     return obj;
 }
 

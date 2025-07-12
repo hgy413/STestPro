@@ -98,6 +98,14 @@ u_long chetoGameFunc::selectedBall() {
     return mSelectedBall;
 }
 
+u_long chetoGameFunc::tableShape() {// 返回是vector, 注意这里是直接 +
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        return (table_v + mCGD->Table_mTableShape_off);
+    }
+    return 0;
+}
+
 int chetoGameFunc::getTeamType(u_long ball) {
     if (!isValidPtr(ball)) {
         return -1; // 无效指针

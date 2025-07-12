@@ -43,7 +43,7 @@ public class LineView extends View {
                 }
             }
 
-           // DrawPro.onDraw(canvas, mScreenWidth, mScreenHeight, !sChetoBall.mTableInfo.mIsTableMode);
+            DrawPro.onDraw(canvas, mScreenWidth, mScreenHeight, !sChetoBall.mTableInfo.mIsTableMode);
         }
     }
 

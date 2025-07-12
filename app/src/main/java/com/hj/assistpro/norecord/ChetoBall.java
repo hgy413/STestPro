@@ -76,6 +76,8 @@ public class ChetoBall {
         * */
         @SerializedName("a5")
         public double mAngle;    // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
+        @SerializedName("a6")
+        public Vector<chetoPoint> mTableShape = new Vector<>();  // 球桌的形状
     }
 
     @SerializedName("a")

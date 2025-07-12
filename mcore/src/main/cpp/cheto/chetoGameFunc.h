@@ -31,6 +31,7 @@ public:
     u_long balls(); // mBalls
     bool wasSomethingMoving(); // mWasSomethingMoving
     u_long selectedBall();
+    u_long tableShape(); //vector<MCNumberPoint>
     int getTeamType(u_long ball); // 获取球的队伍类型
 
     // ball

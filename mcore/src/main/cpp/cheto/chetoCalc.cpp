@@ -166,6 +166,48 @@ void chetoCalc::tableBD2ScreenBD() {
 //                      mTableBD->mBalls[i].mIndex, ball_radius_screen, pts_screen[0], pts_screen[1]);
             }
         }
+
+        // tableShape - 先重置屏幕坐标的 mTableShape
+        for (int i = 0; i < mScreenBD->mTableInfo.mTableShape.size(); ++i) {
+            delete mScreenBD->mTableInfo.mTableShape[i];
+        }
+        mScreenBD->mTableInfo.mTableShape.clear();
+        
+        u_long tableShape_v = mCGF->tableShape();
+        if (isValidPtr(tableShape_v)) {
+            u_long mem[2] = {0};
+            mem[0] = *(u_long *) tableShape_v;
+            mem[1] = *(u_long *) (tableShape_v + sizeof(u_long));
+
+            if (isValidPtr(mem[0]) && mem[1] > mem[0]) {
+                u_long addsBase = mem[0];  // 基地址
+                u_long size = (mem[1] - mem[0]) >> 4;  // 遍历 vector<MCNumberPoint>，每个元素大小16字节（double x, double y）
+                for (u_long i = 0; i < size; ++i) {
+                    double x = *(double *)(addsBase + i * 16);
+                    double y = *(double *)(addsBase + i * 16 + 8);
+                    
+                    // 转换为 GL 坐标
+                    Gl_type gl_pos[2] = {0, 0};
+                    mCGF->Table_Positon_2_GL_Position(&gl_pos[0], &gl_pos[1], x, y);
+                    
+                    // 转换为屏幕坐标
+                    Gl_type screen_pos[2] = {0, 0};
+                    mCGF->GL_Positon_2_Screen_Position(&screen_pos[0], &screen_pos[1], 
+                                                       gl_pos[0], gl_pos[1], 
+                                                       mWidth, mHeight);
+                    
+                    // 保存到 ScreenBD
+                    mScreenBD->mTableInfo.mTableShape.push_back(new chetoPoint(screen_pos[0], screen_pos[1]));
+                    
+                    // 打印最终的屏幕坐标值
+                    RLOGE("TableShape点 %lu: 桌面坐标(%.6f, %.6f) -> 屏幕坐标(%.6f, %.6f)", 
+                          i, x, y, screen_pos[0], screen_pos[1]);
+                }
+            } else {
+                RLOGE("无效的 vector 范围");
+            }
+        }
+
         mScreenBD->mBallCount = mTableBD->mBallCount = mBK->mCopyCount;
         mScreenBD->mTableInfo.mFlipped = mTableBD->mTableInfo.mFlipped;
     }

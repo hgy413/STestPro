@@ -61,6 +61,7 @@ public:
     bool mIsTableMode;      // 是否是平板模式
     bool mFlipped = false;  // 对手先出手，mFlipped 为 1，我方先出手为0
     double mAngle;          // 当前击球角度,这只是一个临时值，因为人手会抖动，所以肯定会有小变化，用于画线验证一下
+    std::vector<chetoPtr>  mTableShape; // 球桌的形状, 这个是一个vector, 里面存放的是chetoPoint
 };
 
 class chetoNativeBall {

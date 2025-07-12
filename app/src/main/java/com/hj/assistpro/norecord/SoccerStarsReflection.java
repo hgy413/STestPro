@@ -182,7 +182,7 @@ public class SoccerStarsReflection {
     /**
      * 规范化角度到[0, 360)范围
      */
-    private static float normalizeAngle(float angle) {
+    static float normalizeAngle(float angle) {
         while (angle < 0) angle += 360f;
         while (angle >= 360f) angle -= 360f;
         return angle;

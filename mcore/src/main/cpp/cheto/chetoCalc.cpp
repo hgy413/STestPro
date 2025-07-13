@@ -198,13 +198,11 @@ void chetoCalc::tableBD2ScreenBD() {
                     
                     // 保存到 ScreenBD
                     mScreenBD->mTableInfo.mTableShape.push_back(new chetoPoint(screen_pos[0], screen_pos[1]));
-                    
-                    // 打印最终的屏幕坐标值
-                    RLOGE("TableShape点 %lu: 桌面坐标(%.6f, %.6f) -> 屏幕坐标(%.6f, %.6f)", 
-                          i, x, y, screen_pos[0], screen_pos[1]);
+//
+//                    // 打印最终的屏幕坐标值
+//                    RLOGE("TableShape点 %lu: 桌面坐标(%.6f, %.6f) -> 屏幕坐标(%.6f, %.6f)",
+//                          i, x, y, screen_pos[0], screen_pos[1]);
                 }
-            } else {
-                RLOGE("无效的 vector 范围");
             }
         }
 

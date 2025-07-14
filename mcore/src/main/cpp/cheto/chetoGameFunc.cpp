@@ -789,6 +789,23 @@ u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
     return ret;
 }
 
+
+ /**
+ * @brief 计算指定球在本时间片内首次与其它物体（球、桌边、角点）的碰撞，并返回碰撞事件对象
+ *
+ * 该函数用于模拟球体在桌面运动时，查找它在本轮可用运动时间内最先发生的碰撞事件。具体逻辑为：
+ *
+ * 1. 首先检测该球与桌面上所有其它活动球的碰撞，若发生，则记录碰撞事件并缩短剩余时间为这次碰撞的时间点；
+ * 2. 然后依次检测该球与桌面所有边界线的碰撞，若发生更早的碰撞，同样记录事件并进一步缩短剩余时间；
+ * 3. 最后检测该球与桌面所有角点的碰撞，若时间更早也进行更新。
+ *
+ * 整个过程中，每发现一次更早的碰撞，都会更新“最早碰撞事件”及剩余时间。函数结束时，返回这一次最近发生的碰撞事件对象指针（可为球-球碰撞、球-边碰撞、或球-点碰撞），如果没有任何碰撞，返回0。
+ *
+ * @param table_v    当前桌面对象指针
+ * @param moveBall_v 待检测运动球对象指针
+ * @param remainTime 可用运动剩余时间
+ * @return           首次碰撞事件对象的指针，无碰撞则为0
+ */
 u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime) {
     // 1. 获取 moveBall 的速度分量和状态
     double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);      // 球的X轴速度
@@ -865,7 +882,58 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
         } while (allBallCount != index);  // 遍历所有球
     }
 
-    // TODO: 其它碰撞检测（如球碰线、球碰点）
+    // -------------- 碰边&碰角部分 ----------------
+    u_long tableShape_v = table_v + mCGD->Table_mTableShape_off;
+    u_long vec_begin = *(u_long *)tableShape_v;
+    u_long vec_end   = *(u_long *)(tableShape_v + sizeof(u_long));
+    u_long shape_size = (vec_end > vec_begin) ? ((vec_end - vec_begin) >> 4) : 0;
+
+    if (shape_size > 1) {
+        bool hasCollision = false; // 对应IDA的v29
+        double ball_deltaXY = 0.0;
+        double velocitySquared = moveBall_vX * moveBall_vX + moveBall_vY * moveBall_vY;
+
+        u_long i = 0;
+        do {
+            double pointStartX = *(double *)(vec_begin + i * 16);
+            double pointStartY = *(double *)(vec_begin + i * 16 + 8);
+            u_long nextIndex = (i + 1 < shape_size) ? (i + 1) : 0;
+            double pointEndX = *(double *)(vec_begin + nextIndex * 16);
+            double pointEndY = *(double *)(vec_begin + nextIndex * 16 + 8);
+
+            // ----------- 检查球碰边 -----------
+            double timeB2Line = cc_getTimeB2Line(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, remainTime);
+            if (timeB2Line < remainTime) {
+                remainTime = timeB2Line;
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                double lineAngle = -safe_atan(pointEndX - pointStartX, pointEndY - pointStartY);
+                ret = getBallLineCollision_angle_time_force_pointA_pointB(
+                        type_BallLineCollision, nullptr, moveBall_v,
+                        lineAngle, timeB2Line, ball_deltaXY,
+                        pointStartX, pointStartY, pointEndX, pointEndY);
+                hasCollision = true;
+            }
+
+            // ----------- 检查球碰角点 -----------
+            double timeB2Point = cc_getTimeB2Point(moveBall_v, pointStartX, pointStartY, remainTime);
+            if (timeB2Point < remainTime) {
+                remainTime = timeB2Point;
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                ret = getBallPointCollision_point_time_force(
+                        type_BallPointCollision, nullptr, moveBall_v,
+                        pointStartX, pointStartY, timeB2Point, ball_deltaXY);
+                hasCollision = true;
+            }
+
+            ++i;
+        } while (i < shape_size);
+    }
 
     return ret;
 }

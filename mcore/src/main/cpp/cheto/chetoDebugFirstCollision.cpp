@@ -15,11 +15,16 @@ HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTim
 
 HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long ball,double remainTime) {
     //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, ball, remainTime);
-    u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+    u_long ret = cheto->mCGF->cc_findFirstCollisionBall_timeSliceFraction(table_v, ball, remainTime);
+   // u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+    if (ret) {
+        RLOGE("findFirstCollisionBall_timeSliceFraction:ret:%08x", ret);
+    }
     return ret;
 }
 
 HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
+
     chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
     chetoBkBallPtr chetoBallPtr = new chetoBkBall();
     cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
@@ -37,11 +42,20 @@ HOOK_DEF(double, getTimeB2Ball, u_long moveBall_v, u_long ball_v, double time) {
     delete chetoMoveBallPtr;
     delete chetoBallPtr;
 
+    if (my_ret < DBL_MAX) {
+        RLOGE("getTimeB2Ball: moveBall:0x%08lx, ball:0x%08lx, time:%.15f, my_ret:%.15f",
+              moveBall_v, ball_v, time, my_ret);
+    }
+
     return my_ret;
 }
 
 HOOK_DEF(double, getTimeB2Line, u_long moveBall_v, double pointStartX, double pointStartY,
          double pointEndX, double pointEndY, double movingTime_v) {
+    if (movingTime_v < 0.016) {
+        RLOGE("getTimeB2Line: moveBall:0x%08lx, pointStart:(%.15f,%.15f), pointEnd:(%.15f,%.15f), movingTime:%.15f",
+              moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    }
     chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
     cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
 //    safe_read(int, moveBallNum, moveBall_v, cheto->mCGF->mCGD->Ball_number_off);
@@ -62,6 +76,10 @@ HOOK_DEF(double, getTimeB2Line, u_long moveBall_v, double pointStartX, double po
 }
 
 HOOK_DEF(double, getTimeB2Point, u_long moveBall_v, double pointX, double pointY, double movingTime_v) {
+    if (movingTime_v < 0.016) {
+        RLOGE("getTimeB2Point: moveBall:0x%08lx, point:(%.15f,%.15f), movingTime:%.15f",
+              moveBall_v, pointX, pointY, movingTime_v);
+    }
     chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
     cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
     double my_ret = cheto->mCGF->getTimeB2Point_my(chetoMoveBallPtr, pointX, pointY, movingTime_v);

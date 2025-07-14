@@ -416,6 +416,19 @@ double chetoGameFunc::calculateFinalPower_forBall(int number, double power) {
     return finalPower;
 }
 
+double chetoGameFunc::safe_atan(double dx, double dy) {
+    // dx = pointEndX - pointStartX
+    // dy = pointEndY - pointStartY
+    if (dx == 0.0) {
+        return (dy >= 0.0) ? (M_PI_2) : (M_PI + M_PI_2); // 90度或270度
+    }
+    double result = atan(dy / dx);
+    if (dx < 0.0) {
+        return result + M_PI;
+    }
+    return result;
+}
+
 u_long chetoGameFunc::getGlobalClass(char* clzName) {
     u_long (*GetGlobalClass_func)(char*);
     *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);

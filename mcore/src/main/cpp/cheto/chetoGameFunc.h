@@ -55,6 +55,7 @@ public:
     double getPower(); // 这个函数是计算power的函数，但不是真实的power
     bool hasEnoughPower(); // 是否有足够的力量
     double calculateFinalPower_forBall(int number, double power);
+    double safe_atan(double dx, double dy);
 
 
     u_long getGlobalClass(char* clzName);
@@ -85,6 +86,9 @@ public:
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
     bool cc_onTable(u_long ball);
     double cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time);
+    double cc_getTimeB2Line(u_long moveBall_v, double pointStartX, double pointStartY,
+                            double pointEndX, double pointEndY, double movingTime_v);
+    double cc_getTimeB2Point(u_long moveBall_v, double pointX, double pointY, double movingTime_v);
     u_long cc_findFirstCollision(double oneLoopTime);
     u_long cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime);
 

@@ -715,6 +715,17 @@ bool chetoGameFunc::cc_onTable(u_long ball) {
     return state == 1;
 }
 
+double chetoGameFunc::cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time) {
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    chetoBkBallPtr chetoBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoBallPtr, ball_v);
+    double my_ret = getTimeB2Ball_my(chetoMoveBallPtr, chetoBallPtr, time);
+    delete chetoMoveBallPtr;
+    delete chetoBallPtr;
+    return my_ret;
+}
+
 u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
     if (!isEqual(oneLoopTime, 0.016)) {
        // RLOGE("cc_findFirstCollision: oneLoopTime is not 0.016, but %lf", oneLoopTime);
@@ -748,3 +759,62 @@ u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
     return ret;
 }
 
+u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime) {
+    double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);
+    double moveBall_vY = *(double*)(moveBall_v + mCGD->Ball_velocity_off + 8);
+    int moveBallState = *(int*)(moveBall_v + mCGD->Ball_state_off);
+
+    u_long balls_v = *(u_long*)(table_v + mCGD->Table_mBalls_off);
+    u_long (*balls_count_fun)(u_long balls_v, char** a2);
+    u_long func_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CB4C);
+    // [ffcb]balls_count_fun:0x11ae508
+    RLOGE("[ffcb]balls_count_fun:%p", func_addr - mCGD->sobase);
+    *(u_long *) (&balls_count_fun) = func_addr;
+    u_long allBallCount = balls_count_fun(balls_v, nullptr); // 第二个参数没用
+    RLOGE("[ffcb]balls allBallCount:%lu", allBallCount);
+
+    u_long ret = 0;
+    // 球撞球
+    double timeB2Ball = 0.0f;
+    if (1 == moveBallState && allBallCount != 0) {
+        u_long index = 0;
+        do {
+            u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
+            u_long balls_objectAtIndex_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CE44);
+            // [ffcb]balls_objectAtIndex_fun:0x11ae518
+            // RLOGE("[ffcb]balls_objectAtIndex_fun:%p", balls_objectAtIndex_addr - mCGD->sobase);
+            *(u_long *) (&balls_objectAtIndex_fun) = balls_objectAtIndex_addr;
+            u_long ball_v = balls_objectAtIndex_fun(balls_v, nullptr, index); // 第二个参数没用
+            int ballState = *(int*)(ball_v + mCGD->Ball_state_off);
+            if (ballState == 1 && ball_v != moveBall_v) { // 1:在桌上 跳过自己和不在桌上的球
+                timeB2Ball = cc_getTimeB2Ball(moveBall_v, ball_v, remainTime);
+                if (timeB2Ball < remainTime) {
+                    remainTime = timeB2Ball;// 这里更新为碰撞最短时间,测试确认后续的 getTimeB2Line传入的是 timeB2Ball时间
+                    RLOGE("[ffcb]timeB2Ball:%.15f", timeB2Ball);
+
+                    double ball_vX = *(double*)(ball_v + mCGD->Ball_velocity_off);
+                    double ball_vY = *(double*)(ball_v + mCGD->Ball_velocity_off + 8);
+                    // 计算两球的相对速度
+                    double ball_deltaX = moveBall_vX - ball_vX;  // X方向相对速度
+                    double ball_deltaY = moveBall_vY - ball_vY;  // Y方向相对速度
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);// 相对速度的模长
+                    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+                    // 0x16cc938 固定的全局变量，用于ret返回时确认碰撞类型
+                    RLOGE("[ffcb]type_BallBallCollision:%p", type_BallBallCollision - mCGD->sobase);
+
+                    u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY);
+                    u_long getBallBallCollision_addr = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x188CF74);
+                    *(u_long *) (&getBallBallCollision_ballB_time_force) = getBallBallCollision_addr;
+                    // [ffcb]getBallBallCollision_ballB_time_force:0x951138
+                    RLOGE("[ffcb]getBallBallCollision_ballB_time_force:%p", getBallBallCollision_addr - mCGD->sobase);
+                    ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
+                                                                moveBall_v, ball_v, timeB2Ball, ball_deltaXY);
+                }
+            }
+            ++index;
+        } while (allBallCount != index);
+    }
+
+
+    return ret;
+}

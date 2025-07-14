@@ -84,7 +84,9 @@ public:
     bool cc_isMovingOrSpinning(u_long ball);
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
     bool cc_onTable(u_long ball);
+    double cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time);
     u_long cc_findFirstCollision(double oneLoopTime);
+    u_long cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime);
 
 
 };

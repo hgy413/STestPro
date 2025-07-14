@@ -774,9 +774,7 @@ u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
                     return false;
                 }
                 if (cc_onTable(ball)) {
-                   u_long (*findFirstCollisionBall_timeSliceFraction_func)(u_long table_v, char** a2, u_long ball,double remainTime);
-                   *(u_long *) (&findFirstCollisionBall_timeSliceFraction_func) = (u_long) (mCGD->sobase + 0xF31000);
-                   u_long collision_cur = findFirstCollisionBall_timeSliceFraction_func(table_v, nullptr, ball, localLoopTime);// 第二个参数没用
+                   u_long collision_cur = cc_findFirstCollisionBall_timeSliceFraction(table_v, ball, localLoopTime);// 第二个参数没用
                    if (collision_cur) {
                        localLoopTime = cc_time(collision_cur);
                        ret = collision_cur;

@@ -1,0 +1,443 @@
+前提：
+分析的是miniclip的soccer stars游戏，碰撞球部分，
+已知它的Table结构体是：
+.data:0000000002571680 qword_2571680   DCQ 0x27                ; DATA XREF: .data:0000000002571AF0↓o
+.data:0000000002571688                 DCQ aMtablesettings     ; "mTableSettings"
+.data:0000000002571690                 DCQ aNsobjectTables     ; "@\"NSObject<TableSettingsProtocol>\""
+.data:0000000002571698                 DCQ 0x3B8
+.data:00000000025716A0                 DCQ aMteam1             ; "mTeam1"
+.data:00000000025716A8                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000025716B0                 DCQ 0x3C0
+.data:00000000025716B8                 DCQ aMteam2             ; "mTeam2"
+.data:00000000025716C0                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000025716C8                 DCQ 0x3C8
+.data:00000000025716D0                 DCQ aMbackgroundnod     ; "mBackgroundNode"
+.data:00000000025716D8                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:00000000025716E0                 DCQ 0x3D0
+.data:00000000025716E8                 DCQ aMplaygroundnod     ; "mPlaygroundNode"
+.data:00000000025716F0                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:00000000025716F8                 DCQ 0x3D8
+.data:0000000002571700                 DCQ aMforegroundnod     ; "mForegroundNode"
+.data:0000000002571708                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:0000000002571710                 DCQ 0x3E0
+.data:0000000002571718                 DCQ aMvisualcontrol     ; "mVisualControlsBackground"
+.data:0000000002571720                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0000000002571728                 DCQ 0x3E8
+.data:0000000002571730                 DCQ aMvisualcontrol_0   ; "mVisualControlsForeground"
+.data:0000000002571738                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0000000002571740                 DCQ 0x3F0
+.data:0000000002571748                 DCQ aMballs             ; "mBalls"
+.data:0000000002571750                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0000000002571758                 DCQ 0x3F8
+.data:0000000002571760                 DCQ aMselectedball      ; "mSelectedBall"
+.data:0000000002571768                 DCQ aBall               ; "@\"Ball\""
+.data:0000000002571770                 DCQ 0x400
+.data:0000000002571778                 DCQ aMtableshape        ; "mTableShape"
+.data:0000000002571780                 DCQ aVectorMcnumber_2   ; "{vector<MCNumberPoint, std::allocator<M"...
+.data:0000000002571788                 DCQ 0x408
+.data:0000000002571790                 DCQ aMballballcolli     ; "mBallBallCollisionEvent"
+.data:0000000002571798                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:00000000025717A0                 DCQ 0x420
+.data:00000000025717A8                 DCQ aMballcushionco     ; "mBallCushionCollisionEvent"
+.data:00000000025717B0                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:00000000025717B8                 DCQ 0x428
+.data:00000000025717C0                 DCQ aMwasballmoving     ; "mWasBallMoving"
+.data:00000000025717C8                 DCQ aC_2                ; "c"
+.data:00000000025717D0                 DCQ 0x430
+.data:00000000025717D8                 DCQ aMwassomethingm     ; "mWasSomethingMoving"
+.data:00000000025717E0                 DCQ aC_2                ; "c"
+.data:00000000025717E8                 DCQ 0x431
+.data:00000000025717F0                 DCQ aManimating         ; "mAnimating"
+.data:00000000025717F8                 DCQ aC_2                ; "c"
+.data:0000000002571800                 DCQ 0x432
+.data:0000000002571808                 DCQ aMdeltatimeaccu     ; "mDeltaTimeAccumulator"
+.data:0000000002571810                 DCQ aD_12               ; "d"
+.data:0000000002571818                 DCQ 0x438
+.data:0000000002571820                 DCQ aMballshadow        ; "mBallShadow"
+.data:0000000002571828                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:0000000002571830                 DCQ 0x440
+.data:0000000002571838                 DCQ aMhasvisualrepr     ; "mHasVisualRepresentationActive"
+.data:0000000002571840                 DCQ aC_2                ; "c"
+.data:0000000002571848                 DCQ 0x448
+.data:0000000002571850                 DCQ aHasbackgroundv     ; "_hasBackgroundVisualRepresentationActiv"...
+.data:0000000002571858                 DCQ aC_2                ; "c"
+.data:0000000002571860                 DCQ 0x449
+.data:0000000002571868                 DCQ aMflipped           ; "mFlipped"
+.data:0000000002571870                 DCQ aC_2                ; "c"
+.data:0000000002571878                 DCQ 0x44A
+.data:0000000002571880                 DCQ aMgoalcallback      ; "mGoalCallback"
+.data:0000000002571888                 DCQ aCallback_2         ; "@\"Callback\""
+.data:0000000002571890                 DCQ 0x450
+.data:0000000002571898                 DCQ aMballstoppedca     ; "mBallStoppedCallback"
+.data:00000000025718A0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718A8                 DCQ 0x458
+.data:00000000025718B0                 DCQ aBallheadingtog_3   ; "_ballHeadingToGoalCallback"
+.data:00000000025718B8                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718C0                 DCQ 0x460
+.data:00000000025718C8                 DCQ aBallheadingtog_2   ; "_ballHeadingToGoalFailCallback"
+.data:00000000025718D0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718D8                 DCQ 0x468
+.data:00000000025718E0                 DCQ aShotwaiting        ; "shotWaiting"
+.data:00000000025718E8                 DCQ aC_2                ; "c"
+.data:00000000025718F0                 DCQ 0x470
+.data:00000000025718F8                 DCQ aDelayedplaysou     ; "delayedPlaySound"
+.data:0000000002571900                 DCQ aC_2                ; "c"
+.data:0000000002571908                 DCQ 0x471
+.data:0000000002571910                 DCQ aDelayedpower       ; "delayedPower"
+.data:0000000002571918                 DCQ aD_12               ; "d"
+.data:0000000002571920                 DCQ 0x478
+.data:0000000002571928                 DCQ aDelayedangle       ; "delayedAngle"
+.data:0000000002571930                 DCQ aD_12               ; "d"
+.data:0000000002571938                 DCQ 0x480
+.data:0000000002571940                 DCQ aDelayedspin        ; "delayedSpin"
+.data:0000000002571948                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0000000002571950                 DCQ 0x488
+.data:0000000002571958                 DCQ aDelayedshotbal     ; "delayedShotBall"
+.data:0000000002571960                 DCQ aBall               ; "@\"Ball\""
+.data:0000000002571968                 DCQ 0x498
+.data:0000000002571970                 DCQ aMlasttimeballw     ; "mLastTimeBallWasHeadingGoal"
+.data:0000000002571978                 DCQ aC_2                ; "c"
+.data:0000000002571980                 DCQ 0x4A0
+.data:0000000002571988                 DCQ aDocushionparti     ; "doCushionParticles"
+.data:0000000002571990                 DCQ aC_2                ; "c"
+.data:0000000002571998                 DCQ 0x4A1
+.data:00000000025719A0                 DCQ aInnershapes        ; "innerShapes"
+.data:00000000025719A8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025719B0                 DCQ 0x4A8
+.data:00000000025719B8                 DCQ aShotgoalstate      ; "_shotGoalState"
+.data:00000000025719C0                 DCQ aI_1                ; "i"
+.data:00000000025719C8                 DCQ 0x4B0
+.data:00000000025719D0                 DCQ aMinpower           ; "_minPower"
+.data:00000000025719D8                 DCQ aD_12               ; "d"
+.data:00000000025719E0                 DCQ 0x4B8
+.data:00000000025719E8                 DCQ aMaxpower_0         ; "_maxPower"
+.data:00000000025719F0                 DCQ aD_12               ; "d"
+.data:00000000025719F8                 DCQ 0x4C0
+.data:0000000002571A00                 DCQ aClock              ; "_clock"
+.data:0000000002571A08                 DCQ aSteadyClock        ; "{steady_clock=}"
+.data:0000000002571A10                 DCQ 0x4C8
+.data:0000000002571A18                 DCQ aLines              ; "_lines"
+.data:0000000002571A20                 DCQ aMcdrawobject       ; "@\"MCDrawObject\""
+.data:0000000002571A28                 DCQ 0x4D0
+.data:0000000002571A30 unk_2571A30     DCB    0                ; DATA XREF: .data:off_2571AC0↓o
+.data:0000000002571A31                 DCQ 0
+.data:0000000002571A39                 DCD 0
+.data:0000000002571A3D                 DCW 0
+.data:0000000002571A3F                 DCB    0
+.data:0000000002571A40                 DCQ aTable_3            ; "Table"
+
+它的Ball结构体是:
+.data:00000000021C1E88                 DCQ aPosition           ; "position"
+.data:00000000021C1E90                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021C1E98                 DCQ 8
+.data:00000000021C1EA0                 DCQ aVelocity           ; "velocity"
+.data:00000000021C1EA8                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021C1EB0                 DCQ 0x18
+.data:00000000021C1EB8                 DCQ aSpin               ; "spin"
+.data:00000000021C1EC0                 DCQ aXDYDZD             ; "{?=\"x\"d\"y\"d\"z\"d}"
+.data:00000000021C1EC8                 DCQ 0x28
+.data:00000000021C1ED0                 DCQ aRadius_0           ; "radius"
+.data:00000000021C1ED8                 DCQ aD_12               ; "d"
+.data:00000000021C1EE0                 DCQ 0x40
+.data:00000000021C1EE8                 DCQ aVolume             ; "volume"
+.data:00000000021C1EF0                 DCQ aD_12               ; "d"
+.data:00000000021C1EF8                 DCQ 0x48
+.data:00000000021C1F00                 DCQ aMass               ; "mass"
+.data:00000000021C1F08                 DCQ aD_12               ; "d"
+.data:00000000021C1F10                 DCQ 0x50
+.data:00000000021C1F18                 DCQ aNumber             ; "number"
+.data:00000000021C1F20                 DCQ aI_2                ; "I"
+.data:00000000021C1F28                 DCQ 0x58
+.data:00000000021C1F30                 DCQ aState              ; "state"
+.data:00000000021C1F38                 DCQ aI_1                ; "i"
+.data:00000000021C1F40                 DCQ 0x5C
+.data:00000000021C1F48                 DCQ aModified           ; "modified"
+.data:00000000021C1F50                 DCQ aC_2                ; "c"
+.data:00000000021C1F58                 DCQ 0x60
+.data:00000000021C1F60                 DCQ aMovable            ; "movable"
+.data:00000000021C1F68                 DCQ aC_2                ; "c"
+.data:00000000021C1F70                 DCQ 0x61
+.data:00000000021C1F78                 DCQ aSettings           ; "settings"
+.data:00000000021C1F80                 DCQ aNsobjectBallse     ; "@\"NSObject<BallSettingsProtocol>\""
+.data:00000000021C1F88                 DCQ 0x68
+.data:00000000021C1F90                 DCQ aUsealternative     ; "useAlternativeVisual"
+.data:00000000021C1F98                 DCQ aC_2                ; "c"
+.data:00000000021C1FA0                 DCQ 0x70
+.data:00000000021C1FA8                 DCQ aVisualball         ; "visualBall"
+.data:00000000021C1FB0                 DCQ aVisualpuck_1       ; "@\"VisualPuck\""
+.data:00000000021C1FB8                 DCQ 0x78
+.data:00000000021C1FC0                 DCQ aTeam               ; "team"
+.data:00000000021C1FC8                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000021C1FD0                 DCQ 0x80
+.data:00000000021C1FD8                 DCQ aMselectablespr_0   ; "mSelectableSprite"
+.data:00000000021C1FE0                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:00000000021C1FE8                 DCQ 0x88
+.data:00000000021C1FF0                 DCQ aMselectablespr     ; "mSelectableSpriteName"
+.data:00000000021C1FF8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000021C2000                 DCQ 0x90
+.data:00000000021C2008                 DCQ aSelectablespri     ; "_selectableSpriteRotationAction"
+.data:00000000021C2010                 DCQ aCcaction           ; "@\"CCAction\""
+.data:00000000021C2018                 DCQ 0x98
+.data:00000000021C2020                 DCQ aSelectablefade     ; "_selectableFadeInTime"
+.data:00000000021C2028                 DCQ aF_2                ; "f"
+.data:00000000021C2030                 DCQ 0xA0
+.data:00000000021C2038 byte_21C2038    DCB 0                   ; DATA XREF: .data:off_21C20C8↓o
+.data:00000000021C2039                 DCB 0
+.data:00000000021C203A                 DCD 0
+.data:00000000021C203E                 DCW 0
+.data:00000000021C2040                 DCB    0
+.data:00000000021C2041                 DCD 0
+.data:00000000021C2045                 DCW 0
+.data:00000000021C2047                 DCB    0
+.data:00000000021C2048                 DCQ aBall_1             ; "Ball"
+
+上面第一行是成员名，第二行是类型，第三行是偏移
+我自实现了一些函数，
+比如 getClassFunc， getGlobalClass，以及提供了一些结构体的成员偏移
+
+已知它的碰撞函数在IDA中伪代码如下：
+u_long __fastcall findFirstCollisionBall_timeSliceFraction_(
+        u_long table_v,
+        char **a2,
+        u_long moveBall,
+        double remainTime)
+{
+  double ball_deltaXY; // d9
+  double moveBall_vX; // d11
+  double moveBall_vY; // d12
+  _QWORD *balls_v; // x21
+  __int64 (__fastcall *balls_count_fun)(u_long, char **); // x0
+  unsigned int allBallCount; // w0
+  __int64 index_1; // x22
+  u_long ret; // x21
+  __int64 allBallCount_1; // x27
+  _QWORD *balls_v_1; // x26
+  __int64 (__fastcall *ClassFunc)(_QWORD *, char **, __int64); // x0
+  u_long ball; // x0
+  u_long ball_1; // x26
+  double timeB2Ball; // d0
+  double timeB2b; // d8
+  double ball_deltaX; // d9
+  double ball_deltaY; // d10
+  u_long type_BallBallCollision; // x21
+  __int64 (__fastcall *v26)(u_long, char **, u_long, u_long, double, double); // x0
+  __int64 mem_0; // x8
+  unsigned __int64 sizeBytes; // x9
+  int v29; // w22
+  __int64 size; // x26
+  __int64 itemSize; // x27
+  __int64 index; // x28
+  double velocitySquared; // d8
+  double *itemPointStart; // x9
+  __int64 nextIndex; // x10
+  double *itemPointEnd; // x8
+  double pointStartY; // d11
+  double pointStartX; // d12
+  double pointEndX; // d14
+  double pointEndY; // d15
+  double TimeB2Line; // d0
+  double lineTime; // d13
+  _QWORD *g_BallLineCollision; // x21
+  double lineAngle; // d10
+  __int64 (__fastcall *v45)(_QWORD *, char **, u_long, double, double, double, double, double, double, double); // x0
+  double v46; // d0
+  double v47; // d14
+  double TimeB2Point; // d0
+  _QWORD *Global_Class_func; // x21
+  __int64 (__fastcall *v50)(_QWORD *, char **, u_long, double, double, double, double); // x0
+
+  moveBall_vX = *(double *)(moveBall + 0x18);
+  moveBall_vY = *(double *)(moveBall + 0x20);
+  if ( *(_DWORD *)(moveBall + 0x5C) == 1
+    && (balls_v = *(_QWORD **)(table_v + 0x3F8),
+        balls_count_fun = (__int64 (__fastcall *)(u_long, char **))getClassFunc(balls_v, of_count),
+        (allBallCount = balls_count_fun((u_long)balls_v, of_count)) != 0) )
+  {
+    index_1 = 0;
+    ret = 0;
+    allBallCount_1 = allBallCount;
+    do
+    {
+      balls_v_1 = *(_QWORD **)(table_v + 0x3F8);
+      ClassFunc = (__int64 (__fastcall *)(_QWORD *, char **, __int64))getClassFunc(balls_v_1, of_of_objectAtIndex);
+      ball = ClassFunc(balls_v_1, of_of_objectAtIndex, index_1);
+      if ( *(_DWORD *)(ball + 0x5C) == 1 && ball != moveBall )
+      {
+        ball_1 = ball;
+        timeB2Ball = getTimeB2Ball(moveBall, ball, remainTime);
+        if ( timeB2Ball < remainTime )
+        {
+          timeB2b = timeB2Ball;
+          ball_deltaX = moveBall_vX - *(double *)(ball_1 + 0x18);
+          ball_deltaY = moveBall_vY - *(double *)(ball_1 + 0x20);
+          type_BallBallCollision = getGlobalClass((__int64)"BallBallCollision");// 固定的全局变量，用于ret返回时确认碰撞类型
+          ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);
+          v26 = (__int64 (__fastcall *)(u_long, char **, u_long, u_long, double, double))getClassFunc(
+                                                                                           (_QWORD *)type_BallBallCollision,
+                                                                                           of_getBallBallCollision_ballB_time_force_);
+          remainTime = timeB2b;                 // 这里更新为碰撞最短时间,测试确认后续的 getTimeB2Line传入的是 timeB2Ball时间
+          ret = v26(
+                  type_BallBallCollision,
+                  of_getBallBallCollision_ballB_time_force_,
+                  moveBall,
+                  ball_1,
+                  timeB2b,
+                  ball_deltaXY);
+        }
+      }
+      ++index_1;
+    }
+    while ( allBallCount_1 != index_1 );
+  }
+  else
+  {
+    ret = 0;
+  }
+  mem_0 = *(_QWORD *)(table_v + 0x408);         // mTableShape
+  sizeBytes = *(_QWORD *)(table_v + 0x410) - mem_0;
+  if ( (unsigned int)(sizeBytes >> 4) )
+  {
+    v29 = 0;
+    size = (unsigned int)(sizeBytes >> 4);
+    itemSize = 8;
+    index = 1;
+    velocitySquared = moveBall_vY * moveBall_vY + moveBall_vX * moveBall_vX;
+    while ( 1 )
+    {
+      itemPointStart = (double *)(mem_0 + itemSize);
+      nextIndex = size == index ? 0LL : index;
+      itemPointEnd = (double *)(mem_0 + 16 * nextIndex);
+      pointStartX = *(itemPointStart - 1);
+      pointStartY = *itemPointStart;
+      pointEndX = *itemPointEnd;
+      pointEndY = itemPointEnd[1];
+      TimeB2Line = getTimeB2Line(moveBall, pointStartX, *itemPointStart, *itemPointEnd, pointEndY, remainTime);
+      if ( TimeB2Line < remainTime )
+        break;
+      TimeB2Point = getTimeB2Point(moveBall, pointStartX, pointStartY, remainTime);
+      if ( TimeB2Point < remainTime )
+      {
+        v47 = TimeB2Point;
+        if ( !v29 )
+          ball_deltaXY = sqrt(velocitySquared);
+LABEL_26:
+        Global_Class_func = (_QWORD *)getGlobalClass((__int64)"BallPointCollision");
+        v50 = (__int64 (__fastcall *)(_QWORD *, char **, u_long, double, double, double, double))getClassFunc(
+                                                                                                   Global_Class_func,
+                                                                                                   of_getBallPointCollision_point_time_force_);
+        lineTime = v47;
+        ret = v50(
+                Global_Class_func,
+                of_getBallPointCollision_point_time_force_,
+                moveBall,
+                pointStartX,
+                pointStartY,
+                v47,
+                ball_deltaXY);
+LABEL_27:
+        v29 = 1;
+        goto LABEL_29;
+      }
+      lineTime = remainTime;
+LABEL_29:
+      if ( size == index )
+        return ret;
+      mem_0 = *(_QWORD *)(table_v + 0x408);
+      itemSize += 16;
+      ++index;
+      remainTime = lineTime;
+    }
+    lineTime = TimeB2Line;
+    if ( !v29 )
+      ball_deltaXY = sqrt(velocitySquared);
+    g_BallLineCollision = (_QWORD *)getGlobalClass((__int64)"BallLineCollision");
+    lineAngle = -safe_atan(pointEndX - pointStartX, pointEndY - pointStartY);
+    v45 = (__int64 (__fastcall *)(_QWORD *, char **, u_long, double, double, double, double, double, double, double))getClassFunc(g_BallLineCollision, of_getBallLineCollision_angle_time_force_pointA_pointB);
+    ret = v45(
+            g_BallLineCollision,
+            of_getBallLineCollision_angle_time_force_pointA_pointB,
+            moveBall,
+            lineAngle,
+            lineTime,
+            ball_deltaXY,
+            pointStartX,
+            pointStartY,
+            pointEndX,
+            pointEndY);
+    v46 = getTimeB2Point(moveBall, pointStartX, pointStartY, lineTime);
+    if ( v46 < lineTime )
+    {
+      v47 = v46;
+      goto LABEL_26;
+    }
+    goto LABEL_27;
+  }
+  return ret;
+}
+
+需求：
+我需要一步步自实现上面的函数，我目前自实现了 球碰球这部分逻辑：
+u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime) {
+    double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);
+    double moveBall_vY = *(double*)(moveBall_v + mCGD->Ball_velocity_off + 8);
+    int moveBallState = *(int*)(moveBall_v + mCGD->Ball_state_off);
+
+    u_long balls_v = *(u_long*)(table_v + mCGD->Table_mBalls_off);
+    u_long (*balls_count_fun)(u_long balls_v, char** a2);
+    u_long func_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CB4C);
+    // [ffcb]balls_count_fun:0x11ae508
+    RLOGE("[ffcb]balls_count_fun:%p", func_addr - mCGD->sobase);
+    *(u_long *) (&balls_count_fun) = func_addr;
+    u_long allBallCount = balls_count_fun(balls_v, nullptr); // 第二个参数没用
+    RLOGE("[ffcb]balls allBallCount:%lu", allBallCount);
+
+    u_long ret = 0;
+    // 球撞球
+    double timeB2Ball = 0.0f;
+    if (1 == moveBallState && allBallCount != 0) {
+        u_long index = 0;
+        do {
+            u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
+            u_long balls_objectAtIndex_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CE44);
+            // [ffcb]balls_objectAtIndex_fun:0x11ae518
+            // RLOGE("[ffcb]balls_objectAtIndex_fun:%p", balls_objectAtIndex_addr - mCGD->sobase);
+            *(u_long *) (&balls_objectAtIndex_fun) = balls_objectAtIndex_addr;
+            u_long ball_v = balls_objectAtIndex_fun(balls_v, nullptr, index); // 第二个参数没用
+            int ballState = *(int*)(ball_v + mCGD->Ball_state_off);
+            if (ballState == 1 && ball_v != moveBall_v) { // 1:在桌上 跳过自己和不在桌上的球
+                timeB2Ball = cc_getTimeB2Ball(moveBall_v, ball_v, remainTime);
+                if (timeB2Ball < remainTime) {
+                    remainTime = timeB2Ball;// 这里更新为碰撞最短时间,测试确认后续的 getTimeB2Line传入的是 timeB2Ball时间
+                    RLOGE("[ffcb]timeB2Ball:%.15f", timeB2Ball);
+
+                    double ball_vX = *(double*)(ball_v + mCGD->Ball_velocity_off);
+                    double ball_vY = *(double*)(ball_v + mCGD->Ball_velocity_off + 8);
+                    // 计算两球的相对速度
+                    double ball_deltaX = moveBall_vX - ball_vX;  // X方向相对速度
+                    double ball_deltaY = moveBall_vY - ball_vY;  // Y方向相对速度
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);// 相对速度的模长
+                    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+                    // 0x16cc938 固定的全局变量，用于ret返回时确认碰撞类型
+                    RLOGE("[ffcb]type_BallBallCollision:%p", type_BallBallCollision - mCGD->sobase);
+
+                    u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY);
+                    u_long getBallBallCollision_addr = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x188CF74);
+                    *(u_long *) (&getBallBallCollision_ballB_time_force) = getBallBallCollision_addr;
+                    // [ffcb]getBallBallCollision_ballB_time_force:0x951138
+                    RLOGE("[ffcb]getBallBallCollision_ballB_time_force:%p", getBallBallCollision_addr - mCGD->sobase);
+                    ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
+                                                                moveBall_v, ball_v, timeB2Ball, ball_deltaXY);
+                }
+            }
+            ++index;
+        } while (allBallCount != index);
+    }
+
+    // todo
+    
+
+    return ret;
+}
+
+暂时不用管后续逻辑，帮我先分析下这部分逻辑有没有问题？中文回答我
+

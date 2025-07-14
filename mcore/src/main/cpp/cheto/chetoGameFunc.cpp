@@ -760,61 +760,64 @@ u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
 }
 
 u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime) {
-    double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);
-    double moveBall_vY = *(double*)(moveBall_v + mCGD->Ball_velocity_off + 8);
-    int moveBallState = *(int*)(moveBall_v + mCGD->Ball_state_off);
+    // 1. 获取 moveBall 的速度分量和状态
+    double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);      // 球的X轴速度
+    double moveBall_vY = *(double*)(moveBall_v + mCGD->Ball_velocity_off + 8);  // 球的Y轴速度
+    int moveBallState = *(int*)(moveBall_v + mCGD->Ball_state_off);             // 球的状态
 
+    // 2. 获取球列表指针
     u_long balls_v = *(u_long*)(table_v + mCGD->Table_mBalls_off);
+
+    // 3. 获取 balls 的 count 和 objectAtIndex 的函数指针（提前缓存，提升效率）
     u_long (*balls_count_fun)(u_long balls_v, char** a2);
-    u_long func_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CB4C);
-    // [ffcb]balls_count_fun:0x11ae508
-    RLOGE("[ffcb]balls_count_fun:%p", func_addr - mCGD->sobase);
-    *(u_long *) (&balls_count_fun) = func_addr;
-    u_long allBallCount = balls_count_fun(balls_v, nullptr); // 第二个参数没用
-    RLOGE("[ffcb]balls allBallCount:%lu", allBallCount);
+    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x188CB4C);
+    u_long allBallCount = balls_count_fun(balls_v, nullptr); // 获取当前桌面所有球数量
+
+    u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
+    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x188CE44);
+
+    // 4. 获取 BallBallCollision 类型和 getBallBallCollision_ballB_time_force 方法
+    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+    u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall, u_long ball, double time, double ballV_deltaXY);
+    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x188CF74);
 
     u_long ret = 0;
-    // 球撞球
-    double timeB2Ball = 0.0f;
-    if (1 == moveBallState && allBallCount != 0) {
+    double timeB2Ball = 0.0;
+
+    // 5. 球撞球逻辑， 如果多个球都能发生碰撞，ret 只会记录最后一个 timeB2Ball < remainTime 的对象（实际也是最早碰撞的那一个，因为 remainTime 只会缩小，不会变大
+    if (1 == moveBallState && allBallCount != 0) {    // 如果当前球有效并且有其他球
         u_long index = 0;
         do {
-            u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
-            u_long balls_objectAtIndex_addr = getClassFunc(balls_v, mCGD->sobase + 0x188CE44);
-            // [ffcb]balls_objectAtIndex_fun:0x11ae518
-            // RLOGE("[ffcb]balls_objectAtIndex_fun:%p", balls_objectAtIndex_addr - mCGD->sobase);
-            *(u_long *) (&balls_objectAtIndex_fun) = balls_objectAtIndex_addr;
-            u_long ball_v = balls_objectAtIndex_fun(balls_v, nullptr, index); // 第二个参数没用
+            // 获取第index个球的指针
+            u_long ball_v = balls_objectAtIndex_fun(balls_v, nullptr, index);
             int ballState = *(int*)(ball_v + mCGD->Ball_state_off);
-            if (ballState == 1 && ball_v != moveBall_v) { // 1:在桌上 跳过自己和不在桌上的球
+
+            // 只处理在桌上的球且不能是自己
+            if (ballState == 1 && ball_v != moveBall_v) {
+                // 计算与当前球发生碰撞的最早时间
                 timeB2Ball = cc_getTimeB2Ball(moveBall_v, ball_v, remainTime);
                 if (timeB2Ball < remainTime) {
-                    remainTime = timeB2Ball;// 这里更新为碰撞最短时间,测试确认后续的 getTimeB2Line传入的是 timeB2Ball时间
+                    // 只要发现有比remainTime还早的碰撞，就更新remainTime
+                    remainTime = timeB2Ball;// 这里 remainTime 可以理解为找到最小time
                     RLOGE("[ffcb]timeB2Ball:%.15f", timeB2Ball);
 
+                    // 计算两球之间的相对速度（欧氏距离的速度）
                     double ball_vX = *(double*)(ball_v + mCGD->Ball_velocity_off);
                     double ball_vY = *(double*)(ball_v + mCGD->Ball_velocity_off + 8);
-                    // 计算两球的相对速度
-                    double ball_deltaX = moveBall_vX - ball_vX;  // X方向相对速度
-                    double ball_deltaY = moveBall_vY - ball_vY;  // Y方向相对速度
-                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);// 相对速度的模长
-                    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
-                    // 0x16cc938 固定的全局变量，用于ret返回时确认碰撞类型
-                    RLOGE("[ffcb]type_BallBallCollision:%p", type_BallBallCollision - mCGD->sobase);
+                    double ball_deltaX = moveBall_vX - ball_vX;
+                    double ball_deltaY = moveBall_vY - ball_vY;
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);
 
-                    u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall,u_long ball, double time, double ballV_deltaXY);
-                    u_long getBallBallCollision_addr = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x188CF74);
-                    *(u_long *) (&getBallBallCollision_ballB_time_force) = getBallBallCollision_addr;
-                    // [ffcb]getBallBallCollision_ballB_time_force:0x951138
-                    RLOGE("[ffcb]getBallBallCollision_ballB_time_force:%p", getBallBallCollision_addr - mCGD->sobase);
+                    // 生成并返回这一次碰撞的碰撞事件对象（注意：只会保留最后一次满足条件的球的事件对象,最小time）
                     ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
                                                                 moveBall_v, ball_v, timeB2Ball, ball_deltaXY);
                 }
             }
             ++index;
-        } while (allBallCount != index);
+        } while (allBallCount != index);  // 遍历所有球
     }
 
+    // TODO: 其它碰撞检测（如球碰线、球碰点）
 
     return ret;
 }

@@ -1,0 +1,597 @@
+1. ball 结构体，搜 mSelectableSprite ，查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:00000000021C1C58                 DCQ aInitwithnumber     ; "initWithNumber:settings:"
+.data:00000000021C1C60                 DCQ a2808i1620_0        ; "@28@0:8I16@20"
+.data:00000000021C1C68                 DCQ initWithNumber_settings_
+.data:00000000021C1C70                 DCQ aUpdatesettings     ; "updateSettings:"
+.data:00000000021C1C78                 DCQ aV240816            ; "v24@0:8@16"
+.data:00000000021C1C80                 DCQ updateSettings_
+.data:00000000021C1C88                 DCQ aCleanvisualrep     ; "cleanVisualRepresentation"
+.data:00000000021C1C90                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000021C1C98                 DCQ cleanVisualRepresentation
+.data:00000000021C1CA0                 DCQ aCreatevisualre     ; "createVisualRepresentation:"
+.data:00000000021C1CA8                 DCQ aV240816            ; "v24@0:8@16"
+.data:00000000021C1CB0                 DCQ createVisualRepresentation_
+.data:00000000021C1CB8                 DCQ aFixballflipped     ; "fixBallFlipped:"
+.data:00000000021C1CC0                 DCQ aV2008f16           ; "v20@0:8f16"
+.data:00000000021C1CC8                 DCQ fixBallFlipped_
+.data:00000000021C1CD0                 DCQ aResetselectabl     ; "resetSelectableSpriteRotation"
+.data:00000000021C1CD8                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000021C1CE0                 DCQ resetSelectableSpriteRotation
+.data:00000000021C1CE8                 DCQ aDealloc            ; "dealloc"
+.data:00000000021C1CF0                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000021C1CF8                 DCQ dealloc_14cd898
+.data:00000000021C1D00                 DCQ aSetstate           ; "setState:"
+.data:00000000021C1D08                 DCQ aV2008i16_0         ; "v20@0:8i16"
+.data:00000000021C1D10                 DCQ setState_
+.data:00000000021C1D18                 DCQ aStop               ; "stop"
+.data:00000000021C1D20                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000021C1D28                 DCQ stop
+.data:00000000021C1D30                 DCQ aMove               ; "move:"
+.data:00000000021C1D38                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:00000000021C1D40                 DCQ move_
+.data:00000000021C1D48                 DCQ aHipoteticmove      ; "hipoteticMove:"
+.data:00000000021C1D50                 DCQ aDd2408d16          ; "{?=dd}24@0:8d16"
+.data:00000000021C1D58                 DCQ hipoteticMove_
+.data:00000000021C1D60                 DCQ aApplyvisualrot_0   ; "applyVisualRotation:"
+.data:00000000021C1D68                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:00000000021C1D70                 DCQ applyVisualRotation_
+.data:00000000021C1D78                 DCQ aResetrotation      ; "resetRotation:"
+.data:00000000021C1D80                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:00000000021C1D88                 DCQ resetRotation_
+.data:00000000021C1D90                 DCQ aIsmoving_0         ; "isMoving"
+.data:00000000021C1D98                 DCQ aC1608              ; "c16@0:8"
+.data:00000000021C1DA0                 DCQ isMoving
+.data:00000000021C1DA8                 DCQ aIsmovingorspin     ; "isMovingOrSpinning"
+.data:00000000021C1DB0                 DCQ aC1608              ; "c16@0:8"
+.data:00000000021C1DB8                 DCQ isMovingOrSpinning
+.data:00000000021C1DC0                 DCQ aOntable            ; "onTable"
+.data:00000000021C1DC8                 DCQ aC1608              ; "c16@0:8"
+.data:00000000021C1DD0                 DCQ onTable
+.data:00000000021C1DD8                 DCQ aSpotat             ; "spotAt:"
+.data:00000000021C1DE0                 DCQ aV3208Dd16          ; "v32@0:8{?=dd}16"
+.data:00000000021C1DE8                 DCQ spotAt_
+.data:00000000021C1DF0                 DCQ aSpotatUpdatevi     ; "spotAt:updateVisual:"
+.data:00000000021C1DF8                 DCQ aV3608Dd16c32       ; "v36@0:8{?=dd}16c32"
+.data:00000000021C1E00                 DCQ spotAt_updateVisual_
+.data:00000000021C1E08                 DCQ aUpdatevisualba     ; "updateVisualBallPosition"
+.data:00000000021C1E10                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000021C1E18                 DCQ updateVisualBallPosition
+.data:00000000021C1E20                 DCQ aUpdateselectab     ; "updateSelectableSprite:withScale:"
+.data:00000000021C1E28                 DCQ aV280816f24         ; "v28@0:8@16f24"
+.data:00000000021C1E30                 DCQ updateSelectableSprite_withScale_
+.data:00000000021C1E38                 DCQ aSetopacity         ; "setOpacity:"
+.data:00000000021C1E40                 DCQ aV2008c16_0         ; "v20@0:8C16"
+.data:00000000021C1E48                 DCQ setOpacity_
+.data:00000000021C1E50                 DCQ aSetballselecta     ; "setBallSelectableFadeInTime:"
+.data:00000000021C1E58                 DCQ aV2008f16           ; "v20@0:8f16"
+.data:00000000021C1E60                 DCQ setBallSelectableFadeInTime_
+.data:00000000021C1E68                 DCQ aCanselectIsnet     ; "canSelect:isNetworkOpponent:"
+.data:00000000021C1E70                 DCQ aV2408c16c20        ; "v24@0:8c16c20"
+.data:00000000021C1E78                 DCQ canSelect_isNetworkOpponent_
+.data:00000000021C1E80 qword_21C1E80   DCQ 0x12                ; DATA XREF: .data:00000000021C20F8↓o
+.data:00000000021C1E88                 DCQ aPosition           ; "position"
+.data:00000000021C1E90                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021C1E98                 DCQ 8
+.data:00000000021C1EA0                 DCQ aVelocity           ; "velocity"
+.data:00000000021C1EA8                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021C1EB0                 DCQ 0x18
+.data:00000000021C1EB8                 DCQ aSpin               ; "spin"
+.data:00000000021C1EC0                 DCQ aXDYDZD             ; "{?=\"x\"d\"y\"d\"z\"d}"
+.data:00000000021C1EC8                 DCQ 0x28
+.data:00000000021C1ED0                 DCQ aRadius_0           ; "radius"
+.data:00000000021C1ED8                 DCQ aD_12               ; "d"
+.data:00000000021C1EE0                 DCQ 0x40
+.data:00000000021C1EE8                 DCQ aVolume             ; "volume"
+.data:00000000021C1EF0                 DCQ aD_12               ; "d"
+.data:00000000021C1EF8                 DCQ 0x48
+.data:00000000021C1F00                 DCQ aMass               ; "mass"
+.data:00000000021C1F08                 DCQ aD_12               ; "d"
+.data:00000000021C1F10                 DCQ 0x50
+.data:00000000021C1F18                 DCQ aNumber             ; "number"
+.data:00000000021C1F20                 DCQ aI_2                ; "I"
+.data:00000000021C1F28                 DCQ 0x58
+.data:00000000021C1F30                 DCQ aState              ; "state"
+.data:00000000021C1F38                 DCQ aI_1                ; "i"
+.data:00000000021C1F40                 DCQ 0x5C
+.data:00000000021C1F48                 DCQ aModified           ; "modified"
+.data:00000000021C1F50                 DCQ aC_2                ; "c"
+.data:00000000021C1F58                 DCQ 0x60
+.data:00000000021C1F60                 DCQ aMovable            ; "movable"
+.data:00000000021C1F68                 DCQ aC_2                ; "c"
+.data:00000000021C1F70                 DCQ 0x61
+.data:00000000021C1F78                 DCQ aSettings           ; "settings"
+.data:00000000021C1F80                 DCQ aNsobjectBallse     ; "@\"NSObject<BallSettingsProtocol>\""
+.data:00000000021C1F88                 DCQ 0x68
+.data:00000000021C1F90                 DCQ aUsealternative     ; "useAlternativeVisual"
+.data:00000000021C1F98                 DCQ aC_2                ; "c"
+.data:00000000021C1FA0                 DCQ 0x70
+.data:00000000021C1FA8                 DCQ aVisualball         ; "visualBall"
+.data:00000000021C1FB0                 DCQ aVisualpuck_1       ; "@\"VisualPuck\""
+.data:00000000021C1FB8                 DCQ 0x78
+.data:00000000021C1FC0                 DCQ aTeam               ; "team"
+.data:00000000021C1FC8                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000021C1FD0                 DCQ 0x80
+.data:00000000021C1FD8                 DCQ aMselectablespr_0   ; "mSelectableSprite"
+.data:00000000021C1FE0                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:00000000021C1FE8                 DCQ 0x88
+.data:00000000021C1FF0                 DCQ aMselectablespr     ; "mSelectableSpriteName"
+.data:00000000021C1FF8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000021C2000                 DCQ 0x90
+.data:00000000021C2008                 DCQ aSelectablespri     ; "_selectableSpriteRotationAction"
+.data:00000000021C2010                 DCQ aCcaction           ; "@\"CCAction\""
+.data:00000000021C2018                 DCQ 0x98
+.data:00000000021C2020                 DCQ aSelectablefade     ; "_selectableFadeInTime"
+.data:00000000021C2028                 DCQ aF_2                ; "f"
+.data:00000000021C2030                 DCQ 0xA0
+.data:00000000021C2038 byte_21C2038    DCB 0                   ; DATA XREF: .data:off_21C20C8↓o
+.data:00000000021C2039                 DCB 0
+.data:00000000021C203A                 DCD 0
+.data:00000000021C203E                 DCW 0
+.data:00000000021C2040                 DCB    0
+.data:00000000021C2041                 DCD 0
+.data:00000000021C2045                 DCW 0
+.data:00000000021C2047                 DCB    0
+.data:00000000021C2048                 DCQ aBall_1             ; "Ball"
+
+2.搜 mTableSettings ，查看它的所有引用，然后查看.data相关的引用：
+.data:0000000002570C00                 DCQ aInit_0             ; "init"
+.data:0000000002570C08                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570C10                 DCQ init_1a693e0
+.data:0000000002570C18                 DCQ aReset              ; "reset"
+.data:0000000002570C20                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570C28                 DCQ reset_1a698cc
+.data:0000000002570C30                 DCQ aSetupwithtable     ; "setupWithTableSettings:playerTeam:oppon"...
+.data:0000000002570C38                 DCQ aV520816243240c_1   ; "v52@0:8@16@24@32@40c48"
+.data:0000000002570C40                 DCQ setupWithTableSettings_playerTeam_opponentTeam_ball_flipped_
+.data:0000000002570C48                 DCQ aDealloc            ; "dealloc"
+.data:0000000002570C50                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570C58                 DCQ dealloc_1a69c04
+.data:0000000002570C60                 DCQ aUnregistercont     ; "unregisterController"
+.data:0000000002570C68                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570C70                 DCQ unregisterController
+.data:0000000002570C78                 DCQ aCleanvisualrep     ; "cleanVisualRepresentation"
+.data:0000000002570C80                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570C88                 DCQ cleanVisualRepresentation_1a6a038
+.data:0000000002570C90                 DCQ aCreatevisualre_0   ; "createVisualRepresentationForBackground"...
+.data:0000000002570C98                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570CA0                 DCQ createVisualRepresentationForBackgroundOnly
+.data:0000000002570CA8                 DCQ aForcecentralba     ; "forceCentralBanner:"
+.data:0000000002570CB0                 DCQ aV240816            ; "v24@0:8@16"
+.data:0000000002570CB8                 DCQ forceCentralBanner__1a6a304
+.data:0000000002570CC0                 DCQ aCreatevisualre_1   ; "createVisualRepresentation"
+.data:0000000002570CC8                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570CD0                 DCQ createVisualRepresentation_1a6a350
+.data:0000000002570CD8                 DCQ aCreatevisualco     ; "createVisualControls:tableScale:"
+.data:0000000002570CE0                 DCQ aV280816f24         ; "v28@0:8@16f24"
+.data:0000000002570CE8                 DCQ createVisualControls_tableScale_
+.data:0000000002570CF0                 DCQ aSetshowguideli     ; "setShowGuideLine:"
+.data:0000000002570CF8                 DCQ aV2008c16           ; "v20@0:8c16"
+.data:0000000002570D00                 DCQ setShowGuideLine_
+.data:0000000002570D08                 DCQ aGetplayerteam      ; "getPlayerTeam"
+.data:0000000002570D10                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570D18                 DCQ getPlayerTeam
+.data:0000000002570D20                 DCQ aGetopponenttea     ; "getOpponentTeam"
+.data:0000000002570D28                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570D30                 DCQ getOpponentTeam
+.data:0000000002570D38                 DCQ aGetgameball        ; "getGameBall"
+.data:0000000002570D40                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570D48                 DCQ getGameBall
+.data:0000000002570D50                 DCQ aGetplayerballs_0   ; "getPlayerBalls"
+.data:0000000002570D58                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570D60                 DCQ getPlayerBalls
+.data:0000000002570D68                 DCQ aGetopponentbal     ; "getOpponentBalls"
+.data:0000000002570D70                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002570D78                 DCQ getOpponentBalls
+.data:0000000002570D80                 DCQ aGetplayerballs     ; "getPlayerBalls:"
+.data:0000000002570D88                 DCQ a2008c16_0          ; "@20@0:8c16"
+.data:0000000002570D90                 DCQ getPlayerBalls_
+.data:0000000002570D98                 DCQ aIsballvalidIso     ; "isBallValid:isOpponent:"
+.data:0000000002570DA0                 DCQ aC2408i16c20        ; "c24@0:8i16c20"
+.data:0000000002570DA8                 DCQ isBallValid_isOpponent_
+.data:0000000002570DB0                 DCQ aGetballbynumbe     ; "getBallByNumber:"
+.data:0000000002570DB8                 DCQ a2008i16            ; "@20@0:8I16"
+.data:0000000002570DC0                 DCQ getBallByNumber_
+.data:0000000002570DC8                 DCQ aGetballscount      ; "getBallsCount:"
+.data:0000000002570DD0                 DCQ aI2008c16           ; "i20@0:8c16"
+.data:0000000002570DD8                 DCQ getBallsCount_
+.data:0000000002570DE0                 DCQ aIsanimating_0      ; "isAnimating"
+.data:0000000002570DE8                 DCQ aC1608              ; "c16@0:8"
+.data:0000000002570DF0                 DCQ isAnimating
+.data:0000000002570DF8                 DCQ aIslegalspotPoi     ; "isLegalSpot:point:"
+.data:0000000002570E00                 DCQ aC400816Dd24        ; "c40@0:8@16{?=dd}24"
+.data:0000000002570E08                 DCQ isLegalSpot_point_
+.data:0000000002570E10                 DCQ aIssomethingmov     ; "isSomethingMoving"
+.data:0000000002570E18                 DCQ aC1608              ; "c16@0:8"
+.data:0000000002570E20                 DCQ isSomethingMoving
+.data:0000000002570E28                 DCQ aIspointinsidea     ; "isPointInsideAScore:"
+.data:0000000002570E30                 DCQ aC3208Dd16          ; "c32@0:8{?=dd}16"
+.data:0000000002570E38                 DCQ isPointInsideAScore_
+.data:0000000002570E40                 DCQ aCheckgoal          ; "checkGoal:"
+.data:0000000002570E48                 DCQ aI240816_0          ; "i24@0:8@16"
+.data:0000000002570E50                 DCQ checkGoal_
+.data:0000000002570E58                 DCQ aCheckballhitco     ; "checkBallHitCorners:"
+.data:0000000002570E60                 DCQ aC240816            ; "c24@0:8@16"
+.data:0000000002570E68                 DCQ checkBallHitCorners_
+.data:0000000002570E70                 DCQ aCheckballheadi     ; "checkBallHeadingWithBall:futurePosition"...
+.data:0000000002570E78                 DCQ aI480816Dd24f40     ; "i48@0:8@16{?=dd}24f40f44"
+.data:0000000002570E80                 DCQ checkBallHeadingWithBall_futurePosition_extraX_extraY_
+.data:0000000002570E88                 DCQ aCheckifballish     ; "checkIfBallIsHeadingForGoal:time:"
+.data:0000000002570E90                 DCQ aI320816d24         ; "i32@0:8@16d24"
+.data:0000000002570E98                 DCQ checkIfBallIsHeadingForGoal_time_
+.data:0000000002570EA0                 DCQ aHasposteffects     ; "hasPostEffects"
+.data:0000000002570EA8                 DCQ aC1608              ; "c16@0:8"
+.data:0000000002570EB0                 DCQ hasPostEffects
+.data:0000000002570EB8                 DCQ aGetflipped         ; "getFlipped"
+.data:0000000002570EC0                 DCQ aC1608              ; "c16@0:8"
+.data:0000000002570EC8                 DCQ getFlipped
+.data:0000000002570ED0                 DCQ aFixcontrolsang     ; "fixControlsAngle:"
+.data:0000000002570ED8                 DCQ aD2408d16           ; "d24@0:8d16"
+.data:0000000002570EE0                 DCQ fixControlsAngle_
+.data:0000000002570EE8                 DCQ aStopallphysics     ; "stopAllPhysics"
+.data:0000000002570EF0                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570EF8                 DCQ stopAllPhysics
+.data:0000000002570F00                 DCQ aUpdateteamskin_0   ; "updateTeamSkinPlayer"
+.data:0000000002570F08                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570F10                 DCQ updateTeamSkinPlayer
+.data:0000000002570F18                 DCQ aUpdateteamskin_1   ; "updateTeamSkinOpponent"
+.data:0000000002570F20                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002570F28                 DCQ updateTeamSkinOpponent
+.data:0000000002570F30                 DCQ aUpdateteamskin     ; "updateTeamSkinsIsPlayerTwo:create:"
+.data:0000000002570F38                 DCQ aV2408c16c20        ; "v24@0:8c16c20"
+.data:0000000002570F40                 DCQ updateTeamSkinsIsPlayerTwo_create_
+.data:0000000002570F48                 DCQ aFindbestfit        ; "findBestFit:"
+.data:0000000002570F50                 DCQ aDd240816           ; "{?=dd}24@0:8@16"
+.data:0000000002570F58                 DCQ findBestFit_
+.data:0000000002570F60                 DCQ aFindbestfitExt     ; "findBestFit:extraDistance:"
+.data:0000000002570F68                 DCQ aDd320816d24        ; "{?=dd}32@0:8@16d24"
+.data:0000000002570F70                 DCQ findBestFit_extraDistance_
+.data:0000000002570F78                 DCQ aRespotballPosi_0   ; "respotBall:position:"
+.data:0000000002570F80                 DCQ aV400816Dd24        ; "v40@0:8@16{?=dd}24"
+.data:0000000002570F88                 DCQ respotBall_position_
+.data:0000000002570F90                 DCQ aRespotballPosi     ; "respotBall:position:updateVisual:"
+.data:0000000002570F98                 DCQ aV440816Dd24c40     ; "v44@0:8@16{?=dd}24c40"
+.data:0000000002570FA0                 DCQ respotBall_position_updateVisual_
+.data:0000000002570FA8                 DCQ aGetsecondteamb     ; "getSecondTeamBallIndex"
+.data:0000000002570FB0                 DCQ aI1608_1            ; "i16@0:8"
+.data:0000000002570FB8                 DCQ getSecondTeamBallIndex
+.data:0000000002570FC0                 DCQ aCalculatefinal     ; "calculateFinalPower:forBall:"
+.data:0000000002570FC8                 DCQ aD3208d1624         ; "d32@0:8d16@24"
+.data:0000000002570FD0                 DCQ calculateFinalPower_forBall_
+.data:0000000002570FD8                 DCQ aCalculateshotP     ; "calculateShot:power:angle:spin:"
+.data:0000000002570FE0                 DCQ aV560816d24d32D     ; "v56@0:8@16d24d32{?=dd}40"
+.data:0000000002570FE8                 DCQ calculateShot_power_angle_spin_
+.data:0000000002570FF0                 DCQ aTakeactualshot     ; "takeActualShot:angle:spin:playSound:"
+.data:0000000002570FF8                 DCQ aV5208d16d24Dd3     ; "v52@0:8d16d24{?=dd}32c48"
+.data:0000000002571000                 DCQ takeActualShot_angle_spin_playSound_
+.data:0000000002571008                 DCQ aTakeshotAngleS     ; "takeShot:angle:spin:playSound:"
+.data:0000000002571010                 DCQ aV5208d16d24Dd3     ; "v52@0:8d16d24{?=dd}32c48"
+.data:0000000002571018                 DCQ takeShot_angle_spin_playSound_
+.data:0000000002571020                 DCQ aFlushcollision     ; "flushCollisionEvents"
+.data:0000000002571028                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571030                 DCQ flushCollisionEvents
+.data:0000000002571038                 DCQ aExtrapostverif     ; "extraPostVerifications"
+.data:0000000002571040                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571048                 DCQ extraPostVerifications
+.data:0000000002571050                 DCQ aConvertgoalsta     ; "convertGoalStateLogicToGoalState:"
+.data:0000000002571058                 DCQ aI2008i16_0         ; "i20@0:8i16"
+.data:0000000002571060                 DCQ convertGoalStateLogicToGoalState_
+.data:0000000002571068                 DCQ aFindfirstcolli_0   ; "findFirstCollisionBall:timeSliceFractio"...
+.data:0000000002571070                 DCQ a320816d24          ; "@32@0:8@16d24"
+.data:0000000002571078                 DCQ findFirstCollisionBall_timeSliceFraction_
+.data:0000000002571080                 DCQ aFindfirstcolli     ; "findFirstCollision:"
+.data:0000000002571088                 DCQ a2408d16            ; "@24@0:8d16"
+.data:0000000002571090                 DCQ findFirstCollision_
+.data:0000000002571098                 DCQ aHandlecollisio     ; "handleCollision:"
+.data:00000000025710A0                 DCQ aV240816            ; "v24@0:8@16"
+.data:00000000025710A8                 DCQ handleCollision_
+.data:00000000025710B0                 DCQ aRotateballs        ; "rotateBalls:"
+.data:00000000025710B8                 DCQ aC2408d16           ; "c24@0:8d16"
+.data:00000000025710C0                 DCQ rotateBalls_
+.data:00000000025710C8                 DCQ aRotateballsVis     ; "rotateBalls:visualRequired:"
+.data:00000000025710D0                 DCQ aC2808d16c24        ; "c28@0:8d16c24"
+.data:00000000025710D8                 DCQ rotateBalls_visualRequired_
+.data:00000000025710E0                 DCQ aProcess            ; "process:"
+.data:00000000025710E8                 DCQ aC2408d16           ; "c24@0:8d16"
+.data:00000000025710F0                 DCQ process_
+.data:00000000025710F8                 DCQ aProcessVisuals     ; "process:visualsRequired:"
+.data:0000000002571100                 DCQ aC2808d16c24        ; "c28@0:8d16c24"
+.data:0000000002571108                 DCQ process_visualsRequired_
+.data:0000000002571110                 DCQ aUpdatevisuals      ; "updateVisuals"
+.data:0000000002571118                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571120                 DCQ updateVisuals
+.data:0000000002571128                 DCQ aSkiptoanimatio     ; "skipToAnimationEnd"
+.data:0000000002571130                 DCQ aD1608              ; "d16@0:8"
+.data:0000000002571138                 DCQ skipToAnimationEnd
+.data:0000000002571140                 DCQ aSkiptoanimatio_0   ; "skipToAnimationEnd:"
+.data:0000000002571148                 DCQ aD2008c16           ; "d20@0:8c16"
+.data:0000000002571150                 DCQ skipToAnimationEnd_
+.data:0000000002571158                 DCQ aPlaygoalcelebr     ; "playGoalCelebration:"
+.data:0000000002571160                 DCQ aV2008b16           ; "v20@0:8B16"
+.data:0000000002571168                 DCQ playGoalCelebration_
+.data:0000000002571170                 DCQ aRespotpucksins     ; "respotPucksInsideScore"
+.data:0000000002571178                 DCQ aD1608              ; "d16@0:8"
+.data:0000000002571180                 DCQ respotPucksInsideScore
+.data:0000000002571188                 DCQ aRespotpucksins_0   ; "respotPucksInsideScoreWithAnimation:"
+.data:0000000002571190                 DCQ aD2008c16           ; "d20@0:8c16"
+.data:0000000002571198                 DCQ respotPucksInsideScoreWithAnimation_
+.data:00000000025711A0                 DCQ aCheckgoal_0        ; "checkGoal"
+.data:00000000025711A8                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000025711B0                 DCQ checkGoal
+.data:00000000025711B8                 DCQ aMoveballinarc      ; "moveBallInArc:"
+.data:00000000025711C0                 DCQ aV240816            ; "v24@0:8@16"
+.data:00000000025711C8                 DCQ moveBallInArc_
+.data:00000000025711D0                 DCQ aMoveballoutsid     ; "moveBallOutsideScore:"
+.data:00000000025711D8                 DCQ aC240816            ; "c24@0:8@16"
+.data:00000000025711E0                 DCQ moveBallOutsideScore_
+.data:00000000025711E8                 DCQ aPosteffectresp     ; "postEffectRespotBall:maxDelay:minTime:m"...
+.data:00000000025711F0                 DCQ aF480816d24d32d     ; "f48@0:8@16d24d32d40"
+.data:00000000025711F8                 DCQ postEffectRespotBall_maxDelay_minTime_maxTime_
+.data:0000000002571200                 DCQ aPosteffectresp_1   ; "postEffectRespotBalls:"
+.data:0000000002571208                 DCQ aD240816            ; "d24@0:8@16"
+.data:0000000002571210                 DCQ postEffectRespotBalls_
+.data:0000000002571218                 DCQ aRandomshakepos     ; "randomShakePosition:strenght:"
+.data:0000000002571220                 DCQ aCgpointDd3608C     ; "{CGPoint=dd}36@0:8{CGPoint=dd}16f32"
+.data:0000000002571228                 DCQ randomShakePosition_strenght__1a6fe98
+.data:0000000002571230                 DCQ aShake              ; "shake"
+.data:0000000002571238                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571240                 DCQ shake
+.data:0000000002571248                 DCQ aPosteffectresp_0   ; "postEffectRespotSoccerBallWithFadeTime:"
+.data:0000000002571250                 DCQ aD2408d16           ; "d24@0:8d16"
+.data:0000000002571258                 DCQ postEffectRespotSoccerBallWithFadeTime_
+.data:0000000002571260                 DCQ aAnimateballsmo     ; "animateBallsMovementToPosition"
+.data:0000000002571268                 DCQ aD1608              ; "d16@0:8"
+.data:0000000002571270                 DCQ animateBallsMovementToPosition
+.data:0000000002571278                 DCQ aAnimateballsmo_0   ; "animateBallsMovementToPositionWithMaxDe"...
+.data:0000000002571280                 DCQ aD4808d16d24d32     ; "d48@0:8d16d24d32d40"
+.data:0000000002571288                 DCQ animateBallsMovementToPositionWithMaxDelay_minTime_maxTime_ballFadeTime_
+.data:0000000002571290                 DCQ aSetball            ; "setBall:"
+.data:0000000002571298                 DCQ aV240816            ; "v24@0:8@16"
+.data:00000000025712A0                 DCQ setBall_
+.data:00000000025712A8                 DCQ aUpdatepuckstoq_1   ; "updatePucksToQuantityForPlayer:opponent"...
+.data:00000000025712B0                 DCQ aV2408i16i20_1      ; "v24@0:8i16i20"
+.data:00000000025712B8                 DCQ updatePucksToQuantityForPlayer_opponent_
+.data:00000000025712C0                 DCQ aUpdatepuckstoq_0   ; "updatePucksToQuantityForTeam1:team2:"
+.data:00000000025712C8                 DCQ aV2408i16i20_1      ; "v24@0:8i16i20"
+.data:00000000025712D0                 DCQ updatePucksToQuantityForTeam1_team2_
+.data:00000000025712D8                 DCQ aUpdatepuckstoq     ; "updatePucksToQuantityForTeam1:team2:isS"...
+.data:00000000025712E0                 DCQ aV2808i16i20c24_0   ; "v28@0:8i16i20c24"
+.data:00000000025712E8                 DCQ updatePucksToQuantityForTeam1_team2_isSimulation_
+.data:00000000025712F0                 DCQ aFixballnumbers     ; "fixBallNumbers"
+.data:00000000025712F8                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571300                 DCQ fixBallNumbers
+.data:0000000002571308                 DCQ aAddpucksstarti     ; "addPucksStartingAtIndex:count:team:useA"...
+.data:0000000002571310                 DCQ aV3608i16i2024c     ; "v36@0:8i16i20@24c32"
+.data:0000000002571318                 DCQ addPucksStartingAtIndex_count_team_useAlternativeVisual_
+.data:0000000002571320                 DCQ aAddpucksstarti_0   ; "addPucksStartingAtIndex:count:team:useA"...
+.data:0000000002571328                 DCQ aV4008i16i2024c     ; "v40@0:8i16i20@24c32c36"
+.data:0000000002571330                 DCQ addPucksStartingAtIndex_count_team_useAlternativeVisual_isSimulation_
+.data:0000000002571338                 DCQ aRemovepuckssta     ; "removePucksStartingAtIndex:count:"
+.data:0000000002571340                 DCQ aV2408i16i20_1      ; "v24@0:8i16i20"
+.data:0000000002571348                 DCQ removePucksStartingAtIndex_count_
+.data:0000000002571350                 DCQ aPositionvariat     ; "positionVariation"
+.data:0000000002571358                 DCQ aD1608              ; "d16@0:8"
+.data:0000000002571360                 DCQ positionVariation
+.data:0000000002571368                 DCQ aPositionballPl     ; "positionBall:playerPucks:opponentPucks:"...
+.data:0000000002571370                 DCQ aV8408Dd16Vecto     ; "v84@0:8{?=dd}16{vector<MCNumberPoint, s"...
+.data:0000000002571378                 DCQ positionBall_playerPucks_opponentPucks_applyRandom_
+.data:0000000002571380                 DCQ aBallpositionin     ; "ballPositionInPointsWithBallIndex:"
+.data:0000000002571388                 DCQ aCgpointDd2008i_0   ; "{CGPoint=dd}20@0:8i16"
+.data:0000000002571390                 DCQ ballPositionInPointsWithBallIndex_
+.data:0000000002571398                 DCQ aBallpositionin_0   ; "ballPositionInPoints:"
+.data:00000000025713A0                 DCQ aCgpointDd24081     ; "{CGPoint=dd}24@0:8@16"
+.data:00000000025713A8                 DCQ ballPositionInPoints_
+.data:00000000025713B0                 DCQ aOnwinninggoala     ; "onWinningGoalAnimation"
+.data:00000000025713B8                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000025713C0                 DCQ onWinningGoalAnimation
+.data:00000000025713C8                 DCQ aOngoalanimatio     ; "onGoalAnimation"
+.data:00000000025713D0                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000025713D8                 DCQ onGoalAnimation
+.data:00000000025713E0                 DCQ aCheckpendingac     ; "checkPendingActions"
+.data:00000000025713E8                 DCQ aV1608_1            ; "v16@0:8"
+.data:00000000025713F0                 DCQ checkPendingActions
+.data:00000000025713F8                 DCQ aUpdate             ; "update:"
+.data:0000000002571400                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:0000000002571408                 DCQ update__1a72700
+.data:0000000002571410                 DCQ aDraw               ; "draw"
+.data:0000000002571418                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571420                 DCQ draw_1a728d4
+.data:0000000002571428                 DCQ aSettablestate      ; "setTableState:"
+.data:0000000002571430                 DCQ aV4008Repeatedp_1   ; "v40@0:8{RepeatedPtrField<puck_state>=^{"...
+.data:0000000002571438                 DCQ setTableState_
+.data:0000000002571440                 DCQ aSettablestateI     ; "setTableState:isSimulation:"
+.data:0000000002571448                 DCQ aV4408Repeatedp     ; "v44@0:8{RepeatedPtrField<puck_state>=^{"...
+.data:0000000002571450                 DCQ setTableState_isSimulation_
+.data:0000000002571458                 DCQ aGettablestate      ; "getTableState"
+.data:0000000002571460                 DCQ aRepeatedptrfie_4   ; "{RepeatedPtrField<puck_state>=^{Arena}i"...
+.data:0000000002571468                 DCQ getTableState
+.data:0000000002571470                 DCQ aGetballstateli     ; "getBallStateList"
+.data:0000000002571478                 DCQ aRepeatedptrfie_4   ; "{RepeatedPtrField<puck_state>=^{Arena}i"...
+.data:0000000002571480                 DCQ getBallStateList
+.data:0000000002571488                 DCQ aGettablestatew     ; "getTableStateWithoutUpdate"
+.data:0000000002571490                 DCQ aRepeatedptrfie_4   ; "{RepeatedPtrField<puck_state>=^{Arena}i"...
+.data:0000000002571498                 DCQ getTableStateWithoutUpdate
+.data:00000000025714A0                 DCQ aGetballupdateF     ; "getBallUpdate:forOwner:"
+.data:00000000025714A8                 DCQ aPuckStateInter     ; "{puck_state=^^?{InternalMetadataWithAre"...
+.data:00000000025714B0                 DCQ getBallUpdate_forOwner_
+.data:00000000025714B8                 DCQ aSetballupdates     ; "setBallUpdates:extraDistance:"
+.data:00000000025714C0                 DCQ aC4808Repeatedp     ; "c48@0:8{RepeatedPtrField<puck_state>=^{"...
+.data:00000000025714C8                 DCQ setBallUpdates_extraDistance_
+.data:00000000025714D0                 DCQ aSetballupdates_0   ; "setBallUpdates:extraDistance:isSimulati"...
+.data:00000000025714D8                 DCQ aC5208Repeatedp     ; "c52@0:8{RepeatedPtrField<puck_state>=^{"...
+.data:00000000025714E0                 DCQ setBallUpdates_extraDistance_isSimulation_
+.data:00000000025714E8                 DCQ aSetballupdateE     ; "setBallUpdate:extraDistance:"
+.data:00000000025714F0                 DCQ aC7208PuckState     ; "c72@0:8{puck_state=^^?{InternalMetadata"...
+.data:00000000025714F8                 DCQ setBallUpdate_extraDistance_
+.data:0000000002571500                 DCQ aGetopposinggoa     ; "getOpposingGoal:"
+.data:0000000002571508                 DCQ aF2008i16           ; "f20@0:8i16"
+.data:0000000002571510                 DCQ getOpposingGoal_
+.data:0000000002571518                 DCQ aSelectedball       ; "selectedBall"
+.data:0000000002571520                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571528                 DCQ selectedBall
+.data:0000000002571530                 DCQ aSetselectedbal     ; "setSelectedBall:"
+.data:0000000002571538                 DCQ aV240816            ; "v24@0:8@16"
+.data:0000000002571540                 DCQ setSelectedBall_
+.data:0000000002571548                 DCQ aBackground         ; "background"
+.data:0000000002571550                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571558                 DCQ background
+.data:0000000002571560                 DCQ aPlaygroundnode     ; "playgroundNode"
+.data:0000000002571568                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571570                 DCQ playgroundNode
+.data:0000000002571578                 DCQ aForeground         ; "foreground"
+.data:0000000002571580                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571588                 DCQ foreground
+.data:0000000002571590                 DCQ aTablesettings      ; "tableSettings"
+.data:0000000002571598                 DCQ a1608_2             ; "@16@0:8"
+.data:00000000025715A0                 DCQ tableSettings
+.data:00000000025715A8                 DCQ aTeam1settings      ; "team1Settings"
+.data:00000000025715B0                 DCQ a1608_2             ; "@16@0:8"
+.data:00000000025715B8                 DCQ team1Settings
+.data:00000000025715C0                 DCQ aTeam2settings      ; "team2Settings"
+.data:00000000025715C8                 DCQ a1608_2             ; "@16@0:8"
+.data:00000000025715D0                 DCQ team2Settings
+.data:00000000025715D8                 DCQ aBalls              ; "balls"
+.data:00000000025715E0                 DCQ a1608_2             ; "@16@0:8"
+.data:00000000025715E8                 DCQ balls
+.data:00000000025715F0                 DCQ aGoalcallback       ; "goalCallback"
+.data:00000000025715F8                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571600                 DCQ goalCallback
+.data:0000000002571608                 DCQ aBallstoppedcal     ; "ballStoppedCallback"
+.data:0000000002571610                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571618                 DCQ ballStoppedCallback_1a73994
+.data:0000000002571620                 DCQ aBallheadingtog_1   ; "ballHeadingToGoalCallback"
+.data:0000000002571628                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571630                 DCQ ballHeadingToGoalCallback
+.data:0000000002571638                 DCQ aBallheadingtog     ; "ballHeadingToGoalFailCallback"
+.data:0000000002571640                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571648                 DCQ ballHeadingToGoalFailCallback
+.data:0000000002571650                 DCQ aCxxDestruct        ; ".cxx_destruct"
+.data:0000000002571658                 DCQ aV1608_1            ; "v16@0:8"
+.data:0000000002571660                 DCQ cxx_destruct_1a739ac
+.data:0000000002571668                 DCQ aCxxConstruct       ; ".cxx_construct"
+.data:0000000002571670                 DCQ a1608_2             ; "@16@0:8"
+.data:0000000002571678                 DCQ cxx_construct_1a739c4
+.data:0000000002571680 qword_2571680   DCQ 0x27                ; DATA XREF: .data:0000000002571AF0↓o
+.data:0000000002571688                 DCQ aMtablesettings     ; "mTableSettings"
+.data:0000000002571690                 DCQ aNsobjectTables     ; "@\"NSObject<TableSettingsProtocol>\""
+.data:0000000002571698                 DCQ 0x3B8
+.data:00000000025716A0                 DCQ aMteam1             ; "mTeam1"
+.data:00000000025716A8                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000025716B0                 DCQ 0x3C0
+.data:00000000025716B8                 DCQ aMteam2             ; "mTeam2"
+.data:00000000025716C0                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000025716C8                 DCQ 0x3C8
+.data:00000000025716D0                 DCQ aMbackgroundnod     ; "mBackgroundNode"
+.data:00000000025716D8                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:00000000025716E0                 DCQ 0x3D0
+.data:00000000025716E8                 DCQ aMplaygroundnod     ; "mPlaygroundNode"
+.data:00000000025716F0                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:00000000025716F8                 DCQ 0x3D8
+.data:0000000002571700                 DCQ aMforegroundnod     ; "mForegroundNode"
+.data:0000000002571708                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:0000000002571710                 DCQ 0x3E0
+.data:0000000002571718                 DCQ aMvisualcontrol     ; "mVisualControlsBackground"
+.data:0000000002571720                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0000000002571728                 DCQ 0x3E8
+.data:0000000002571730                 DCQ aMvisualcontrol_0   ; "mVisualControlsForeground"
+.data:0000000002571738                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:0000000002571740                 DCQ 0x3F0
+.data:0000000002571748                 DCQ aMballs             ; "mBalls"
+.data:0000000002571750                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0000000002571758                 DCQ 0x3F8
+.data:0000000002571760                 DCQ aMselectedball      ; "mSelectedBall"
+.data:0000000002571768                 DCQ aBall               ; "@\"Ball\""
+.data:0000000002571770                 DCQ 0x400
+.data:0000000002571778                 DCQ aMtableshape        ; "mTableShape"
+.data:0000000002571780                 DCQ aVectorMcnumber_2   ; "{vector<MCNumberPoint, std::allocator<M"...
+.data:0000000002571788                 DCQ 0x408
+.data:0000000002571790                 DCQ aMballballcolli     ; "mBallBallCollisionEvent"
+.data:0000000002571798                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:00000000025717A0                 DCQ 0x420
+.data:00000000025717A8                 DCQ aMballcushionco     ; "mBallCushionCollisionEvent"
+.data:00000000025717B0                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:00000000025717B8                 DCQ 0x428
+.data:00000000025717C0                 DCQ aMwasballmoving     ; "mWasBallMoving"
+.data:00000000025717C8                 DCQ aC_2                ; "c"
+.data:00000000025717D0                 DCQ 0x430
+.data:00000000025717D8                 DCQ aMwassomethingm     ; "mWasSomethingMoving"
+.data:00000000025717E0                 DCQ aC_2                ; "c"
+.data:00000000025717E8                 DCQ 0x431
+.data:00000000025717F0                 DCQ aManimating         ; "mAnimating"
+.data:00000000025717F8                 DCQ aC_2                ; "c"
+.data:0000000002571800                 DCQ 0x432
+.data:0000000002571808                 DCQ aMdeltatimeaccu     ; "mDeltaTimeAccumulator"
+.data:0000000002571810                 DCQ aD_12               ; "d"
+.data:0000000002571818                 DCQ 0x438
+.data:0000000002571820                 DCQ aMballshadow        ; "mBallShadow"
+.data:0000000002571828                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:0000000002571830                 DCQ 0x440
+.data:0000000002571838                 DCQ aMhasvisualrepr     ; "mHasVisualRepresentationActive"
+.data:0000000002571840                 DCQ aC_2                ; "c"
+.data:0000000002571848                 DCQ 0x448
+.data:0000000002571850                 DCQ aHasbackgroundv     ; "_hasBackgroundVisualRepresentationActiv"...
+.data:0000000002571858                 DCQ aC_2                ; "c"
+.data:0000000002571860                 DCQ 0x449
+.data:0000000002571868                 DCQ aMflipped           ; "mFlipped"
+.data:0000000002571870                 DCQ aC_2                ; "c"
+.data:0000000002571878                 DCQ 0x44A
+.data:0000000002571880                 DCQ aMgoalcallback      ; "mGoalCallback"
+.data:0000000002571888                 DCQ aCallback_2         ; "@\"Callback\""
+.data:0000000002571890                 DCQ 0x450
+.data:0000000002571898                 DCQ aMballstoppedca     ; "mBallStoppedCallback"
+.data:00000000025718A0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718A8                 DCQ 0x458
+.data:00000000025718B0                 DCQ aBallheadingtog_3   ; "_ballHeadingToGoalCallback"
+.data:00000000025718B8                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718C0                 DCQ 0x460
+.data:00000000025718C8                 DCQ aBallheadingtog_2   ; "_ballHeadingToGoalFailCallback"
+.data:00000000025718D0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:00000000025718D8                 DCQ 0x468
+.data:00000000025718E0                 DCQ aShotwaiting        ; "shotWaiting"
+.data:00000000025718E8                 DCQ aC_2                ; "c"
+.data:00000000025718F0                 DCQ 0x470
+.data:00000000025718F8                 DCQ aDelayedplaysou     ; "delayedPlaySound"
+.data:0000000002571900                 DCQ aC_2                ; "c"
+.data:0000000002571908                 DCQ 0x471
+.data:0000000002571910                 DCQ aDelayedpower       ; "delayedPower"
+.data:0000000002571918                 DCQ aD_12               ; "d"
+.data:0000000002571920                 DCQ 0x478
+.data:0000000002571928                 DCQ aDelayedangle       ; "delayedAngle"
+.data:0000000002571930                 DCQ aD_12               ; "d"
+.data:0000000002571938                 DCQ 0x480
+.data:0000000002571940                 DCQ aDelayedspin        ; "delayedSpin"
+.data:0000000002571948                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0000000002571950                 DCQ 0x488
+.data:0000000002571958                 DCQ aDelayedshotbal     ; "delayedShotBall"
+.data:0000000002571960                 DCQ aBall               ; "@\"Ball\""
+.data:0000000002571968                 DCQ 0x498
+.data:0000000002571970                 DCQ aMlasttimeballw     ; "mLastTimeBallWasHeadingGoal"
+.data:0000000002571978                 DCQ aC_2                ; "c"
+.data:0000000002571980                 DCQ 0x4A0
+.data:0000000002571988                 DCQ aDocushionparti     ; "doCushionParticles"
+.data:0000000002571990                 DCQ aC_2                ; "c"
+.data:0000000002571998                 DCQ 0x4A1
+.data:00000000025719A0                 DCQ aInnershapes        ; "innerShapes"
+.data:00000000025719A8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025719B0                 DCQ 0x4A8
+.data:00000000025719B8                 DCQ aShotgoalstate      ; "_shotGoalState"
+.data:00000000025719C0                 DCQ aI_1                ; "i"
+.data:00000000025719C8                 DCQ 0x4B0
+.data:00000000025719D0                 DCQ aMinpower           ; "_minPower"
+.data:00000000025719D8                 DCQ aD_12               ; "d"
+.data:00000000025719E0                 DCQ 0x4B8
+.data:00000000025719E8                 DCQ aMaxpower_0         ; "_maxPower"
+.data:00000000025719F0                 DCQ aD_12               ; "d"
+.data:00000000025719F8                 DCQ 0x4C0
+.data:0000000002571A00                 DCQ aClock              ; "_clock"
+.data:0000000002571A08                 DCQ aSteadyClock        ; "{steady_clock=}"
+.data:0000000002571A10                 DCQ 0x4C8
+.data:0000000002571A18                 DCQ aLines              ; "_lines"
+.data:0000000002571A20                 DCQ aMcdrawobject       ; "@\"MCDrawObject\""
+.data:0000000002571A28                 DCQ 0x4D0
+.data:0000000002571A30 unk_2571A30     DCB    0                ; DATA XREF: .data:off_2571AC0↓o
+.data:0000000002571A31                 DCQ 0
+.data:0000000002571A39                 DCD 0
+.data:0000000002571A3D                 DCW 0
+.data:0000000002571A3F                 DCB    0
+.data:0000000002571A40                 DCQ aTable_3            ; "Table"
+

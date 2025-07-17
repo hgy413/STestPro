@@ -46,10 +46,10 @@ include_directories(${INCLUDE_DIRS})
 
 set(CMAKE_ANDROID_STL_TYPE c++_static)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")
-set(CMAKE_C_VISIBILITY_PRESET hidden)
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+#set(CMAKE_C_VISIBILITY_PRESET hidden)
+#set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 ## adb logcat | C:\Users\80718\AppData\Local\Android\Sdk\ndk\21.4.7075529\ndk-stack -sym engine\build\intermediates\cmake\debug\obj\arm64-v8a
-#SET(CMAKE_BUILD_TYPE "Debug")
+SET(CMAKE_BUILD_TYPE "Debug")
 
 # 源文件
 file(GLOB JNI_SRC       Jni/*.cpp)

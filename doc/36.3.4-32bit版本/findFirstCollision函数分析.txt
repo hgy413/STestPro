@@ -109,4 +109,13 @@ u_long __fastcall getBallPointCollision_point_time_force_(u_long g_BallPointColl
 
 撞角是指撞到了足球网框边上
 		 
-								 
+					
+
+
+7.从 findFirstCollisionBall_timeSliceFraction 内部的IDA伪代码实现，我们有一个疑问，首先， findFirstCollisionBall_timeSliceFraction传入的是 double remainTime
+但伪代码显示 	在撞球时，也就是if ( TimeB2Ball < remainTime )，它出现了 remainTime = timeB2b;	
+这是不是意味着，再走到下面的撞边时，getTimeB2Line会再次传入 remainTime, 这个 remainTime 是不是被改变了，
+我们打印一下确认：
+a.在 findFirstCollisionBall_timeSliceFraction 打印一句起始和结束，再打印remainTime
+b.在 getTimeB2Ball， getTimeB2Line， getTimeB2Point 打印 remainTime
+如果起始和结束之间，出现了 remainTime 值不同，说明 remainTime的确被改变了，

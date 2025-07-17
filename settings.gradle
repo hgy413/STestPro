@@ -1,3 +1,3 @@
 include ':app'
-rootProject.name = "STest_temp"
+rootProject.name = "STest_3641temp"
 include ':app',':mcore',':stub'

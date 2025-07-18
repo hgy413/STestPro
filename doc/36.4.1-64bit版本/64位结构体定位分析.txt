@@ -626,3 +626,173 @@
 .data:00000000025D8AF5                 DCW 0
 .data:00000000025D8AF7                 DCB    0
 .data:00000000025D8AF8                 DCQ aUserinfo           ; "UserInfo"
+
+4. SoccerControls  结构体， 搜 aSoccercontrols_0 查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:000000000251CC20                 DCQ aIsenabled          ; "isEnabled"
+.data:000000000251CC28                 DCQ aC_2                ; "c"
+.data:000000000251CC30                 DCQ 0x3A0
+.data:000000000251CC38                 DCQ aPowercenter        ; "powerCenter"
+.data:000000000251CC40                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CC48                 DCQ 0x3A8
+.data:000000000251CC50                 DCQ aVirtualpowerce     ; "virtualPowerCenter"
+.data:000000000251CC58                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CC60                 DCQ 0x3B8
+.data:000000000251CC68                 DCQ aVirtualpoint       ; "virtualPoint"
+.data:000000000251CC70                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CC78                 DCQ 0x3C8
+.data:000000000251CC80                 DCQ aVirtualpowerpo     ; "virtualPowerPoint"
+.data:000000000251CC88                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CC90                 DCQ 0x3D8
+.data:000000000251CC98                 DCQ aPowerisset         ; "powerIsSet"
+.data:000000000251CCA0                 DCQ aC_2                ; "c"
+.data:000000000251CCA8                 DCQ 0x3E8
+.data:000000000251CCB0                 DCQ aAnimstartpoint     ; "animStartPoint"
+.data:000000000251CCB8                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CCC0                 DCQ 0x3F0
+.data:000000000251CCC8                 DCQ aAnimpoint          ; "animPoint"
+.data:000000000251CCD0                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000251CCD8                 DCQ 0x400
+.data:000000000251CCE0                 DCQ aAnimtimeleft       ; "animTimeLeft"
+.data:000000000251CCE8                 DCQ aD_12               ; "d"
+.data:000000000251CCF0                 DCQ 0x410
+.data:000000000251CCF8                 DCQ aAnimdelay          ; "animDelay"
+.data:000000000251CD00                 DCQ aD_12               ; "d"
+.data:000000000251CD08                 DCQ 0x418
+.data:000000000251CD10                 DCQ aAimchangedcall     ; "aimChangedCallback"
+.data:000000000251CD18                 DCQ aCallback_2         ; "@\"Callback\""
+.data:000000000251CD20                 DCQ 0x420
+.data:000000000251CD28                 DCQ aUsedmultitouch     ; "usedMultitouch"
+.data:000000000251CD30                 DCQ aC_2                ; "c"
+.data:000000000251CD38                 DCQ 0x428
+.data:000000000251CD40 unk_251CD40     DCB    0                ; DATA XREF: .data:off_251CDE8↓o
+.data:000000000251CD41                 DCD 0
+.data:000000000251CD45                 DCD 0
+.data:000000000251CD49                 DCD 0
+.data:000000000251CD4D                 DCW 0
+.data:000000000251CD4F                 DCB    0
+.data:000000000251CD50                 DCQ aSoccercontrols_0   ; "SoccerControls"
+
+5. Table 结构体， 搜 mTableSettings 查看它的引用，然后定位到 Table：
+.data:000000000259A288                 DCQ aMtablesettings     ; "mTableSettings"
+.data:000000000259A290                 DCQ aNsobjectTables     ; "@\"NSObject<TableSettingsProtocol>\""
+.data:000000000259A298                 DCQ 0x3B8
+.data:000000000259A2A0                 DCQ aMteam1             ; "mTeam1"
+.data:000000000259A2A8                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:000000000259A2B0                 DCQ 0x3C0
+.data:000000000259A2B8                 DCQ aMteam2             ; "mTeam2"
+.data:000000000259A2C0                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:000000000259A2C8                 DCQ 0x3C8
+.data:000000000259A2D0                 DCQ aMbackgroundnod     ; "mBackgroundNode"g
+.data:000000000259A2D8                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:000000000259A2E0                 DCQ 0x3D0
+.data:000000000259A2E8                 DCQ aMplaygroundnod     ; "mPlaygroundNode"
+.data:000000000259A2F0                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:000000000259A2F8                 DCQ 0x3D8
+.data:000000000259A300                 DCQ aMforegroundnod     ; "mForegroundNode"
+.data:000000000259A308                 DCQ aCcnode_0           ; "@\"CCNode\""
+.data:000000000259A310                 DCQ 0x3E0
+.data:000000000259A318                 DCQ aMvisualcontrol     ; "mVisualControlsBackground"
+.data:000000000259A320                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:000000000259A328                 DCQ 0x3E8
+.data:000000000259A330                 DCQ aMvisualcontrol_0   ; "mVisualControlsForeground"
+.data:000000000259A338                 DCQ aVisualcontrols_0   ; "@\"VisualControls\""
+.data:000000000259A340                 DCQ 0x3F0
+.data:000000000259A348                 DCQ aMballs             ; "mBalls"
+.data:000000000259A350                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:000000000259A358                 DCQ 0x3F8
+.data:000000000259A360                 DCQ aMselectedball      ; "mSelectedBall"
+.data:000000000259A368                 DCQ aBall               ; "@\"Ball\""
+.data:000000000259A370                 DCQ 0x400
+.data:000000000259A378                 DCQ aMtableshape        ; "mTableShape"
+.data:000000000259A380                 DCQ aVectorMcnumber_2   ; "{vector<MCNumberPoint, std::allocator<M"...
+.data:000000000259A388                 DCQ 0x408
+.data:000000000259A390                 DCQ aMballballcolli     ; "mBallBallCollisionEvent"
+.data:000000000259A398                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:000000000259A3A0                 DCQ 0x420
+.data:000000000259A3A8                 DCQ aMballcushionco     ; "mBallCushionCollisionEvent"
+.data:000000000259A3B0                 DCQ aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:000000000259A3B8                 DCQ 0x428
+.data:000000000259A3C0                 DCQ aMwasballmoving     ; "mWasBallMoving"
+.data:000000000259A3C8                 DCQ aC_2                ; "c"
+.data:000000000259A3D0                 DCQ 0x430
+.data:000000000259A3D8                 DCQ aMwassomethingm     ; "mWasSomethingMoving"
+.data:000000000259A3E0                 DCQ aC_2                ; "c"
+.data:000000000259A3E8                 DCQ 0x431
+.data:000000000259A3F0                 DCQ aManimating         ; "mAnimating"
+.data:000000000259A3F8                 DCQ aC_2                ; "c"
+.data:000000000259A400                 DCQ 0x432
+.data:000000000259A408                 DCQ aMdeltatimeaccu     ; "mDeltaTimeAccumulator"
+.data:000000000259A410                 DCQ aD_12               ; "d"
+.data:000000000259A418                 DCQ 0x438
+.data:000000000259A420                 DCQ aMballshadow        ; "mBallShadow"
+.data:000000000259A428                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:000000000259A430                 DCQ 0x440
+.data:000000000259A438                 DCQ aMhasvisualrepr     ; "mHasVisualRepresentationActive"
+.data:000000000259A440                 DCQ aC_2                ; "c"
+.data:000000000259A448                 DCQ 0x448
+.data:000000000259A450                 DCQ aHasbackgroundv     ; "_hasBackgroundVisualRepresentationActiv"...
+.data:000000000259A458                 DCQ aC_2                ; "c"
+.data:000000000259A460                 DCQ 0x449
+.data:000000000259A468                 DCQ aMflipped           ; "mFlipped"
+.data:000000000259A470                 DCQ aC_2                ; "c"
+.data:000000000259A478                 DCQ 0x44A
+.data:000000000259A480                 DCQ aMgoalcallback      ; "mGoalCallback"
+.data:000000000259A488                 DCQ aCallback_2         ; "@\"Callback\""
+.data:000000000259A490                 DCQ 0x450
+.data:000000000259A498                 DCQ aMballstoppedca     ; "mBallStoppedCallback"
+.data:000000000259A4A0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:000000000259A4A8                 DCQ 0x458
+.data:000000000259A4B0                 DCQ aBallheadingtog_3   ; "_ballHeadingToGoalCallback"
+.data:000000000259A4B8                 DCQ aCallback_2         ; "@\"Callback\""
+.data:000000000259A4C0                 DCQ 0x460
+.data:000000000259A4C8                 DCQ aBallheadingtog_2   ; "_ballHeadingToGoalFailCallback"
+.data:000000000259A4D0                 DCQ aCallback_2         ; "@\"Callback\""
+.data:000000000259A4D8                 DCQ 0x468
+.data:000000000259A4E0                 DCQ aShotwaiting        ; "shotWaiting"
+.data:000000000259A4E8                 DCQ aC_2                ; "c"
+.data:000000000259A4F0                 DCQ 0x470
+.data:000000000259A4F8                 DCQ aDelayedplaysou     ; "delayedPlaySound"
+.data:000000000259A500                 DCQ aC_2                ; "c"
+.data:000000000259A508                 DCQ 0x471
+.data:000000000259A510                 DCQ aDelayedpower       ; "delayedPower"
+.data:000000000259A518                 DCQ aD_12               ; "d"
+.data:000000000259A520                 DCQ 0x478
+.data:000000000259A528                 DCQ aDelayedangle       ; "delayedAngle"
+.data:000000000259A530                 DCQ aD_12               ; "d"
+.data:000000000259A538                 DCQ 0x480
+.data:000000000259A540                 DCQ aDelayedspin        ; "delayedSpin"
+.data:000000000259A548                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000259A550                 DCQ 0x488
+.data:000000000259A558                 DCQ aDelayedshotbal     ; "delayedShotBall"
+.data:000000000259A560                 DCQ aBall               ; "@\"Ball\""
+.data:000000000259A568                 DCQ 0x498
+.data:000000000259A570                 DCQ aMlasttimeballw     ; "mLastTimeBallWasHeadingGoal"
+.data:000000000259A578                 DCQ aC_2                ; "c"
+.data:000000000259A580                 DCQ 0x4A0
+.data:000000000259A588                 DCQ aDocushionparti     ; "doCushionParticles"
+.data:000000000259A590                 DCQ aC_2                ; "c"
+.data:000000000259A598                 DCQ 0x4A1
+.data:000000000259A5A0                 DCQ aInnershapes        ; "innerShapes"
+.data:000000000259A5A8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:000000000259A5B0                 DCQ 0x4A8
+.data:000000000259A5B8                 DCQ aShotgoalstate      ; "_shotGoalState"
+.data:000000000259A5C0                 DCQ aI_1                ; "i"
+.data:000000000259A5C8                 DCQ 0x4B0
+.data:000000000259A5D0                 DCQ aMinpower           ; "_minPower"
+.data:000000000259A5D8                 DCQ aD_12               ; "d"
+.data:000000000259A5E0                 DCQ 0x4B8
+.data:000000000259A5E8                 DCQ aMaxpower_0         ; "_maxPower"
+.data:000000000259A5F0                 DCQ aD_12               ; "d"
+.data:000000000259A5F8                 DCQ 0x4C0
+.data:000000000259A600                 DCQ aClock              ; "_clock"
+.data:000000000259A608                 DCQ aSteadyClock        ; "{steady_clock=}"
+.data:000000000259A610                 DCQ 0x4C8
+.data:000000000259A618                 DCQ aLines              ; "_lines"
+.data:000000000259A620                 DCQ aMcdrawobject       ; "@\"MCDrawObject\""
+.data:000000000259A628                 DCQ 0x4D0
+.data:000000000259A630 unk_259A630     DCB    0                ; DATA XREF: .data:off_259A6C0↓o
+.data:000000000259A631                 DCQ 0
+.data:000000000259A639                 DCD 0
+.data:000000000259A63D                 DCW 0
+.data:000000000259A63F                 DCB    0
+.data:000000000259A640                 DCQ aTable_2            ; "Table"

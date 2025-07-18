@@ -619,3 +619,172 @@
 .data:018D4BB9 00 00                                         DCW 0
 .data:018D4BBB 00                                            DCB    0
 .data:018D4BBC BE 07 80 00                                   DCD aUserinfo           ; "UserInfo"
+
+
+4. SoccerControls  结构体， 搜 aSoccercontrols_0 查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:01876408 82 10 6D 00                                   DCD aIsenabled          ; "isEnabled"
+.data:0187640C 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:01876410 78 02 00 00                                   DCD stru_270.st_size
+.data:01876414 B7 55 6F 00                                   DCD aPowercenter        ; "powerCenter"
+.data:01876418 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:0187641C 80 02 00 00                                   DCD stru_280
+.data:01876420 46 5B 78 00                                   DCD aVirtualpowerce     ; "virtualPowerCenter"
+.data:01876424 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:01876428 90 02 00 00                                   DCD stru_290
+.data:0187642C 48 05 7F 00                                   DCD aVirtualpoint       ; "virtualPoint"
+.data:01876430 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:01876434 A0 02 00 00                                   DCD stru_2A0
+.data:01876438 34 9D 6E 00                                   DCD aVirtualpowerpo     ; "virtualPowerPoint"
+.data:0187643C A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:01876440 B0 02 00 00                                   DCD stru_2B0
+.data:01876444 31 D9 79 00                                   DCD aPowerisset         ; "powerIsSet"
+.data:01876448 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:0187644C C0 02 00 00                                   DCD stru_2C0
+.data:01876450 86 3E 7E 00                                   DCD aAnimstartpoint     ; "animStartPoint"
+.data:01876454 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:01876458 C8 02 00 00                                   DCD stru_2C0.st_size
+.data:0187645C D2 D2 7C 00                                   DCD aAnimpoint          ; "animPoint"
+.data:01876460 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:01876464 D8 02 00 00                                   DCD stru_2D0.st_size
+.data:01876468 55 05 7F 00                                   DCD aAnimtimeleft       ; "animTimeLeft"
+.data:0187646C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:01876470 E8 02 00 00                                   DCD stru_2E0.st_size
+.data:01876474 C2 E9 6D 00                                   DCD aAnimdelay          ; "animDelay"
+.data:01876478 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0187647C F0 02 00 00                                   DCD stru_2F0
+.data:01876480 56 94 73 00                                   DCD aAimchangedcall     ; "aimChangedCallback"
+.data:01876484 D6 14 74 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:01876488 F8 02 00 00                                   DCD stru_2F0.st_size
+.data:0187648C 8D AC 7F 00                                   DCD aUsedmultitouch     ; "usedMultitouch"
+.data:01876490 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:01876494 FC 02 00 00                                   DCD stru_2F0.st_info
+.data:01876498 00                            unk_1876498     DCB    0                ; DATA XREF: .data:off_18764EC↓o
+.data:01876499 00 00 00 00                                   DCD 0
+.data:0187649D 00 00                                         DCW 0
+.data:0187649F 00                                            DCB    0
+.data:018764A0 AE 0C 6D 00                                   DCD aSoccercontrols_0   ; "SoccerControls"
+
+
+5. Table 结构体， 搜 mTableSettings 查看它的引用，然后定位到 Table：
+.data:018B5394 4B CE 6B 00                                   DCD aMtablesettings     ; "mTableSettings"
+.data:018B5398 40 87 7B 00                                   DCD aNsobjectTables     ; "@\"NSObject<TableSettingsProtocol>\""
+.data:018B539C 84 02 00 00                                   DCD 0x284
+.data:018B53A0 18 D9 7C 00                                   DCD aMteam1             ; "mTeam1"
+.data:018B53A4 2C 5C 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:018B53A8 88 02 00 00                                   DCD 0x288
+.data:018B53AC 1C 92 7D 00                                   DCD aMteam2             ; "mTeam2"
+.data:018B53B0 2C 5C 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:018B53B4 8C 02 00 00                                   DCD 0x28C
+.data:018B53B8 4E D7 72 00                                   DCD aMbackgroundnod     ; "mBackgroundNode"
+.data:018B53BC B0 ED 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:018B53C0 90 02 00 00                                   DCD stru_290
+.data:018B53C4 3F DE 70 00                                   DCD aMplaygroundnod     ; "mPlaygroundNode"
+.data:018B53C8 B0 ED 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:018B53CC 94 02 00 00                                   DCD 0x294
+.data:018B53D0 7E 80 80 00                                   DCD aMforegroundnod     ; "mForegroundNode"
+.data:018B53D4 B0 ED 71 00                                   DCD aCcnode_0           ; "@\"CCNode\""
+.data:018B53D8 98 02 00 00                                   DCD 0x298
+.data:018B53DC 9C EF 6D 00                                   DCD aMvisualcontrol     ; "mVisualControlsBackground"
+.data:018B53E0 9E 47 6D 00                                   DCD aVisualcontrols_0   ; "@\"VisualControls\""
+.data:018B53E4 9C 02 00 00                                   DCD 0x29C
+.data:018B53E8 37 2E 72 00                                   DCD aMvisualcontrol_0   ; "mVisualControlsForeground"
+.data:018B53EC 9E 47 6D 00                                   DCD aVisualcontrols_0   ; "@\"VisualControls\""
+.data:018B53F0 A0 02 00 00                                   DCD 0x2A0
+.data:018B53F4 DD 9B 71 00                                   DCD aMballs             ; "mBalls"
+.data:018B53F8 18 8A 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:018B53FC A4 02 00 00                                   DCD 0x2A4
+.data:018B5400 ED 5C 74 00                                   DCD aMselectedball      ; "mSelectedBall"
+.data:018B5404 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:018B5408 A8 02 00 00                                   DCD 0x2A8
+.data:018B540C 2D 2C 75 00                                   DCD aMtableshape        ; "mTableShape"
+.data:018B5410 F5 35 81 00                                   DCD aVectorMcnumber_2   ; "{vector<MCNumberPoint, std::allocator<M"...
+.data:018B5414 AC 02 00 00                                   DCD 0x2AC
+.data:018B5418 D0 EF 75 00                                   DCD aMballballcolli     ; "mBallBallCollisionEvent"
+.data:018B541C 42 C7 7A 00                                   DCD aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:018B5420 B8 02 00 00                                   DCD 0x2B8
+.data:018B5424 F1 3D 81 00                                   DCD aMballcushionco     ; "mBallCushionCollisionEvent"
+.data:018B5428 42 C7 7A 00                                   DCD aTablecollision_0   ; "@\"TableCollisionEvent\""
+.data:018B542C BC 02 00 00                                   DCD 0x2BC
+.data:018B5430 B6 EF 6D 00                                   DCD aMwasballmoving     ; "mWasBallMoving"
+.data:018B5434 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5438 C0 02 00 00                                   DCD 0x2C0
+.data:018B543C 51 2E 72 00                                   DCD aMwassomethingm     ; "mWasSomethingMoving"
+.data:018B5440 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5444 C1 02 00 00                                   DCD 0x2C1
+.data:018B5448 5A 13 6A 00                                   DCD aManimating         ; "mAnimating"
+.data:018B544C 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5450 C2 02 00 00                                   DCD 0x2C2
+.data:018B5454 4F DE 70 00                                   DCD aMdeltatimeaccu     ; "mDeltaTimeAccumulator"
+.data:018B5458 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:018B545C C8 02 00 00                                   DCD 0x2C8
+.data:018B5460 3E 20 6B 00                                   DCD aMballshadow        ; "mBallShadow"
+.data:018B5464 69 49 6E 00                                   DCD aCcsprite_0         ; "@\"CCSprite\""
+.data:018B5468 D0 02 00 00                                   DCD 0x2D0
+.data:018B546C E8 EF 75 00                                   DCD aMhasvisualrepr     ; "mHasVisualRepresentationActive"
+.data:018B5470 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5474 D4 02 00 00                                   DCD 0x2D4
+.data:018B5478 A7 B4 76 00                                   DCD aHasbackgroundv     ; "_hasBackgroundVisualRepresentationActiv"...
+.data:018B547C 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5480 D5 02 00 00                                   DCD 0x2D5
+.data:018B5484 5A CE 6B 00                                   DCD aMflipped           ; "mFlipped"
+.data:018B5488 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B548C D6 02 00 00                                   DCD 0x2D6
+.data:018B5490 E4 9B 71 00                                   DCD aMgoalcallback      ; "mGoalCallback"
+.data:018B5494 D6 14 74 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:018B5498 D8 02 00 00                                   DCD 0x2D8
+.data:018B549C 2B DF 72 00                                   DCD aMballstoppedca     ; "mBallStoppedCallback"
+.data:018B54A0 D6 14 74 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:018B54A4 DC 02 00 00                                   DCD 0x2DC
+.data:018B54A8 8E 80 80 00                                   DCD aBallheadingtog_3   ; "_ballHeadingToGoalCallback"
+.data:018B54AC D6 14 74 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:018B54B0 E0 02 00 00                                   DCD 0x2E0
+.data:018B54B4 E4 0D 7F 00                                   DCD aBallheadingtog_2   ; "_ballHeadingToGoalFailCallback"
+.data:018B54B8 D6 14 74 00                                   DCD aCallback_2         ; "@\"Callback\""
+.data:018B54BC E4 02 00 00                                   DCD 0x2E4
+.data:018B54C0 66 E2 79 00                                   DCD aShotwaiting        ; "shotWaiting"
+.data:018B54C4 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B54C8 E8 02 00 00                                   DCD 0x2E8
+.data:018B54CC F1 A5 6E 00                                   DCD aDelayedplaysou     ; "delayedPlaySound"
+.data:018B54D0 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B54D4 E9 02 00 00                                   DCD 0x2E9
+.data:018B54D8 03 0E 7F 00                                   DCD aDelayedpower       ; "delayedPower"
+.data:018B54DC 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:018B54E0 F0 02 00 00                                   DCD 0x2F0
+.data:018B54E4 23 92 7D 00                                   DCD aDelayedangle       ; "delayedAngle"
+.data:018B54E8 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:018B54EC F8 02 00 00                                   DCD 0x2F8
+.data:018B54F0 30 92 7D 00                                   DCD aDelayedspin        ; "delayedSpin"
+.data:018B54F4 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:018B54F8 00 03 00 00                                   DCD 0x300
+.data:018B54FC 30 4E 7E 00                                   DCD aDelayedshotbal     ; "delayedShotBall"
+.data:018B5500 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:018B5504 10 03 00 00                                   DCD 0x310
+.data:018B5508 B0 47 6D 00                                   DCD aMlasttimeballw     ; "mLastTimeBallWasHeadingGoal"
+.data:018B550C 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B5510 14 03 00 00                                   DCD 0x314
+.data:018B5514 63 87 7B 00                                   DCD aDocushionparti     ; "doCushionParticles"
+.data:018B5518 1A C2 78 00                                   DCD aC_1                ; "c"
+.data:018B551C 15 03 00 00                                   DCD 0x315
+.data:018B5520 C5 EF 6D 00                                   DCD aInnershapes        ; "innerShapes"
+.data:018B5524 02 4B 6E 00                                   DCD aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:018B5528 18 03 00 00                                   DCD 0x318
+.data:018B552C 5C 1D 79 00                                   DCD aShotgoalstate      ; "_shotGoalState"
+.data:018B5530 4F F0 6C 00                                   DCD aI_1                ; "i"
+.data:018B5534 1C 03 00 00                                   DCD 0x31C
+.data:018B5538 AB 6D 6E 00                                   DCD aMinpower           ; "_minPower"
+.data:018B553C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:018B5540 20 03 00 00                                   DCD 0x320
+.data:018B5544 2E 7F 7F 00                                   DCD aMaxpower_0         ; "_maxPower"
+.data:018B5548 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:018B554C 28 03 00 00                                   DCD 0x328
+.data:018B5550 5A FB 7D 00                                   DCD aClock              ; "_clock"
+.data:018B5554 AE 4C 6F 00                                   DCD aSteadyClock        ; "{steady_clock=}"
+.data:018B5558 30 03 00 00                                   DCD 0x330
+.data:018B555C DE 45 7E 00                                   DCD aLines              ; "_lines"
+.data:018B5560 CC E9 6D 00                                   DCD aMcdrawobject       ; "@\"MCDrawObject\""
+.data:018B5564 34 03 00 00                                   DCD 0x334
+.data:018B5568 00                            unk_18B5568     DCB    0                ; DATA XREF: .data:off_18B55B0↓o
+.data:018B5569 00 00 00 00                                   DCD 0
+.data:018B556D 00 00                                         DCW 0
+.data:018B556F 00                                            DCB    0
+.data:018B5570 7A 47 7A 00                                   DCD aTable_2            ; "Table"

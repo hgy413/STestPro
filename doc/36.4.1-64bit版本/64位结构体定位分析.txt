@@ -1,0 +1,628 @@
+1. Mainmanager 结构体， 搜 aMainmanager 查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:0000000002317B38 qword_2317B38   DCQ 0xE                 ; DATA XREF: .data:0000000002317D50↓o
+.data:0000000002317B40                 DCQ aMstatemanager      ; "mStateManager"
+.data:0000000002317B48                 DCQ aStatemanager       ; "@\"StateManager\""
+.data:0000000002317B50                 DCQ 0x3B8
+.data:0000000002317B58                 DCQ aMinputblocker      ; "mInputBlocker"
+.data:0000000002317B60                 DCQ aCcmenu_0           ; "@\"CCMenu\""
+.data:0000000002317B68                 DCQ 0x3C0
+.data:0000000002317B70                 DCQ aMcurrentscene      ; "mCurrentScene"
+.data:0000000002317B78                 DCQ aCcscene            ; "@\"CCScene\""
+.data:0000000002317B80                 DCQ 0x3C8
+.data:0000000002317B88                 DCQ aMcurrentscenet     ; "mCurrentSceneTransition"
+.data:0000000002317B90                 DCQ aCctransitionfa     ; "@\"CCTransitionFadeAlt\""
+.data:0000000002317B98                 DCQ 0x3D0
+.data:0000000002317BA0                 DCQ aMscenetoshowst     ; "mSceneToShowStack"
+.data:0000000002317BA8                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0000000002317BB0                 DCQ 0x3D8
+.data:0000000002317BB8                 DCQ aMisstarted         ; "mIsStarted"
+.data:0000000002317BC0                 DCQ aC_2                ; "c"
+.data:0000000002317BC8                 DCQ 0x3E0
+.data:0000000002317BD0                 DCQ aMstoredstate       ; "mStoredState"
+.data:0000000002317BD8                 DCQ aI_1                ; "i"
+.data:0000000002317BE0                 DCQ 0x3E4
+.data:0000000002317BE8                 DCQ aMwaitingforval     ; "mWaitingForValueMap"
+.data:0000000002317BF0                 DCQ aC_2                ; "c"
+.data:0000000002317BF8                 DCQ 0x3E8
+.data:0000000002317C00                 DCQ aMadxretrievedr     ; "mADXRetrievedReferralInformation"
+.data:0000000002317C08                 DCQ aC_2                ; "c"
+.data:0000000002317C10                 DCQ 0x3E9
+.data:0000000002317C18                 DCQ aMreferencetime     ; "mReferenceTimestamp"
+.data:0000000002317C20                 DCQ aD_12               ; "d"
+.data:0000000002317C28                 DCQ 0x3F0
+.data:0000000002317C30                 DCQ aMstarttimestam     ; "mStartTimestamp"
+.data:0000000002317C38                 DCQ aD_12               ; "d"
+.data:0000000002317C40                 DCQ 0x3F8
+.data:0000000002317C48                 DCQ aDatadogwrapper     ; "_datadogWrapper"
+.data:0000000002317C50                 DCQ aUniquePtrSocce_0   ; "{unique_ptr<SoccerDatadogWrapper, std::"...
+.data:0000000002317C58                 DCQ 0x400
+.data:0000000002317C60                 DCQ aApplicationhas     ; "_applicationHasBeenInBackground"
+.data:0000000002317C68                 DCQ aB                  ; "B"
+.data:0000000002317C70                 DCQ 0x408
+.data:0000000002317C78                 DCQ aAnrwatchdoghan     ; "_ANRWatchdogHandler"
+.data:0000000002317C80                 DCQ aUniquePtrAnrwa     ; "{unique_ptr<ANRWatchdogHandler, std::de"...
+.data:0000000002317C88                 DCQ 0x410
+.data:0000000002317C90 unk_2317C90     DCB    0                ; DATA XREF: .data:off_2317D20↓o
+.data:0000000002317C91                 DCQ 0
+.data:0000000002317C99                 DCD 0
+.data:0000000002317C9D                 DCW 0
+.data:0000000002317C9F                 DCB    0
+.data:0000000002317CA0                 DCQ aMainmanager        ; "MainManager"
+
+2.GameplayManager 结构体， 搜 aGameplaymanage 查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:000000000228D628                 DCQ aToplayer           ; "_topLayer"
+.data:000000000228D630                 DCQ aCclayer            ; "@\"CCLayer\""
+.data:000000000228D638                 DCQ 0x3B8
+.data:000000000228D640                 DCQ aMmenustatemana     ; "mMenuStateManager"
+.data:000000000228D648                 DCQ aStatemanager       ; "@\"StateManager\""
+.data:000000000228D650                 DCQ 0x3C0
+.data:000000000228D658                 DCQ aMfadesprite        ; "mFadeSprite"
+.data:000000000228D660                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:000000000228D668                 DCQ 0x3C8
+.data:000000000228D670                 DCQ aMingamesetting     ; "mIngameSettingsMenu"
+.data:000000000228D678                 DCQ aMenusettings_0     ; "@\"MenuSettings\""
+.data:000000000228D680                 DCQ 0x3D0
+.data:000000000228D688                 DCQ aMleaveconfirma     ; "mLeaveConfirmationPopup"
+.data:000000000228D690                 DCQ aLeaveconfirmat_1   ; "@\"LeaveConfirmationPopup\""
+.data:000000000228D698                 DCQ 0x3D8
+.data:000000000228D6A0                 DCQ aMmultitouchhin     ; "mMultitouchHintPopup"
+.data:000000000228D6A8                 DCQ aMultitouchhint     ; "@\"MultitouchHintPopup\""
+.data:000000000228D6B0                 DCQ 0x3E0
+.data:000000000228D6B8                 DCQ aMhotseatgameov     ; "mHotSeatGameOverPopUp"
+.data:000000000228D6C0                 DCQ aHotseatgameove     ; "@\"HotSeatGameOverPopup\""
+.data:000000000228D6C8                 DCQ 0x3E8
+.data:000000000228D6D0                 DCQ aMnotenoughcoin     ; "mNotEnoughCoinsPopUp"
+.data:000000000228D6D8                 DCQ aMenunotenoughc_2   ; "@\"MenuNotEnoughCoins\""
+.data:000000000228D6E0                 DCQ 0x3F0
+.data:000000000228D6E8                 DCQ aMmenuuserprofi     ; "mMenuUserProfileMini"
+.data:000000000228D6F0                 DCQ aMenuuserprofil     ; "@\"MenuUserProfileMini\""
+.data:000000000228D6F8                 DCQ 0x3F8
+.data:000000000228D700                 DCQ aReportuserpopu     ; "_reportUserPopup"
+.data:000000000228D708                 DCQ aReportuserpopu_0   ; "@\"ReportUserPopup\""
+.data:000000000228D710                 DCQ 0x400
+.data:000000000228D718                 DCQ aMbackgroundsha_1   ; "mBackgroundShadowSprite"
+.data:000000000228D720                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:000000000228D728                 DCQ 0x408
+.data:000000000228D730                 DCQ aGameplaycontro_11  ; "_gameplayController"
+.data:000000000228D738                 DCQ aGameplaycontro_3   ; "@\"GameplayController\""
+.data:000000000228D740                 DCQ 0x410
+.data:000000000228D748                 DCQ aGameplayrules_0    ; "_gameplayRules"
+.data:000000000228D750                 DCQ aGameplayrules_1    ; "@\"GameplayRules\""
+.data:000000000228D758                 DCQ 0x418
+.data:000000000228D760                 DCQ aGameplayanimat_0   ; "_gameplayAnimationNode"
+.data:000000000228D768                 DCQ aGameplayanimat_1   ; "@\"GameplayAnimationNode\""
+.data:000000000228D770                 DCQ 0x420
+.data:000000000228D778                 DCQ aGameplayhud        ; "_gameplayHUD"
+.data:000000000228D780                 DCQ aGameplayhud_0      ; "@\"GameplayHUD\""
+.data:000000000228D788                 DCQ 0x428
+.data:000000000228D790                 DCQ aPopupqueue_0       ; "_popupQueue"
+.data:000000000228D798                 DCQ aPopupqueue_1       ; "@\"PopupQueue\""
+.data:000000000228D7A0                 DCQ 0x430
+.data:000000000228D7A8                 DCQ aTable_0            ; "_table"
+.data:000000000228D7B0                 DCQ aTable_1            ; "@\"Table\""
+.data:000000000228D7B8                 DCQ 0x438
+.data:000000000228D7C0                 DCQ aMsoccercontrol     ; "mSoccerControls"
+.data:000000000228D7C8                 DCQ aSoccercontrols     ; "@\"SoccerControls\""
+.data:000000000228D7D0                 DCQ 0x440
+.data:000000000228D7D8                 DCQ aMinputdispatch     ; "mInputDispatcher"
+.data:000000000228D7E0                 DCQ aMcinputdispatc_0   ; "@\"MCInputDispatcher\""
+.data:000000000228D7E8                 DCQ 0x448
+.data:000000000228D7F0                 DCQ aGamemode           ; "_gameMode"
+.data:000000000228D7F8                 DCQ aI_1                ; "i"
+.data:000000000228D800                 DCQ 0x450
+.data:000000000228D808                 DCQ aMcurrenttouche     ; "mCurrentTouches"
+.data:000000000228D810                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:000000000228D818                 DCQ 0x458
+.data:000000000228D820                 DCQ aMnumcurrenttou     ; "mNumCurrentTouches"
+.data:000000000228D828                 DCQ aI_2                ; "I"
+.data:000000000228D830                 DCQ 0x460
+.data:000000000228D838                 DCQ aPreviousgoals      ; "_previousGoals"
+.data:000000000228D840                 DCQ aI_1                ; "i"
+.data:000000000228D848                 DCQ 0x464
+.data:000000000228D850                 DCQ aHaspuckselecte     ; "_hasPuckSelectedEvent"
+.data:000000000228D858                 DCQ aC_2                ; "c"
+.data:000000000228D860                 DCQ 0x468
+.data:000000000228D868                 DCQ aHasaimchangede     ; "_hasAimChangedEvent"
+.data:000000000228D870                 DCQ aC_2                ; "c"
+.data:000000000228D878                 DCQ 0x469
+.data:000000000228D880                 DCQ aMaimeventqueue     ; "mAimEventQueueFlushTimeAccum"
+.data:000000000228D888                 DCQ aD_12               ; "d"
+.data:000000000228D890                 DCQ 0x470
+.data:000000000228D898                 DCQ aIschallenge        ; "_isChallenge"
+.data:000000000228D8A0                 DCQ aC_2                ; "c"
+.data:000000000228D8A8                 DCQ 0x478
+.data:000000000228D8B0                 DCQ aIsrematch          ; "_isRematch"
+.data:000000000228D8B8                 DCQ aC_2                ; "c"
+.data:000000000228D8C0                 DCQ 0x479
+.data:000000000228D8C8                 DCQ aOngoinggamemom_0   ; "_ongoingGameMoment"
+.data:000000000228D8D0                 DCQ aD_12               ; "d"
+.data:000000000228D8D8                 DCQ 0x480
+.data:000000000228D8E0                 DCQ aGamestartingti     ; "_gameStartingTimeoutCounter"
+.data:000000000228D8E8                 DCQ aI_1                ; "i"
+.data:000000000228D8F0                 DCQ 0x488
+.data:000000000228D8F8                 DCQ aMinpower           ; "_minPower"
+.data:000000000228D900                 DCQ aD_12               ; "d"
+.data:000000000228D908                 DCQ 0x490
+.data:000000000228D910                 DCQ aMaxpower_0         ; "_maxPower"
+.data:000000000228D918                 DCQ aD_12               ; "d"
+.data:000000000228D920                 DCQ 0x498
+.data:000000000228D928                 DCQ aMatchid            ; "_matchId"
+.data:000000000228D930                 DCQ aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
+.data:000000000228D938                 DCQ 0x4A0
+.data:000000000228D940 unk_228D940     DCB    0                ; DATA XREF: .data:off_228D9E8↓o
+.data:000000000228D941                 DCQ 0
+.data:000000000228D949                 DCD 0
+.data:000000000228D94D                 DCW 0
+.data:000000000228D94F                 DCB    0
+.data:000000000228D950                 DCQ aGameplaymanage     ; "GameplayManager"
+
+
+3. UserInfo 结构体， 搜 aUserinfo 查看它的所有引用，然后查看.data相关的引用(一般倒数第二个)：
+.data:00000000025D7C78                 DCQ aMguestauthenti     ; "mGuestAuthenticationToken"
+.data:00000000025D7C80                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7C88                 DCQ 8
+.data:00000000025D7C90                 DCQ aMlastauthentic     ; "mLastAuthenticationToken"
+.data:00000000025D7C98                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7CA0                 DCQ 0x10
+.data:00000000025D7CA8                 DCQ aMlastauthentic_0   ; "mLastAuthenticationType"
+.data:00000000025D7CB0                 DCQ aI_1                ; "i"
+.data:00000000025D7CB8                 DCQ 0x18
+.data:00000000025D7CC0                 DCQ aMauthenticatio     ; "mAuthenticationToken"
+.data:00000000025D7CC8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7CD0                 DCQ 0x20
+.data:00000000025D7CD8                 DCQ aMauthenticatio_0   ; "mAuthenticationType"
+.data:00000000025D7CE0                 DCQ aI_1                ; "i"
+.data:00000000025D7CE8                 DCQ 0x28
+.data:00000000025D7CF0                 DCQ aMuserid            ; "mUserId"
+.data:00000000025D7CF8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7D00                 DCQ 0x30
+.data:00000000025D7D08                 DCQ aMminiclipid        ; "mMiniclipId"
+.data:00000000025D7D10                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7D18                 DCQ 0x38
+.data:00000000025D7D20                 DCQ aMfriendlyid        ; "mFriendlyId"
+.data:00000000025D7D28                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7D30                 DCQ 0x40
+.data:00000000025D7D38                 DCQ aMdisplayname       ; "mDisplayName"
+.data:00000000025D7D40                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D7D48                 DCQ 0x48
+.data:00000000025D7D50                 DCQ aMfreecoinsremi     ; "mFreeCoinsReminingTime"
+.data:00000000025D7D58                 DCQ aHoursQMinutesQ     ; "{?=\"hours\"Q\"minutes\"Q\"sec\"Q\"whol"...
+.data:00000000025D7D60                 DCQ 0x50
+.data:00000000025D7D68                 DCQ aMfreespinremai     ; "mFreeSpinRemainingTime"
+.data:00000000025D7D70                 DCQ aHoursQMinutesQ     ; "{?=\"hours\"Q\"minutes\"Q\"sec\"Q\"whol"...
+.data:00000000025D7D78                 DCQ 0x70
+.data:00000000025D7D80                 DCQ aJackpotspintim_0   ; "_jackpotSpinTimer"
+.data:00000000025D7D88                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D7D90                 DCQ 0x90
+.data:00000000025D7D98                 DCQ aMlevel             ; "mLevel"
+.data:00000000025D7DA0                 DCQ aQ_1                ; "Q"
+.data:00000000025D7DA8                 DCQ 0x98
+.data:00000000025D7DB0                 DCQ aSessionstartle     ; "_sessionStartLevel"
+.data:00000000025D7DB8                 DCQ aQ_1                ; "Q"
+.data:00000000025D7DC0                 DCQ 0xA0
+.data:00000000025D7DC8                 DCQ aMxp                ; "mXp"
+.data:00000000025D7DD0                 DCQ aQ_1                ; "Q"
+.data:00000000025D7DD8                 DCQ 0xA8
+.data:00000000025D7DE0                 DCQ aMcoins             ; "mCoins"
+.data:00000000025D7DE8                 DCQ aQ_1                ; "Q"
+.data:00000000025D7DF0                 DCQ 0xB0
+.data:00000000025D7DF8                 DCQ aMcash              ; "mCash"
+.data:00000000025D7E00                 DCQ aQ_1                ; "Q"
+.data:00000000025D7E08                 DCQ 0xB8
+.data:00000000025D7E10                 DCQ aAccountcreatio_0   ; "_accountCreationTime"
+.data:00000000025D7E18                 DCQ aQ_1                ; "Q"
+.data:00000000025D7E20                 DCQ 0xC0
+.data:00000000025D7E28                 DCQ aMfreecoinsinte     ; "mFreeCoinsInterval"
+.data:00000000025D7E30                 DCQ aI_1                ; "i"
+.data:00000000025D7E38                 DCQ 0xC8
+.data:00000000025D7E40                 DCQ aMtimetonextfre     ; "mTimeToNextFreeCoins"
+.data:00000000025D7E48                 DCQ aI_1                ; "i"
+.data:00000000025D7E50                 DCQ 0xCC
+.data:00000000025D7E58                 DCQ aMfreecoinsamou_0   ; "mFreeCoinsAmount"
+.data:00000000025D7E60                 DCQ aI_1                ; "i"
+.data:00000000025D7E68                 DCQ 0xD0
+.data:00000000025D7E70                 DCQ aMtimenextfreec     ; "mTimeNextFreeCoinsStarted"
+.data:00000000025D7E78                 DCQ aI_1                ; "i"
+.data:00000000025D7E80                 DCQ 0xD4
+.data:00000000025D7E88                 DCQ aMcurrentleague     ; "mCurrentLeague"
+.data:00000000025D7E90                 DCQ aI_1                ; "i"
+.data:00000000025D7E98                 DCQ 0xD8
+.data:00000000025D7EA0                 DCQ aMlastleaguepac     ; "mLastLeaguePackBought"
+.data:00000000025D7EA8                 DCQ aQ_1                ; "Q"
+.data:00000000025D7EB0                 DCQ 0xE0
+.data:00000000025D7EB8                 DCQ aMleaderboardwe     ; "mLeaderboardWeek"
+.data:00000000025D7EC0                 DCQ aI_1                ; "i"
+.data:00000000025D7EC8                 DCQ 0xE8
+.data:00000000025D7ED0                 DCQ aMendofcompetit     ; "mEndOfCompetitionTimer"
+.data:00000000025D7ED8                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D7EE0                 DCQ 0xF0
+.data:00000000025D7EE8                 DCQ aMfreeagentsamp     ; "mFreeAgentSampleTimer"
+.data:00000000025D7EF0                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D7EF8                 DCQ 0xF8
+.data:00000000025D7F00                 DCQ aMownedbootslis     ; "mOwnedBootsList"
+.data:00000000025D7F08                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D7F10                 DCQ 0x100
+.data:00000000025D7F18                 DCQ aMselectedbooti     ; "mSelectedBootId"
+.data:00000000025D7F20                 DCQ aI_1                ; "i"
+.data:00000000025D7F28                 DCQ 0x108
+.data:00000000025D7F30                 DCQ aMwinspertiers      ; "mWinsPerTiers"
+.data:00000000025D7F38                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D7F40                 DCQ 0x110
+.data:00000000025D7F48                 DCQ aMwinspertourna     ; "mWinsPerTournaments"
+.data:00000000025D7F50                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D7F58                 DCQ 0x118
+.data:00000000025D7F60                 DCQ aMcurrentluckyb     ; "mCurrentLuckyBallNumber"
+.data:00000000025D7F68                 DCQ aI_1                ; "i"
+.data:00000000025D7F70                 DCQ 0x120
+.data:00000000025D7F78                 DCQ aMcoinsatlastja     ; "mCoinsAtLastJackpotReset"
+.data:00000000025D7F80                 DCQ aQ_1                ; "Q"
+.data:00000000025D7F88                 DCQ 0x128
+.data:00000000025D7F90                 DCQ aMtimetonextfre_0   ; "mTimeToNextFreeSpin"
+.data:00000000025D7F98                 DCQ aI_1                ; "i"
+.data:00000000025D7FA0                 DCQ 0x130
+.data:00000000025D7FA8                 DCQ aMtimenextfrees     ; "mTimeNextFreeSpinStarted"
+.data:00000000025D7FB0                 DCQ aI_1                ; "i"
+.data:00000000025D7FB8                 DCQ 0x134
+.data:00000000025D7FC0                 DCQ aMfreespininter     ; "mFreeSpinInterval"
+.data:00000000025D7FC8                 DCQ aI_1                ; "i"
+.data:00000000025D7FD0                 DCQ 0x138
+.data:00000000025D7FD8                 DCQ aMgameswon          ; "mGamesWon"
+.data:00000000025D7FE0                 DCQ aI_1                ; "i"
+.data:00000000025D7FE8                 DCQ 0x13C
+.data:00000000025D7FF0                 DCQ aMgamesplayedat     ; "mGamesPlayedAtSessionStart"
+.data:00000000025D7FF8                 DCQ aI_1                ; "i"
+.data:00000000025D8000                 DCQ 0x140
+.data:00000000025D8008                 DCQ aMtournamentswo     ; "mTournamentsWon"
+.data:00000000025D8010                 DCQ aI_1                ; "i"
+.data:00000000025D8018                 DCQ 0x144
+.data:00000000025D8020                 DCQ aMtotalgoalssco     ; "mTotalGoalsScored"
+.data:00000000025D8028                 DCQ aI_1                ; "i"
+.data:00000000025D8030                 DCQ 0x148
+.data:00000000025D8038                 DCQ aMwinstreak         ; "mWinStreak"
+.data:00000000025D8040                 DCQ aI_1                ; "i"
+.data:00000000025D8048                 DCQ 0x14C
+.data:00000000025D8050                 DCQ aMispayingcusto     ; "mIsPayingCustomer"
+.data:00000000025D8058                 DCQ aC_2                ; "c"
+.data:00000000025D8060                 DCQ 0x150
+.data:00000000025D8068                 DCQ aMhasboughtcash     ; "mHasBoughtCash"
+.data:00000000025D8070                 DCQ aC_2                ; "c"
+.data:00000000025D8078                 DCQ 0x151
+.data:00000000025D8080                 DCQ aMhasboughtcoin     ; "mHasBoughtCoins"
+.data:00000000025D8088                 DCQ aC_2                ; "c"
+.data:00000000025D8090                 DCQ 0x152
+.data:00000000025D8098                 DCQ aMtotalgamespla     ; "mTotalGamesPlayed"
+.data:00000000025D80A0                 DCQ aI_1                ; "i"
+.data:00000000025D80A8                 DCQ 0x154
+.data:00000000025D80B0                 DCQ aMfreecoinstime     ; "mFreeCoinsTimer"
+.data:00000000025D80B8                 DCQ aNstimer_0          ; "@\"NSTimer\""
+.data:00000000025D80C0                 DCQ 0x158
+.data:00000000025D80C8                 DCQ aMfriendslist       ; "mFriendsList"
+.data:00000000025D80D0                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D80D8                 DCQ 0x160
+.data:00000000025D80E0                 DCQ aMfacebookfrien     ; "mFacebookFriendsList"
+.data:00000000025D80E8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D80F0                 DCQ 0x168
+.data:00000000025D80F8                 DCQ aMfacebooknames     ; "mFacebookNamesDictionary"
+.data:00000000025D8100                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8108                 DCQ 0x170
+.data:00000000025D8110                 DCQ aUnknownproduct_0   ; "_unknownProductsWallet"
+.data:00000000025D8118                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8120                 DCQ 0x178
+.data:00000000025D8128                 DCQ aMpushtoken         ; "mPushToken"
+.data:00000000025D8130                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8138                 DCQ 0x180
+.data:00000000025D8140                 DCQ aMselectedteami     ; "mSelectedTeamId"
+.data:00000000025D8148                 DCQ aI_1                ; "i"
+.data:00000000025D8150                 DCQ 0x188
+.data:00000000025D8158                 DCQ aMselectedtrail     ; "mSelectedTrailId"
+.data:00000000025D8160                 DCQ aI_1                ; "i"
+.data:00000000025D8168                 DCQ 0x18C
+.data:00000000025D8170                 DCQ aSelectedgoalce_0   ; "_selectedGoalCelebrationId"
+.data:00000000025D8178                 DCQ aI_1                ; "i"
+.data:00000000025D8180                 DCQ 0x190
+.data:00000000025D8188                 DCQ aMfetchingfrien     ; "mFetchingFriends"
+.data:00000000025D8190                 DCQ aC_2                ; "c"
+.data:00000000025D8198                 DCQ 0x194
+.data:00000000025D81A0                 DCQ aMtutorialcompl     ; "mTutorialCompleted"
+.data:00000000025D81A8                 DCQ aC_2                ; "c"
+.data:00000000025D81B0                 DCQ 0x195
+.data:00000000025D81B8                 DCQ aMtutorialbubbl     ; "mTutorialBubbles"
+.data:00000000025D81C0                 DCQ aI_1                ; "i"
+.data:00000000025D81C8                 DCQ 0x198
+.data:00000000025D81D0                 DCQ aMtierpopulatio_0   ; "mTierPopulationSingleMatch"
+.data:00000000025D81D8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D81E0                 DCQ 0x1A0
+.data:00000000025D81E8                 DCQ aMtierpopulatio     ; "mTierPopulationTournament"
+.data:00000000025D81F0                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D81F8                 DCQ 0x1A8
+.data:00000000025D8200                 DCQ aMownedteamidse     ; "mOwnedTeamIdSet"
+.data:00000000025D8208                 DCQ aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:00000000025D8210                 DCQ 0x1B0
+.data:00000000025D8218                 DCQ aMownedformatio     ; "mOwnedFormationIdSet"
+.data:00000000025D8220                 DCQ aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:00000000025D8228                 DCQ 0x1B8
+.data:00000000025D8230                 DCQ aMownedteampiec     ; "mOwnedTeamPieces"
+.data:00000000025D8238                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8240                 DCQ 0x1C0
+.data:00000000025D8248                 DCQ aMownedteamstat     ; "mOwnedTeamStats"
+.data:00000000025D8250                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8258                 DCQ 0x1C8
+.data:00000000025D8260                 DCQ aMlastupdatepop     ; "mLastUpdatePopupGamesCount"
+.data:00000000025D8268                 DCQ aI_1                ; "i"
+.data:00000000025D8270                 DCQ 0x1D0
+.data:00000000025D8278                 DCQ aMlastupdatetou     ; "mLastUpdateTournamentGamesCount"
+.data:00000000025D8280                 DCQ aI_1                ; "i"
+.data:00000000025D8288                 DCQ 0x1D4
+.data:00000000025D8290                 DCQ aMupdatebonus       ; "mUpdateBonus"
+.data:00000000025D8298                 DCQ aI_1                ; "i"
+.data:00000000025D82A0                 DCQ 0x1D8
+.data:00000000025D82A8                 DCQ aMreferralusers     ; "mReferralUsers"
+.data:00000000025D82B0                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:00000000025D82B8                 DCQ 0x1E0
+.data:00000000025D82C0                 DCQ aMinvitefriends_0   ; "mInviteFriendsDays"
+.data:00000000025D82C8                 DCQ aI_2                ; "I"
+.data:00000000025D82D0                 DCQ 0x1E8
+.data:00000000025D82D8                 DCQ aMinvitefriends     ; "mInviteFriendsAvailable"
+.data:00000000025D82E0                 DCQ aI_2                ; "I"
+.data:00000000025D82E8                 DCQ 0x1EC
+.data:00000000025D82F0                 DCQ aMlastmatchwon      ; "mLastMatchWon"
+.data:00000000025D82F8                 DCQ aC_2                ; "c"
+.data:00000000025D8300                 DCQ 0x1F0
+.data:00000000025D8308                 DCQ aMmatchesplayed     ; "mMatchesPlayedOnSessionStart"
+.data:00000000025D8310                 DCQ aI_2                ; "I"
+.data:00000000025D8318                 DCQ 0x1F4
+.data:00000000025D8320                 DCQ aMusertoinvitei     ; "mUserToInviteId"
+.data:00000000025D8328                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8330                 DCQ 0x1F8
+.data:00000000025D8338                 DCQ aMtotalwinnings     ; "mTotalWinnings"
+.data:00000000025D8340                 DCQ aQ_1                ; "Q"
+.data:00000000025D8348                 DCQ 0x200
+.data:00000000025D8350                 DCQ aMnumberofnorma     ; "mNumberOfNormalSpins"
+.data:00000000025D8358                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8360                 DCQ 0x208
+.data:00000000025D8368                 DCQ aMnumberofgolds     ; "mNumberOfGoldSpins"
+.data:00000000025D8370                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8378                 DCQ 0x210
+.data:00000000025D8380                 DCQ aMnumberofseaso     ; "mNumberOfSeasonalSpins"
+.data:00000000025D8388                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8390                 DCQ 0x218
+.data:00000000025D8398                 DCQ aMnumberofscrat     ; "mNumberOfScratchers"
+.data:00000000025D83A0                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D83A8                 DCQ 0x220
+.data:00000000025D83B0                 DCQ aMnumberofbronz     ; "mNumberOfBronzePacks"
+.data:00000000025D83B8                 DCQ aQ_1                ; "Q"
+.data:00000000025D83C0                 DCQ 0x228
+.data:00000000025D83C8                 DCQ aMnumberofsilve     ; "mNumberOfSilverPacks"
+.data:00000000025D83D0                 DCQ aQ_1                ; "Q"
+.data:00000000025D83D8                 DCQ 0x230
+.data:00000000025D83E0                 DCQ aMnumberofgoldp     ; "mNumberOfGoldPacks"
+.data:00000000025D83E8                 DCQ aQ_1                ; "Q"
+.data:00000000025D83F0                 DCQ 0x238
+.data:00000000025D83F8                 DCQ aMnumberofnonga     ; "mNumberOfNonGachaVictoryPacks"
+.data:00000000025D8400                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8408                 DCQ 0x240
+.data:00000000025D8410                 DCQ aMnumberofrooki     ; "mNumberOfRookieAgents"
+.data:00000000025D8418                 DCQ aQ_1                ; "Q"
+.data:00000000025D8420                 DCQ 0x248
+.data:00000000025D8428                 DCQ aMnumberofveter     ; "mNumberOfVeteranAgents"
+.data:00000000025D8430                 DCQ aQ_1                ; "Q"
+.data:00000000025D8438                 DCQ 0x250
+.data:00000000025D8440                 DCQ aMnumberofsuper     ; "mNumberOfSuperstarAgents"
+.data:00000000025D8448                 DCQ aQ_1                ; "Q"
+.data:00000000025D8450                 DCQ 0x258
+.data:00000000025D8458                 DCQ aIseligiblefree_0   ; "_isEligibleFreeAgentsHandedOut"
+.data:00000000025D8460                 DCQ aC_2                ; "c"
+.data:00000000025D8468                 DCQ 0x260
+.data:00000000025D8470                 DCQ aMlocalsessionc     ; "mLocalSessionCount"
+.data:00000000025D8478                 DCQ aI_1                ; "i"
+.data:00000000025D8480                 DCQ 0x264
+.data:00000000025D8488                 DCQ aMupdateavailab     ; "mUpdateAvailable"
+.data:00000000025D8490                 DCQ aC_2                ; "c"
+.data:00000000025D8498                 DCQ 0x268
+.data:00000000025D84A0                 DCQ aMadstutorialco     ; "mAdsTutorialCompleted"
+.data:00000000025D84A8                 DCQ aC_2                ; "c"
+.data:00000000025D84B0                 DCQ 0x269
+.data:00000000025D84B8                 DCQ aMhasfreespin       ; "mHasFreeSpin"
+.data:00000000025D84C0                 DCQ aC_2                ; "c"
+.data:00000000025D84C8                 DCQ 0x26A
+.data:00000000025D84D0                 DCQ aMfriendswaitin     ; "mFriendsWaitingForUserInfo"
+.data:00000000025D84D8                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:00000000025D84E0                 DCQ 0x270
+.data:00000000025D84E8                 DCQ aMsavetutorialo     ; "mSaveTutorialOnUpgrade"
+.data:00000000025D84F0                 DCQ aC_2                ; "c"
+.data:00000000025D84F8                 DCQ 0x278
+.data:00000000025D8500                 DCQ aMchallengedfri     ; "mChallengedFriends"
+.data:00000000025D8508                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8510                 DCQ 0x280
+.data:00000000025D8518                 DCQ aMshouldchallen     ; "mShouldChallengeAfterReconnect"
+.data:00000000025D8520                 DCQ aC_2                ; "c"
+.data:00000000025D8528                 DCQ 0x288
+.data:00000000025D8530                 DCQ aMusedmultitouc     ; "mUsedMultitouchInSession"
+.data:00000000025D8538                 DCQ aC_2                ; "c"
+.data:00000000025D8540                 DCQ 0x289
+.data:00000000025D8548                 DCQ aMrequestfriend     ; "mRequestFriendsTimeInterval"
+.data:00000000025D8550                 DCQ aD_12               ; "d"
+.data:00000000025D8558                 DCQ 0x290
+.data:00000000025D8560                 DCQ aMisfirsttimeon     ; "mIsFirstTimeOnMissionsScreen"
+.data:00000000025D8568                 DCQ aC_2                ; "c"
+.data:00000000025D8570                 DCQ 0x298
+.data:00000000025D8578                 DCQ aMdidcompleteob     ; "mDidCompleteObjective"
+.data:00000000025D8580                 DCQ aC_2                ; "c"
+.data:00000000025D8588                 DCQ 0x299
+.data:00000000025D8590                 DCQ aMcompletedobje     ; "mCompletedObjectivesInfo"
+.data:00000000025D8598                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:00000000025D85A0                 DCQ 0x2A0
+.data:00000000025D85A8                 DCQ aMsessionid         ; "mSessionId"
+.data:00000000025D85B0                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D85B8                 DCQ 0x2A8
+.data:00000000025D85C0                 DCQ aMgotsessionsta     ; "mGotSessionState"
+.data:00000000025D85C8                 DCQ aC_2                ; "c"
+.data:00000000025D85D0                 DCQ 0x2B0
+.data:00000000025D85D8                 DCQ aEnternotificat_0   ; "_enterNotificationId"
+.data:00000000025D85E0                 DCQ aI_1                ; "i"
+.data:00000000025D85E8                 DCQ 0x2B4
+.data:00000000025D85F0                 DCQ aPromonotificat_1   ; "_promoNotificationId"
+.data:00000000025D85F8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8600                 DCQ 0x2B8
+.data:00000000025D8608                 DCQ aGoliathvideoad_0   ; "_goliathVideoAdsInfo"
+.data:00000000025D8610                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8618                 DCQ 0x2C0
+.data:00000000025D8620                 DCQ aLastusedagenti_0   ; "_lastUsedAgentId"
+.data:00000000025D8628                 DCQ aI_1                ; "i"
+.data:00000000025D8630                 DCQ 0x2C8
+.data:00000000025D8638                 DCQ aNtimesenteredt     ; "_nTimesEnteredTierSelector"
+.data:00000000025D8640                 DCQ aI_2                ; "I"
+.data:00000000025D8648                 DCQ 0x2CC
+.data:00000000025D8650                 DCQ aMcurrentchampi_2   ; "mCurrentChampionshipId"
+.data:00000000025D8658                 DCQ aI_1                ; "i"
+.data:00000000025D8660                 DCQ 0x2D0
+.data:00000000025D8668                 DCQ aChampionshipsw_1   ; "_championshipsWon"
+.data:00000000025D8670                 DCQ aI_1                ; "i"
+.data:00000000025D8678                 DCQ 0x2D4
+.data:00000000025D8680                 DCQ aChampionshipsm_2   ; "_championshipsMatchesWon"
+.data:00000000025D8688                 DCQ aI_1                ; "i"
+.data:00000000025D8690                 DCQ 0x2D8
+.data:00000000025D8698                 DCQ aMcurrentchampi_0   ; "mCurrentChampionshipTimer"
+.data:00000000025D86A0                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D86A8                 DCQ 0x2E0
+.data:00000000025D86B0                 DCQ aMcurrentchampi_1   ; "mCurrentChampionshipMatchAttemptTimer"
+.data:00000000025D86B8                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D86C0                 DCQ 0x2E8
+.data:00000000025D86C8                 DCQ aMcurrentchampi     ; "mCurrentChampionshipUnlimitedMatchAttem"...
+.data:00000000025D86D0                 DCQ aMctimer_0          ; "@\"MCTimer\""
+.data:00000000025D86D8                 DCQ 0x2F0
+.data:00000000025D86E0                 DCQ aNumberofchampi     ; "_numberOfChampionshipMatchAttempts"
+.data:00000000025D86E8                 DCQ aI_2                ; "I"
+.data:00000000025D86F0                 DCQ 0x2F8
+.data:00000000025D86F8                 DCQ aHasusedchampio_0   ; "_hasUsedChampionshipMatchAttemptsRefill"
+.data:00000000025D8700                 DCQ aC_2                ; "c"
+.data:00000000025D8708                 DCQ 0x2FC
+.data:00000000025D8710                 DCQ aHasusedchampio_2   ; "_hasUsedChampionshipKeepProgress"
+.data:00000000025D8718                 DCQ aC_2                ; "c"
+.data:00000000025D8720                 DCQ 0x2FD
+.data:00000000025D8728                 DCQ aCurrentchampio_1   ; "_currentChampionshipLocked"
+.data:00000000025D8730                 DCQ aC_2                ; "c"
+.data:00000000025D8738                 DCQ 0x2FE
+.data:00000000025D8740                 DCQ aAdsrewardtype_0    ; "_adsRewardType"
+.data:00000000025D8748                 DCQ aI_1                ; "i"
+.data:00000000025D8750                 DCQ 0x300
+.data:00000000025D8758                 DCQ aAdsrewardamoun     ; "_adsRewardAmount"
+.data:00000000025D8760                 DCQ aI_1                ; "i"
+.data:00000000025D8768                 DCQ 0x304
+.data:00000000025D8770                 DCQ aAdsrewardname      ; "_adsRewardName"
+.data:00000000025D8778                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8780                 DCQ 0x308
+.data:00000000025D8788                 DCQ aTeamupgrades       ; "_teamUpgrades"
+.data:00000000025D8790                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8798                 DCQ 0x310
+.data:00000000025D87A0                 DCQ aOwnedotherprod     ; "_ownedOtherProducts"
+.data:00000000025D87A8                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D87B0                 DCQ 0x318
+.data:00000000025D87B8                 DCQ aCachedleaderbo     ; "_cachedLeaderboard"
+.data:00000000025D87C0                 DCQ aSharedPtrLeade_1   ; "{shared_ptr<leaderboard>=\"__ptr_\"^{le"...
+.data:00000000025D87C8                 DCQ 0x320
+.data:00000000025D87D0                 DCQ aLasttimereques     ; "_lastTimeRequestedLeaderboard"
+.data:00000000025D87D8                 DCQ aD_12               ; "d"
+.data:00000000025D87E0                 DCQ 0x330
+.data:00000000025D87E8                 DCQ aBanneduseravat     ; "_bannedUserAvatarList"
+.data:00000000025D87F0                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:00000000025D87F8                 DCQ 0x338
+.data:00000000025D8800                 DCQ aSponsorshipong     ; "_sponsorshipOngoingClaims"
+.data:00000000025D8808                 DCQ aNsmutabledicti_0   ; "@\"NSMutableDictionary\""
+.data:00000000025D8810                 DCQ 0x340
+.data:00000000025D8818                 DCQ aCountrycode        ; "_countryCode"
+.data:00000000025D8820                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8828                 DCQ 0x348
+.data:00000000025D8830                 DCQ aNotificationin_1   ; "_notificationInfo"
+.data:00000000025D8838                 DCQ aUsernotificati_0   ; "{UserNotificationInfo=\"_pendingOnceThi"...
+.data:00000000025D8840                 DCQ 0x350
+.data:00000000025D8848                 DCQ aFriendslistcha     ; "_friendsListChanged"
+.data:00000000025D8850                 DCQ aC_2                ; "c"
+.data:00000000025D8858                 DCQ 0x370
+.data:00000000025D8860                 DCQ aFacebookfriend_4   ; "_facebookFriendsListChanged"
+.data:00000000025D8868                 DCQ aC_2                ; "c"
+.data:00000000025D8870                 DCQ 0x371
+.data:00000000025D8878                 DCQ aNumberoffriend_0   ; "_numberOfFriendsSent"
+.data:00000000025D8880                 DCQ aI_1                ; "i"
+.data:00000000025D8888                 DCQ 0x374
+.data:00000000025D8890                 DCQ aFriendsnotific_2   ; "_friendsNotificationsReceived"
+.data:00000000025D8898                 DCQ aNsmutableset_0     ; "@\"NSMutableSet\""
+.data:00000000025D88A0                 DCQ 0x378
+.data:00000000025D88A8                 DCQ aNtriestoshowfr_0   ; "_nTriesToShowFriendsNews"
+.data:00000000025D88B0                 DCQ aI_1                ; "i"
+.data:00000000025D88B8                 DCQ 0x380
+.data:00000000025D88C0                 DCQ aFacebooklogint     ; "_facebookLoginTutorialInfo"
+.data:00000000025D88C8                 DCQ aFacebooklogint_0   ; "{FacebookLoginTutorialManager=}"
+.data:00000000025D88D0                 DCQ 0x384
+.data:00000000025D88D8                 DCQ aSegmentationin_0   ; "_segmentationInfo"
+.data:00000000025D88E0                 DCQ aNsdictionary_0     ; "@\"NSDictionary\""
+.data:00000000025D88E8                 DCQ 0x388
+.data:00000000025D88F0                 DCQ aTierprogressio_10  ; "_tierProgressionGoalsScored"
+.data:00000000025D88F8                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8900                 DCQ 0x390
+.data:00000000025D8908                 DCQ aTierprogressio_15  ; "_tierProgressionLevel"
+.data:00000000025D8910                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8918                 DCQ 0x3B8
+.data:00000000025D8920                 DCQ aTierprogressio_3   ; "_tierProgressionTemporaryLevel"
+.data:00000000025D8928                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8930                 DCQ 0x3E0
+.data:00000000025D8938                 DCQ aTierprogressio_0   ; "_tierProgressionHighScore"
+.data:00000000025D8940                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8948                 DCQ 0x408
+.data:00000000025D8950                 DCQ aTierprogressio_18  ; "_tierProgressionNextFreeTimer"
+.data:00000000025D8958                 DCQ aUnorderedMapIn_1   ; "{unordered_map<int, MCTimer *, std::has"...
+.data:00000000025D8960                 DCQ 0x430
+.data:00000000025D8968                 DCQ aTierprogressio_17  ; "_tierProgressionMatchesSinceFreeEntry"
+.data:00000000025D8970                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8978                 DCQ 0x458
+.data:00000000025D8980                 DCQ aTierprogressio_11  ; "_tierProgressionContinueSinceLastGame"
+.data:00000000025D8988                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D8990                 DCQ 0x480
+.data:00000000025D8998                 DCQ aTierprogressio_14  ; "_tierProgressionLastGameScore"
+.data:00000000025D89A0                 DCQ aUnorderedMapIn_4   ; "{unordered_map<int, int, std::hash<int>"...
+.data:00000000025D89A8                 DCQ 0x4A8
+.data:00000000025D89B0                 DCQ aGiftingplaceme     ; "_giftingPlacementName"
+.data:00000000025D89B8                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D89C0                 DCQ 0x4D0
+.data:00000000025D89C8                 DCQ aWillsendgiftin     ; "_willSendGiftingGoliathEvent"
+.data:00000000025D89D0                 DCQ aC_2                ; "c"
+.data:00000000025D89D8                 DCQ 0x4D8
+.data:00000000025D89E0                 DCQ aSelectedavatar_0   ; "_selectedAvatarId"
+.data:00000000025D89E8                 DCQ aI_1                ; "i"
+.data:00000000025D89F0                 DCQ 0x4DC
+.data:00000000025D89F8                 DCQ aSelectedframei     ; "_selectedFrameId"
+.data:00000000025D8A00                 DCQ aI_1                ; "i"
+.data:00000000025D8A08                 DCQ 0x4E0
+.data:00000000025D8A10                 DCQ aSeasonalleader_33  ; "_seasonalLeaderboardId"
+.data:00000000025D8A18                 DCQ aBasicStringCha_5   ; "{basic_string<char, std::char_traits<ch"...
+.data:00000000025D8A20                 DCQ 0x4E8
+.data:00000000025D8A28                 DCQ aSeasonalleader_17  ; "_seasonalLeaderboardCountryCode"
+.data:00000000025D8A30                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000025D8A38                 DCQ 0x500
+.data:00000000025D8A40                 DCQ aHasshownseason     ; "_hasShownSeasonalLeaderboardTutorial"
+.data:00000000025D8A48                 DCQ aC_2                ; "c"
+.data:00000000025D8A50                 DCQ 0x508
+.data:00000000025D8A58                 DCQ aHasenteredseas     ; "_hasEnteredSeasonalLeaderboardMainScree"...
+.data:00000000025D8A60                 DCQ aC_2                ; "c"
+.data:00000000025D8A68                 DCQ 0x509
+.data:00000000025D8A70                 DCQ aHasupdatedspee     ; "_hasUpdatedSpeechBubbleState"
+.data:00000000025D8A78                 DCQ aC_2                ; "c"
+.data:00000000025D8A80                 DCQ 0x50A
+.data:00000000025D8A88                 DCQ aHasupdatedwhat_0   ; "_hasUpdatedWhatsAppButton"
+.data:00000000025D8A90                 DCQ aC_2                ; "c"
+.data:00000000025D8A98                 DCQ 0x50B
+.data:00000000025D8AA0                 DCQ aHasshownwhatsa_0   ; "_hasShownWhatsAppBubble"
+.data:00000000025D8AA8                 DCQ aC_2                ; "c"
+.data:00000000025D8AB0                 DCQ 0x50C
+.data:00000000025D8AB8                 DCQ aSeasonalleader_57  ; "_seasonalLeaderboardLeague"
+.data:00000000025D8AC0                 DCQ aI_1                ; "i"
+.data:00000000025D8AC8                 DCQ 0x510
+.data:00000000025D8AD0                 DCQ aSeasonalleader_65  ; "_seasonalLeaderboardBucketId"
+.data:00000000025D8AD8                 DCQ aI_1                ; "i"
+.data:00000000025D8AE0                 DCQ 0x514
+.data:00000000025D8AE8 unk_25D8AE8     DCB    0                ; DATA XREF: .data:off_25D8B78↓o
+.data:00000000025D8AE9                 DCQ 0
+.data:00000000025D8AF1                 DCD 0
+.data:00000000025D8AF5                 DCW 0
+.data:00000000025D8AF7                 DCB    0
+.data:00000000025D8AF8                 DCQ aUserinfo           ; "UserInfo"

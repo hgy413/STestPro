@@ -162,8 +162,9 @@ void chetoCalc::tableBD2ScreenBD() {
                                        mTableBD->mBalls[i].mTeamType,
                                         mTableBD->mBalls[i].mIsSelected,
                                        pts_screen[0], pts_screen[1]);
-//                RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f][%f--%f]",
-//                      mTableBD->mBalls[i].mIndex, ball_radius_screen, pts_screen[0], pts_screen[1]);
+//                RLOGE("chetoCalc:tableBD2ScreenBD:ball[%d]:[%f->%f][[%d](%f,%f)->(%f,%f)]",
+//                      mTableBD->mBalls[i].mIndex, mTableBD->mBalls[i].mRadius, ball_radius_screen, ptIndx,
+//                      mTableBD->mBalls[i].mPts[ptIndx]->x,mTableBD->mBalls[i].mPts[ptIndx]->y, pts_screen[0], pts_screen[1]);
             }
         }
 

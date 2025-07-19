@@ -114,8 +114,8 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_movable_off = 0x61;
     Ball_team_off = 0x70; //TeamSettingsProtocol结构体，它的第一个参数是 teamId
 
-    // virtualSize 函数
-    GL_width_off = 0x19D0C84;
+    // virtualSize 函数,注意32位要取那个较小的值
+    GL_width_off = 0x19D0C80;
     GL_height_off = GL_width_off + 0x4;
 
     // CCNode

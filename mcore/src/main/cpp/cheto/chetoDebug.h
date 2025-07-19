@@ -16,7 +16,7 @@ public:
     void hookSys();
 
 public:
-    bool mIsEnableDebug = true;                  // 总开关
+    bool mIsEnableDebug = false;                  // 总开关
     bool mIsInitHook = false;
 
     chetoDebugProcessVisualsRequired* mPVR;     // 处理process_visualsRequired这个函数内部的所有hook

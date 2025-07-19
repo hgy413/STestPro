@@ -39,7 +39,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     /*
 .data:0172CBC0 D5 08 6F 00                                   DCD aTable_0            ; "_table"
 .data:0172CBC4 D1 51 73 00                                   DCD aTable_1            ; "@\"Table\""
-.data:0172CBC8 C4 02 00 00                                   DCD stru_2C0.st_value
+.data:0172CBC8 C4 02 00 00                                   DCD 0x2C4
      * */
     GameplayManager_table_off = 0x2C4;
     GameplayManager_mSoccerControls_off = 0x2C8;
@@ -59,7 +59,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     /*
 .data:01876420 46 5B 78 00                                   DCD aVirtualpowerce     ; "virtualPowerCenter"
 .data:01876424 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
-.data:01876428 90 02 00 00                                   DCD stru_290
+.data:01876428 90 02 00 00                                   DCD 0x290
      * */
     SoccerControls_virtualPowerCenter_off = 0x290;
     SoccerControls_virtualPowerPoint_off = 0x2B0;

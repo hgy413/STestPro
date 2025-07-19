@@ -81,9 +81,9 @@ void chetoDebug::hookSys() {
         shadowhook_init(SHADOWHOOK_MODE_UNIQUE, false);
     }
 
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        //getClassFunc_off = 0x11A6808;// SubstrateHook只能hook内部函数0x11A6864
+    if (mCALC->mCGF->mCGD->soname.c_str(), "-961.so") {
+        //36.4.1
+        //getClassFunc_off = 0x11AE738;// SubstrateHook只能hook内部函数0x11A6864
     }
 
     u_long sobase = mCALC->mCGF->mCGD->sobase;
@@ -93,9 +93,9 @@ void chetoDebug::hookSys() {
                        (void **) &orig_getClassFunc);
     }
 
-    mPVR->hook();
-    mAngle->hook();
-    mAds->hook();
-    mTransform->hook();
-    mFirstCollision->hook();
+//    mPVR->hook();
+//    mAngle->hook();
+//    mAds->hook();
+//    mTransform->hook();
+//    mFirstCollision->hook();
 }

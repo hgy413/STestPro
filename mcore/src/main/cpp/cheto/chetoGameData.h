@@ -23,15 +23,15 @@ public:
     u_long getClassFunc_fun_off = 0;
 
     // mainManager
-    u_long stateManager_off = 0;
+    u_long MainManager_mStateManager_off = 0;
 
     // gameManager
-    u_long table_off = 0;
-    u_long soccerControls_off = 0; // mSoccerControls
+    u_long GameplayManager_table_off = 0;
+    u_long GameplayManager_mSoccerControls_off = 0; // mSoccerControls
 
 
     // pad
-    u_long key_add_off = 0;
+    u_long isTableMode_off = 0;
 
     // UserInfo
     u_long UserInfo_mIsPayingCustomer_off = 0; // mIsPayingCustomer
@@ -74,10 +74,10 @@ public:
     // transform
     u_long GL_width_off  = 0;
     u_long GL_height_off = 0;
-    u_long _transform_off = 0;
-    u_long _position_off = 0;
-    u_long _parent_off = 0;
-    u_long _isTransformDirty_off = 0;
+    u_long CCNode_transform_off = 0;
+    u_long CCNode_position_off = 0;
+    u_long CCNode_parent_off = 0;
+    u_long CCNode_isTransformDirty_off = 0;
 
     // fun
     u_long isInGame_fun_off = 0;

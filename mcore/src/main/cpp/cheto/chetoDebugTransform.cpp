@@ -5,7 +5,7 @@
 #include "mystack.h"
 
 HOOK_DEF(void, nodeToParentTransform, Gl_type *Transform_out, u_long node_v, char** a3) {
-    if (*(unsigned char *) (node_v + cheto->mCGF->mCGD->_isTransformDirty_off)) {
+    if (*(unsigned char *) (node_v + cheto->mCGF->mCGD->CCNode_isTransformDirty_off)) {
         orig_nodeToParentTransform(Transform_out, node_v, a3);
     } else {
         cheto->mCGF->nodeToParentTransform(Transform_out, node_v);
@@ -33,7 +33,7 @@ HOOK_DEF(void, convertToWorldSpace, Gl_type *World_positon, u_long PlaygroundNod
 //    }
 }
 
-HOOK_DEF(void, ballPositionInPoints, Gl_type *World_positon, u_long table_v, char** a3, u_long ball) {
+HOOK_DEF(void, ballPositionInPoints, Gl_type *World_positon, char** a2, u_long table_v, char** a3, u_long ball) {
     cheto->mCGF->cc_ballPositionInPoints(World_positon, table_v, ball);
 }
 

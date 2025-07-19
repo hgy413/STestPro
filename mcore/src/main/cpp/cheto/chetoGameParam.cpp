@@ -175,7 +175,7 @@ u_long chetoGameParam::userInfo() {
 u_long chetoGameParam::stateManager() {
     u_long mainManager_v = mainManager();
     if (isValidPtr(mainManager_v)) {
-        safe_read(u_long, stateManager_v, mainManager_v, mCGD->stateManager_off)
+        safe_read(u_long, stateManager_v, mainManager_v, mCGD->MainManager_mStateManager_off)
         return stateManager_v;
     }
     return 0;
@@ -184,7 +184,7 @@ u_long chetoGameParam::stateManager() {
 u_long chetoGameParam::table() {
     u_long gameManager_v = gameManager();
     if (isValidPtr(gameManager_v)) {
-        safe_read(u_long, table_v, gameManager_v, mCGD->table_off)
+        safe_read(u_long, table_v, gameManager_v, mCGD->GameplayManager_table_off)
         return table_v;
     }
 
@@ -194,7 +194,7 @@ u_long chetoGameParam::table() {
 u_long chetoGameParam::soccerControls() {
     u_long gameManager_v = gameManager();
     if (isValidPtr(gameManager_v)) {
-        safe_read(u_long, soccerControls_v, gameManager_v, mCGD->soccerControls_off)
+        safe_read(u_long, soccerControls_v, gameManager_v, mCGD->GameplayManager_mSoccerControls_off)
         return soccerControls_v;
     }
     return 0;
@@ -226,7 +226,7 @@ bool chetoGameParam::isInGame(int menuStateId) {
 }
 
 bool chetoGameParam::isTableMode() {
-    safe_read(int, key, mCGD->sobase, mCGD->key_add_off)
+    safe_read(int, key, mCGD->sobase, mCGD->isTableMode_off)
     return key == 1; // key为1时，表示平板模式
 }
 

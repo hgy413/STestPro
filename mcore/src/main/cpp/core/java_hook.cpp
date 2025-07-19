@@ -32,7 +32,7 @@ jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLo
     }
     jstring ret = patchEnv.orig_nativeLoad(env, clazz, _file, classLoader, _ld);
 
-    const char *targetSoName = "libgame-SSM-GooglePlay-Gold-Release-Module-949.so";
+    const char *targetSoName = "libgame-SSM-GooglePlay-Gold-Release-Module-961.so";
     if (orig_path.c_str() != nullptr && strstr(orig_path.c_str(), targetSoName)) {
         void *handle = xdl_open(targetSoName, XDL_DEFAULT);
         RLOGE("new_nativeLoad: xdl_open handle: %p", handle);

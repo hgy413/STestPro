@@ -646,7 +646,7 @@ double chetoGameFunc::cc_time(u_long collision) {
     return 0;
 }
 
-u_long chetoGameFunc::cc_objectAtIndex(u_long a1, int index) {
+u_long chetoGameFunc::cc_objectAtIndex(u_long a1, u_long index) {
     if (isValidPtr(a1)) {
         safe_read(u_long, count, a1, sizeof(u_long));
         if (count > index) {// count

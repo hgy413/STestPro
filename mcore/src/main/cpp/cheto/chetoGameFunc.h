@@ -80,7 +80,7 @@ public:
 
     // 自实现
     double cc_time(u_long collision);
-    u_long cc_objectAtIndex(u_long a1, int index);
+    u_long cc_objectAtIndex(u_long a1, u_long index);
     bool cc_isMoving(u_long ball);
     bool cc_isMovingOrSpinning(u_long ball);
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);

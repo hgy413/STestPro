@@ -93,7 +93,7 @@ void chetoDebug::hookSys() {
                        (void **) &orig_getClassFunc);
     }
 
-//    mPVR->hook();
+    mPVR->hook();
 //    mAngle->hook();
 //    mAds->hook();
 //    mTransform->hook();

@@ -5,10 +5,13 @@
 #include "mystack.h"
 
 // 对应calc_oneloop
-HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool isSpin) {
+HOOK_DEF(bool, process_visualsRequired, u_long table, char** a2, double oneLoopTime, bool isSpin) {
     // 设置标志位，表示正在执行process_visualsRequired
     cheto->mDebug->mPVR->mIsInProcessVisualsRequired = true;
-    
+// 只能在balls_v不为空时才能getClassFunc
+//    u_long fun_addr = cheto->mCGF->getClassFunc(cheto->mCGF->balls(), cheto->mCGF->mCGD->sobase + 0x259B188);
+//    RLOGE("countByEnumeratingWithState_off:%p[%s]", fun_addr - cheto->mCGF->mCGD->sobase, (char *) (*(u_long *) (cheto->mCGF->mCGD->sobase + 0x259B188)));
+//
     u_long table_v = cheto->mCGF->table();
     //RLOGE("process_visualsRequired:table:%08x[%08x], oneLoopTime:%f, isSpin:%d", table, table_v, oneLoopTime, isSpin);
     // process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，
@@ -34,7 +37,7 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
 //        } while (count);
 //    }
 
-    bool ret = orig_process_visualsRequired(table, oneLoopTime, isSpin);
+    bool ret = orig_process_visualsRequired(table, a2, oneLoopTime, isSpin);
     //RLOGE("process_visualsRequired ret:%d", ret);
     
     // 清除标志位
@@ -46,7 +49,7 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, double oneLoopTime, bool i
 
 
 
-HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, u_long a2, u_long *result) {
+HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, char** a2, u_long *result) {
     //u_long ret = orig_countByEnumeratingWithState(a1, a2, a3);
     u_long ret = cheto->mCGF->countByEnumeratingWithState(a1, result);
 //    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
@@ -64,7 +67,7 @@ HOOK_DEF(double, time, u_long collision, char** a2) {
     return ret;
 }
 
-HOOK_DEF(u_long, objectAtIndex, u_long a1, u_long a2, int index) {
+HOOK_DEF(u_long, objectAtIndex, u_long a1, char** a2, u_long index) {
     //u_long ret = orig_objectAtIndex(a1, a2, index);
     u_long ret = cheto->mCGF->cc_objectAtIndex(a1, index);
 //    if (cheto->mDebug->mPVR->mIsInProcessVisualsRequired) {
@@ -108,14 +111,14 @@ u_long isMoving_off = 0;
 u_long isMovingOrSpinning_off = 0;
 
 void chetoDebugProcessVisualsRequired::hook() const {
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        process_visualsRequired_off = 0xF31FB8;
-        countByEnumeratingWithState_off = 0x11af0b4;
-        time_off = 0x950ee8;
-        objectAtIndex_off = 0x11ae518;
-        isMoving_off = 0x90a310;
-        isMovingOrSpinning_off = 0x90a340;
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
+        //36.4.1
+        process_visualsRequired_off = 0xf3ce48;
+        countByEnumeratingWithState_off = 0x11b6fe4;
+        time_off = 0x956948;
+        objectAtIndex_off = 0x11b6448;
+        isMoving_off = 0x90f470;
+        isMovingOrSpinning_off = 0x90f4a0;
     }
 
     // hook

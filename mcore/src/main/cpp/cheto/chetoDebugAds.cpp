@@ -54,11 +54,11 @@ u_long interstitials_off = 0;
 u_long isPayingCustomer_off = 0;
 u_long localSessionCount_off = 0;
 void chetoDebugAds::hook() const {
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        interstitials_off = 0xfcb9c8;
-        isPayingCustomer_off = 0xFA5414;
-        localSessionCount_off = 0xFA5C0C;
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
+        //36.4.1
+        interstitials_off = 0xfd7628;
+        isPayingCustomer_off = 0xfb083c;
+        localSessionCount_off = 0xFB1034;
     }
 
     // hook

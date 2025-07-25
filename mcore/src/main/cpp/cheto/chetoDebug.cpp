@@ -94,8 +94,8 @@ void chetoDebug::hookSys() {
     }
 
     mPVR->hook();
-//    mAngle->hook();
-//    mAds->hook();
+    mAngle->hook();
+    mAds->hook();
 //    mTransform->hook();
 //    mFirstCollision->hook();
 }

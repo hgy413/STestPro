@@ -170,18 +170,18 @@ u_long takeActualShot_angle_spin_playSound_off = 0;
 u_long calculateShot_power_angle_spin_off = 0;
 u_long calculateFinalPower_forBall_off = 0;
 void chetoDebugAngle::hook() const {
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        fixControlsAngle_off = 0xf2e400;
-        truncateValue_off = 0xD754C8;
-        getAngle_off = 0xe9a59c;
-        getPower_off = 0xe9a4d8;
-        hasEnoughPower_off = 0xe9aa10;
-        getControlsAngle_off = 0xa2730c;
-        getControlsPower_off = 0xa273a4;
-        takeActualShot_angle_spin_playSound_off = 0xf2f6dc;
-        calculateShot_power_angle_spin_off = 0xf2f5a0;
-        calculateFinalPower_forBall_off = 0xf2f4a8;
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
+        //36.4.1
+        fixControlsAngle_off = 0xf39290;
+        truncateValue_off = 0xD7DFC8;
+        getAngle_off = 0xea369c;
+        getPower_off = 0xea35d8;
+        hasEnoughPower_off = 0xea3b10;
+        getControlsAngle_off = 0xa2d27c;
+        getControlsPower_off = 0xa2d314;
+        takeActualShot_angle_spin_playSound_off = 0xf3a56c;
+        calculateShot_power_angle_spin_off = 0xf3a430;
+        calculateFinalPower_forBall_off = 0xf3a338;
     }
 
     // hook

@@ -50,6 +50,7 @@ void chetoGameFunc::setIsPayingCustomer(bool isPayingCustomer) {
     u_long userInfo_v = userInfo();
     safe_read(bool, cur_isPayingCustomer_v, userInfo_v, mCGD->UserInfo_mIsPayingCustomer_off);
     if (isValidPtr(userInfo_v) && cur_isPayingCustomer_v != isPayingCustomer) {
+        RLOGE("setIsPayingCustomer: %s", isPayingCustomer ? "true" : "false");
         *(bool *) (userInfo_v + mCGD->UserInfo_mIsPayingCustomer_off) = isPayingCustomer;
     }
 }

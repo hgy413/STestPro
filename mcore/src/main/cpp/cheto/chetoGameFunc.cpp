@@ -816,16 +816,16 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
 
     // 3. 获取 balls 的 count 和 objectAtIndex 的函数指针（提前缓存，提升效率）
     u_long (*balls_count_fun)(u_long balls_v, char** a2);
-    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x188CB4C);
+    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5714);
     u_long allBallCount = balls_count_fun(balls_v, nullptr); // 获取当前桌面所有球数量
 
     u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
-    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x188CE44);
+    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5A0C);
 
     // 4.1 获取 BallBallCollision 类型和 getBallBallCollision_ballB_time_force 方法
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
     u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall, u_long ball, double time, double ballV_deltaXY);
-    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x188CF74);
+    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x18B5B3C);
 
     // 4.2 获取 BallLineCollision 类型和 getBallLineCollision_angle_time_force_pointA_pointB 方法
     u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
@@ -835,14 +835,14 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
                                                                   double ballV_deltaXY,
                                                                   double pointStartX, double pointStartY,
                                                                   double pointEndX, double pointEndY);
-    *(u_long *) (&getBallLineCollision_angle_time_force_pointA_pointB) = getClassFunc(type_BallLineCollision, mCGD->sobase + 0x188CF7C);
+    *(u_long *) (&getBallLineCollision_angle_time_force_pointA_pointB) = getClassFunc(type_BallLineCollision, mCGD->sobase + 0x18B5B44);
 
     // 4.3 获取 BallPointCollision 类型和 getBallPointCollision_point_time_force 方法
     u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
     u_long (*getBallPointCollision_point_time_force)(u_long type_BallPointCollision, char **a2, u_long moveBall,
                                                      double pointX, double pointY,
                                                      double time, double ballV_deltaXY);
-    *(u_long *) (&getBallPointCollision_point_time_force) = getClassFunc(type_BallPointCollision, mCGD->sobase + 0x188CF84);
+    *(u_long *) (&getBallPointCollision_point_time_force) = getClassFunc(type_BallPointCollision, mCGD->sobase + 0x18B5B4C);
 
 
     u_long ret = 0;

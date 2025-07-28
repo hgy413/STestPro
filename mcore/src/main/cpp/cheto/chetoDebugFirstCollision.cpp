@@ -13,10 +13,10 @@ HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTim
     return ret;
 }
 
-HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long ball,double remainTime) {
-    //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, ball, remainTime);
-    u_long ret = cheto->mCGF->cc_findFirstCollisionBall_timeSliceFraction(table_v, ball, remainTime);
-   // u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, ball, remainTime);
+HOOK_DEF(u_long , findFirstCollisionBall_timeSliceFraction, u_long table_v, char** a2, u_long moveBall,double remainTime) {
+    //RLOGE("findFirstCollisionBall_timeSliceFraction:table_v:%08x, ball:%08x, remainTime:%f", table_v, moveBall, remainTime);
+    u_long ret = cheto->mCGF->cc_findFirstCollisionBall_timeSliceFraction(table_v, moveBall, remainTime);
+   // u_long ret = orig_findFirstCollisionBall_timeSliceFraction(table_v, a2, moveBall, remainTime);
     if (ret) {
         RLOGE("findFirstCollisionBall_timeSliceFraction:ret:%08x", ret);
     }
@@ -140,16 +140,16 @@ u_long getBallBallCollision_ballB_time_force_off = 0;
 u_long getBallLineCollision_angle_time_force_pointA_pointB_off = 0;
 u_long getBallPointCollision_point_time_force_off = 0;
 void chetoDebugFirstCollision::hook() const {
-    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-949.so")) {
-        //36.3.4
-        findFirstCollision_off = 0xF31484;
-        findFirstCollisionBall_timeSliceFraction_off = 0xF31000;
-        getTimeB2Ball_off = 0xD748A0;
-        getTimeB2Line_off = 0xD74998;
-        getTimeB2Point_off = 0xD74B18;
-        getBallBallCollision_ballB_time_force_off = 0x951138;
-        getBallLineCollision_angle_time_force_pointA_pointB_off = 0x9515B8;
-        getBallPointCollision_point_time_force_off = 0x9518A8;
+    if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
+        //36.4.1
+        findFirstCollision_off = 0xF3C314;
+        findFirstCollisionBall_timeSliceFraction_off = 0xF3BE90;
+        getTimeB2Ball_off = 0xD7D3A0;
+        getTimeB2Line_off = 0xD7D498;
+        getTimeB2Point_off = 0xD7D618;
+        getBallBallCollision_ballB_time_force_off = 0x956B98;
+        getBallLineCollision_angle_time_force_pointA_pointB_off = 0x957018;
+        getBallPointCollision_point_time_force_off = 0x957308;
     }
 
     // hook

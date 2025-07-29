@@ -34,7 +34,8 @@ HOOK_DEF(u_long,  interstitials, u_long adsMananger_v, char** a2) {
 
 HOOK_DEF(bool, isPayingCustomer, u_long userInfo_v, char** a2) {
     bool ret = orig_isPayingCustomer(userInfo_v, a2);
-    RLOGE("isPayingCustomer:userInfo_v:%08x, a2:%s, ret:%d", userInfo_v, *a2, ret);
+    u_long my_userInfo_v = cheto->mCGF->userInfo();
+    RLOGE("isPayingCustomer:userInfo_v:%08x[%08x], a2:%s, ret:%d", userInfo_v, my_userInfo_v, *a2, ret);
     return ret; // 返回true，表示所有用户都是付费用户，可以去掉广告
 }
 

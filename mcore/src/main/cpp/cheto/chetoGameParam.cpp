@@ -17,21 +17,19 @@ bool chetoGameParam::initParamGlobal() {
         mGameManager = gameManager();
         mMenuManager = menuManager();
         mAdsManager = adsManager();
-        mUserInfo = userInfo();
         mStateManager = stateManager();
         mIsTableMode = isTableMode(); // 是否是平板模式
         mIsPayingCustomer = isPayingCustomer(); // 是否是付费用户
 
         initJavaMethodId();
 
-        mIsInitGlobal = (mMainManager != 0 && mGameManager != 0 && mMenuManager != 0 && mStateManager != 0 && mUserInfo != 0);
+        mIsInitGlobal = (mMainManager != 0 && mGameManager != 0 && mMenuManager != 0 && mStateManager != 0);
         if (mIsInitGlobal) {
             RLOGE("initParamGlobal:\n"
                   "mMainManager:%p\n"
                   "mGameManager:%p\n"
                   "mMenuManager:%p\n"
                   "mAdsManager:%p\n"
-                  "mUserInfo:%p\n"
                   "mStateManager:%p\n"
                   "mIsTableMode:%d\n"
                   "mIsPayingCustomer:%d\n",
@@ -39,7 +37,6 @@ bool chetoGameParam::initParamGlobal() {
                   mGameManager,
                   mMenuManager,
                   mAdsManager,
-                  mUserInfo,
                   mStateManager,
                   mIsTableMode,
                   mIsPayingCustomer);
@@ -107,6 +104,19 @@ void chetoGameParam::initJavaMethodId() {
     // todo
 }
 
+u_long chetoGameParam::userInfo() {
+    // userInfo 会在启动后可能被改变，所以要每次都获取
+    if (!mCGD->mIsInit) {
+        return 0;
+    }
+
+    if (mCGD->userInfo_add_off) {
+        safe_read(u_long, userInfo_v, mCGD->sobase, mCGD->userInfo_add_off)
+        return userInfo_v;
+    }
+
+    return 0;
+}
 
 u_long chetoGameParam::mainManager() {
     if (!mCGD->mIsInit) {
@@ -154,19 +164,6 @@ u_long chetoGameParam::adsManager() {
     if (mCGD->adsManager_add_off) {
         safe_read(u_long, adsManager_v, mCGD->sobase, mCGD->adsManager_add_off)
         return adsManager_v;
-    }
-
-    return 0;
-}
-
-u_long chetoGameParam::userInfo() {
-    if (!mCGD->mIsInit) {
-        return 0;
-    }
-
-    if (mCGD->userInfo_add_off) {
-        safe_read(u_long, userInfo_v, mCGD->sobase, mCGD->userInfo_add_off)
-        return userInfo_v;
     }
 
     return 0;

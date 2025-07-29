@@ -15,12 +15,14 @@ public:
 
     void initJavaMethodId();
 
+public:
+    u_long userInfo();
+
 private:
     u_long mainManager();
     u_long gameManager();
     u_long menuManager();
     u_long adsManager();
-    u_long userInfo();
     u_long stateManager();
     u_long table();
     u_long soccerControls(); //它会在table真正开始时才会创建，吹哨子的时候
@@ -39,7 +41,6 @@ public:
     u_long mGameManager = 0;
     u_long mMenuManager = 0;
     u_long mAdsManager = 0;
-    u_long mUserInfo = 0; // 用户信息
     u_long mStateManager = 0;
     bool mIsPayingCustomer = false; // 记录起始是否是付费用户，因为我们去广告可能改变这个值
 

@@ -28,7 +28,7 @@ u_long chetoGameFunc::adsManager() {
 }
 
 u_long chetoGameFunc::userInfo() {
-    return mGP->mUserInfo;
+    return mGP->userInfo();
 }
 
 u_long chetoGameFunc::stateManager() {
@@ -647,6 +647,11 @@ double chetoGameFunc::cc_time(u_long collision) {
     return 0;
 }
 
+u_long chetoGameFunc::cc_count(u_long a1) {
+    safe_read(u_long, ret, a1, sizeof(u_long));
+    return ret;
+}
+
 u_long chetoGameFunc::cc_objectAtIndex(u_long a1, u_long index) {
     if (isValidPtr(a1)) {
         safe_read(u_long, count, a1, sizeof(u_long));
@@ -815,12 +820,14 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
     u_long balls_v = *(u_long*)(table_v + mCGD->Table_mBalls_off);
 
     // 3. 获取 balls 的 count 和 objectAtIndex 的函数指针（提前缓存，提升效率）
-    u_long (*balls_count_fun)(u_long balls_v, char** a2);
-    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5714);
-    u_long allBallCount = balls_count_fun(balls_v, nullptr); // 获取当前桌面所有球数量
+    // funOffset:count, (IDA)funAddr:0x11b6438
+//    u_long (*balls_count_fun)(u_long balls_v, char** a2);
+//    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5714);
+    u_long allBallCount = cc_count(balls_v); // 获取当前桌面所有球数量
 
-    u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
-    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5A0C);
+    // funOffset:objectAtIndex:, (IDA)funAddr:0x11b6448
+//    u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
+//    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5A0C);
 
     // 4.1 获取 BallBallCollision 类型和 getBallBallCollision_ballB_time_force 方法
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
@@ -853,7 +860,7 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
         u_long index = 0;
         do {
             // 获取第index个球的指针
-            u_long ball_v = balls_objectAtIndex_fun(balls_v, nullptr, index);
+            u_long ball_v = cc_objectAtIndex(balls_v, index);
             int ballState = *(int*)(ball_v + mCGD->Ball_state_off);
 
             // 只处理在桌上的球且不能是自己

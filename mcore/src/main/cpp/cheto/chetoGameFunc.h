@@ -80,6 +80,7 @@ public:
 
     // 自实现
     double cc_time(u_long collision);
+    u_long cc_count(u_long a1); // arm64是返回64位
     u_long cc_objectAtIndex(u_long a1, u_long index);
     bool cc_isMoving(u_long ball);
     bool cc_isMovingOrSpinning(u_long ball);

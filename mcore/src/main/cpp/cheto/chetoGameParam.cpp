@@ -19,7 +19,6 @@ bool chetoGameParam::initParamGlobal() {
         mAdsManager = adsManager();
         mStateManager = stateManager();
         mIsTableMode = isTableMode(); // 是否是平板模式
-        mIsPayingCustomer = isPayingCustomer(); // 是否是付费用户
         mIsInitGlobal = (mMainManager != 0 && mGameManager != 0 && mMenuManager != 0 && mStateManager != 0);
         if (mIsInitGlobal) {
             RLOGE("initParamGlobal:\n"
@@ -28,15 +27,13 @@ bool chetoGameParam::initParamGlobal() {
                   "mMenuManager:%p\n"
                   "mAdsManager:%p\n"
                   "mStateManager:%p\n"
-                  "mIsTableMode:%d\n"
-                  "mIsPayingCustomer:%d\n",
+                  "mIsTableMode:%d\n",
                   mMainManager,
                   mGameManager,
                   mMenuManager,
                   mAdsManager,
                   mStateManager,
-                  mIsTableMode,
-                  mIsPayingCustomer);
+                  mIsTableMode);
             initJavaMethodId();
         }
     }
@@ -110,6 +107,15 @@ u_long chetoGameParam::userInfo() {
 
     if (mCGD->userInfo_add_off) {
         safe_read(u_long, userInfo_v, mCGD->sobase, mCGD->userInfo_add_off)
+        if (isValidPtr(userInfo_v) && userInfo_v != mUserInfo) {
+            // 是否是付费用户
+            safe_readex(bool, mIsPayingCustomer, userInfo_v, mCGD->UserInfo_mIsPayingCustomer_off);
+            mUserInfo = userInfo_v; // 更新mUserInfo
+            RLOGE("userInfo_v:%p, mIsPayingCustomer:%d",
+                  userInfo_v,
+                  mIsPayingCustomer);
+        }
+
         return userInfo_v;
     }
 

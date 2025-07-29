@@ -42,7 +42,8 @@ public:
     u_long mMenuManager = 0;
     u_long mAdsManager = 0;
     u_long mStateManager = 0;
-    bool mIsPayingCustomer = false; // 记录起始是否是付费用户，因为我们去广告可能改变这个值
+    u_long mUserInfo = 0; // 用户信息，不要直接使用这个值，因为它可能改变，它用于和mIsPayingCustomer绑定，记录当前用户初始是不是付费用户
+    bool mIsPayingCustomer = false; // 记录起始是否是付费用户，因为我们去广告可能改变这个值, 它在mUserInfo更新时同步更新
 
 public:
     u_long mTable = 0;

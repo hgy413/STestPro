@@ -20,9 +20,6 @@ bool chetoGameParam::initParamGlobal() {
         mStateManager = stateManager();
         mIsTableMode = isTableMode(); // 是否是平板模式
         mIsPayingCustomer = isPayingCustomer(); // 是否是付费用户
-
-        initJavaMethodId();
-
         mIsInitGlobal = (mMainManager != 0 && mGameManager != 0 && mMenuManager != 0 && mStateManager != 0);
         if (mIsInitGlobal) {
             RLOGE("initParamGlobal:\n"
@@ -40,6 +37,7 @@ bool chetoGameParam::initParamGlobal() {
                   mStateManager,
                   mIsTableMode,
                   mIsPayingCustomer);
+            initJavaMethodId();
         }
     }
     return mIsInitGlobal;

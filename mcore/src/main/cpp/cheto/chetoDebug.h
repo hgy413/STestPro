@@ -6,6 +6,7 @@
 #include "chetoDebugAds.h"
 #include "chetoDebugTransform.h"
 #include "chetoDebugFirstCollision.h"
+#include "chetoDebugHandleCollision.h"
 
 class chetoCalc;
 class chetoDebug {
@@ -16,7 +17,7 @@ public:
     void hookSys();
 
 public:
-    bool mIsEnableDebug = false;                  // 总开关
+    bool mIsEnableDebug = true;                  // 总开关
     bool mIsInitHook = false;
 
     chetoDebugProcessVisualsRequired* mPVR;     // 处理process_visualsRequired这个函数内部的所有hook
@@ -24,6 +25,7 @@ public:
     chetoDebugAds* mAds;                        // 处理广告相关的hook
     chetoDebugTransform* mTransform;            // 处理坐标变换相关的hook
     chetoDebugFirstCollision* mFirstCollision; // 处理碰撞检测相关的hook
+    chetoDebugHandleCollision* mHandleCollision; // 处理HandleCollision相关的hook
     chetoCalc* mCALC;
 };
 

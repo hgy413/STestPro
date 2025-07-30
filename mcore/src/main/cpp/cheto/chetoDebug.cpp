@@ -10,6 +10,7 @@ chetoDebug::chetoDebug(chetoCalc *calc) {
     mAds = new chetoDebugAds(this);
     mTransform = new chetoDebugTransform(this);
     mFirstCollision = new chetoDebugFirstCollision(this);
+    mHandleCollision = new chetoDebugHandleCollision(this);
 }
 
 chetoDebug::~chetoDebug() {
@@ -18,11 +19,13 @@ chetoDebug::~chetoDebug() {
     delete mAds;
     delete mTransform;
     delete mFirstCollision;
+    delete mHandleCollision;
     mPVR = nullptr;
     mAngle = nullptr;
     mAds = nullptr;
     mTransform = nullptr;
     mFirstCollision = nullptr;
+    mHandleCollision = nullptr;
 }
 
 
@@ -98,4 +101,5 @@ void chetoDebug::hookSys() {
     mAds->hook();
 //    mTransform->hook();
     mFirstCollision->hook();
+    mHandleCollision->hook();
 }

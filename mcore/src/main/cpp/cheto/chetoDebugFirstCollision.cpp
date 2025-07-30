@@ -10,6 +10,9 @@ HOOK_DEF(u_long, findFirstCollision, u_long table_v, char**a2, double oneLoopTim
     //u_long ret = orig_findFirstCollision(table_v, a2, oneLoopTime);
     u_long ret = cheto->mCGF->cc_findFirstCollision(oneLoopTime);
     cheto->mDebug->mFirstCollision->mIsInFirstCollision = false;
+    if (ret) {
+        RLOGE("findFirstCollision:ret:%lx", ret);
+    }
     return ret;
 }
 

@@ -129,6 +129,14 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     CCNode_parent_off = 0x1fc;
     CCNode_isTransformDirty_off = 0x24c;
 
+    // Collision
+    /*
+data:016F3C2C EF 0E 78 00                                   DCD aMtime              ; "mTime"
+.data:016F3C30 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F3C34 08 00 00 00                                   DCD 8
+     * */
+    Collision_mTime_off = 0x8;
+
     // fun
     isInGame_fun_off = 0xAC68AC;
     getCurrentStateId_fun_off = 0x11A0884;

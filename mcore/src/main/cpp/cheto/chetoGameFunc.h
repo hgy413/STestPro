@@ -80,6 +80,7 @@ public:
 
     // 自实现
     double cc_time(u_long collision);
+    void cc_setTime(u_long collision, double time);
     u_long cc_count(u_long a1); // arm64是返回64位
     u_long cc_objectAtIndex(u_long a1, u_long index);
     bool cc_isMoving(u_long ball);
@@ -92,7 +93,9 @@ public:
     double cc_getTimeB2Point(u_long moveBall_v, double pointX, double pointY, double movingTime_v);
     u_long cc_findFirstCollision(double oneLoopTime);
     u_long cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime);
+    long long cc_get_monotonic_time_ns();
 
+    void cc_handleCollision(u_long table_v,  u_long collision);
 
 };
 

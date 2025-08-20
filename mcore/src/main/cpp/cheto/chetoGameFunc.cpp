@@ -640,11 +640,17 @@ OpenGL中Y轴通常向上为正
 // 自实现
 double chetoGameFunc::cc_time(u_long collision) {
     if (isValidPtr(collision)) {
-        double time_v = 0;
-        safe_readex(double, time_v, collision, 0x8);
+        safe_read(double, time_v, collision, mCGD->Collision_mTime_off);
         return time_v;
     }
     return 0;
+}
+
+void chetoGameFunc::cc_setTime(u_long collision, double time) {
+    if (isValidPtr(collision)) {
+        // 直接写入时间
+        *(double *)(collision + mCGD->Collision_mTime_off) = time;
+    }
 }
 
 u_long chetoGameFunc::cc_count(u_long a1) {
@@ -911,6 +917,7 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
             double timeB2Line = cc_getTimeB2Line(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, remainTime);
             if (timeB2Line < remainTime) {
                 remainTime = timeB2Line;
+                RLOGE("[ffcb]timeB2Line:%.15f", timeB2Line);
                 if (!hasCollision) {
                     // 只在首次碰撞发生时计算
                     ball_deltaXY = sqrt(velocitySquared);
@@ -927,6 +934,7 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
             double timeB2Point = cc_getTimeB2Point(moveBall_v, pointStartX, pointStartY, remainTime);
             if (timeB2Point < remainTime) {
                 remainTime = timeB2Point;
+                RLOGE("[ffcb]timeB2Point:%.15f", timeB2Point);
                 if (!hasCollision) {
                     // 只在首次碰撞发生时计算
                     ball_deltaXY = sqrt(velocitySquared);
@@ -942,4 +950,16 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
     }
 
     return ret;
+}
+
+long long chetoGameFunc::cc_get_monotonic_time_ns() {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    // Return total nanoseconds: tv_sec * 1e9 + tv_nsec
+    return static_cast<long long>(ts.tv_nsec) + 1000000000LL * ts.tv_sec;
+}
+
+void chetoGameFunc::cc_handleCollision(u_long table_v,  u_long collision) {
+
+
 }

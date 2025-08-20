@@ -1,4 +1,7 @@
-1.handleCollision的参数确认：
+1.handleCollision 的参数确认：
 E  findFirstCollision:ret:77b15318
 E  handleCollision:table_v:6019c5d8[6019c5d8],collision:77b15318
 所以可以确认，第一个参数是table，最后一个参数是findFirstCollision返回的 collision对象
+
+
+2123240

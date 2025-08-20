@@ -1043,3 +1043,39 @@
 .data:019B0271 00 00                                         DCW 0
 .data:019B0273 00                                            DCB    0
 .data:019B0274 B1 49 6E 00                                   DCD aCcnode             ; "CCNode"
+
+
+10. Collision 结构体， 搜 initWithTime:force: 查看它的引用，然后定位到 Collision：
+.data:016F3BCC 98 D3 74 00                                   DCD aSettimeForce       ; "setTime:force:"
+.data:016F3BD0 9B 06 80 00                                   DCD aV2404d8d16         ; "v24@0:4d8d16"
+.data:016F3BD4 DC 67 95 00                                   DCD setTime_force_
+.data:016F3BD8 49 F6 71 00                                   DCD aInitwithtimeFo     ; "initWithTime:force:"
+.data:016F3BDC 5E 65 7C 00                                   DCD a2404d8d16          ; "@24@0:4d8d16"
+.data:016F3BE0 F4 67 95 00                                   DCD initWithTime_force_
+.data:016F3BE4 F5 0E 78 00                                   DCD aTime_0             ; "time"
+.data:016F3BE8 9C 30 6C 00                                   DCD aD804               ; "d8@0:4"
+.data:016F3BEC 48 69 95 00                                   DCD time_956948
+.data:016F3BF0 A8 3D 6C 00                                   DCD aSettime            ; "setTime:"
+.data:016F3BF4 FA 93 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:016F3BF8 54 69 95 00                                   DCD setTime_
+.data:016F3BFC 49 FF 7D 00                                   DCD aForce_0            ; "force"
+.data:016F3C00 9C 30 6C 00                                   DCD aD804               ; "d8@0:4"
+.data:016F3C04 64 69 95 00                                   DCD force
+.data:016F3C08 B1 4F 7D 00                                   DCD aSetforce           ; "setForce:"
+.data:016F3C0C FA 93 75 00                                   DCD aV1604d8            ; "v16@0:4d8"
+.data:016F3C10 70 69 95 00                                   DCD setForce_
+.data:016F3C14 00 00 00 00                   dword_16F3C14   DCD 0                   ; DATA XREF: .data:016F3C60↓o
+.data:016F3C18 01 00 00 00                                   DCD 1
+.data:016F3C1C 2D F9 6C 00                                   DCD aGetcollisionFo     ; "getCollision:force:"
+.data:016F3C20 5E 65 7C 00                                   DCD a2404d8d16          ; "@24@0:4d8d16"
+.data:016F3C24 A4 68 95 00                                   DCD getCollision_force_
+.data:016F3C28 02 00 00 00                   dword_16F3C28   DCD 2                   ; DATA XREF: .data:016F3CA4↓o
+.data:016F3C2C EF 0E 78 00                                   DCD aMtime              ; "mTime"
+.data:016F3C30 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F3C34 08 00 00 00                                   DCD 8
+.data:016F3C38 8C 6D 7F 00                                   DCD aMforce             ; "mForce"
+.data:016F3C3C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F3C40 10 00 00 00                                   DCD 0x10
+.data:016F3C44 00 00 00 00                   dword_16F3C44   DCD 0                   ; DATA XREF: .data:off_16F3C8C↓o
+.data:016F3C48 00 00 00 00                                   DCD 0
+.data:016F3C4C B0 61 73 00                                   DCD aCollision          ; "Collision"

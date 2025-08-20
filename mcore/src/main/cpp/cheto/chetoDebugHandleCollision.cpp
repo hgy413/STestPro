@@ -5,8 +5,17 @@
 #include "mystack.h"
 
 HOOK_DEF(void, handleCollision, u_long table_v, char** a2, u_long collision) {
-    RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx", table_v, cheto->mCGF->table(), collision);
+    RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
     orig_handleCollision(table_v, a2, collision);
+}
+
+HOOK_DEF(void, setTime, u_long collision, char **a2, double time) {
+    double currentTime = cheto->mCGF->cc_time(collision);
+    double  my_time = currentTime + (double)(cheto->mCGF->cc_get_monotonic_time_ns() / 1000000);
+    if (!cheto->mCGF->isEqual(my_time, time)) {
+        RLOGE("setTime:collision:%lx, time:%.15f, my_time:%.15f", collision, time, my_time);
+    }
+   cheto->mCGF->cc_setTime(collision, time);
 }
 
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
@@ -16,11 +25,13 @@ chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
 }
 
 u_long handleCollision_off = 0;
+u_long  setTime_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
         //36.4.1
         handleCollision_off = 0xF3C530;
+        setTime_off = 0x956954;
     }
 
     // hook
@@ -29,6 +40,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + handleCollision_off),
                                   (void *) new_handleCollision,
                                   (void **) &orig_handleCollision);
+    }
+
+    if (setTime_off) {
+        shadowhook_hook_func_addr((void *) (sobase + setTime_off),
+                                  (void *) new_setTime,
+                                  (void **) &orig_setTime);
     }
 }
 

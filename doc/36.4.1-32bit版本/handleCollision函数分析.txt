@@ -2,3 +2,15 @@
 E  findFirstCollision:ret:77b15318
 E  handleCollision:table_v:6019c5d8[6019c5d8],collision:77b15318
 所以可以确认，第一个参数是table，最后一个参数是findFirstCollision返回的 collision对象
+
+从伪代码：
+if ( v28 )
+{
+	v22 = getClassFunc(table, of_handleCollision_);
+	((void (__fastcall *)(u_long, char **, u_long))v22)(table, of_handleCollision_, v28);
+}
+可以确认 collision对象不为空
+而且可以确认 collision记录的时间就是 cc_findFirstCollisionBall_timeSliceFraction 拿到的最小时间
+
+2.我感觉collision setTime没什么用，试试不设置它，看能不能正常工作
+确认直接屏蔽 setTime 也能正常工作，

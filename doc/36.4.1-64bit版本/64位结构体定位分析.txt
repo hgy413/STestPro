@@ -1059,3 +1059,41 @@
 .data:000000000278D0DD                 DCW 0
 .data:000000000278D0DF                 DCB    0
 .data:000000000278D0E0                 DCQ aCcnode             ; "CCNode"
+
+
+10. Collision 结构体， 搜 initWithTime:force: 查看它的引用，然后定位到 Collision：
+.data:000000000221BFB0                 DCQ aSettimeForce       ; "setTime:force:"
+.data:000000000221BFB8                 DCQ aV3208d16d24        ; "v32@0:8d16d24"
+.data:000000000221BFC0                 DCQ setTime_force_
+.data:000000000221BFC8                 DCQ aInitwithtimeFo     ; "initWithTime:force:"
+.data:000000000221BFD0                 DCQ a3208d16d24         ; "@32@0:8d16d24"
+.data:000000000221BFD8                 DCQ initWithTime_force_
+.data:000000000221BFE0                 DCQ aTime_0             ; "time"
+.data:000000000221BFE8                 DCQ aD1608              ; "d16@0:8"
+.data:000000000221BFF0                 DCQ time_1510e28
+.data:000000000221BFF8                 DCQ aSettime            ; "setTime:"
+.data:000000000221C000                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:000000000221C008                 DCQ setTime_
+.data:000000000221C010                 DCQ aForce              ; "force"
+.data:000000000221C018                 DCQ aD1608              ; "d16@0:8"
+.data:000000000221C020                 DCQ force
+.data:000000000221C028                 DCQ aSetforce           ; "setForce:"
+.data:000000000221C030                 DCQ aV2408d16           ; "v24@0:8d16"
+.data:000000000221C038                 DCQ setForce_
+.data:000000000221C040 qword_221C040   DCQ 0                   ; DATA XREF: .data:000000000221C0D8↓o
+.data:000000000221C048                 DCQ 1
+.data:000000000221C050                 DCQ aGetcollisionFo     ; "getCollision:force:"
+.data:000000000221C058                 DCQ a3208d16d24         ; "@32@0:8d16d24"
+.data:000000000221C060                 DCQ getCollision_force_
+.data:000000000221C068 qword_221C068   DCQ 2                   ; DATA XREF: .data:000000000221C160↓o
+.data:000000000221C070                 DCQ aMtime              ; "mTime"
+.data:000000000221C078                 DCQ aD_12               ; "d"
+.data:000000000221C080                 DCQ 8
+.data:000000000221C088                 DCQ aMforce             ; "mForce"
+.data:000000000221C090                 DCQ aD_12               ; "d"
+.data:000000000221C098                 DCQ 0x10
+.data:000000000221C0A0 qword_221C0A0   DCQ 0                   ; DATA XREF: .data:off_221C130↓o
+.data:000000000221C0A8                 DCQ 0
+.data:000000000221C0B0                 DCQ aCollision          ; "Collision"
+
+

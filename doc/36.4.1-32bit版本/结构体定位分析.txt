@@ -1118,3 +1118,67 @@
 .data:016F3DC8 00 00 00 00                   dword_16F3DC8   DCD 0                   ; DATA XREF: .data:off_16F3E10↓o
 .data:016F3DCC 00 00 00 00                                   DCD 0
 .data:016F3DD0 D5 C9 68 00                                   DCD aBallballcollis     ; "BallBallCollision"
+
+
+12. SoccerTableSettings 结构体, 搜 mEdgeRestitutionFactor 查看它的引用，然后定位到：
+.data:0188DD28 FE A5 75 00                                   DCD aFieldid_1          ; "_fieldId"
+.data:0188DD2C 4F F0 6C 00                                   DCD aI_1                ; "i"
+.data:0188DD30 04 00 00 00                                   DCD 4
+.data:0188DD34 7E 67 77 00                                   DCD aMfrictionfacto     ; "mFrictionFactor"
+.data:0188DD38 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD3C 08 00 00 00                                   DCD 8
+.data:0188DD40 2E 7C 80 00                                   DCD aMedgerestituti     ; "mEdgeRestitutionFactor"
+.data:0188DD44 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD48 10 00 00 00                                   DCD 0x10
+.data:0188DD4C 76 B0 7F 00                                   DCD aMwidth             ; "mWidth"
+.data:0188DD50 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD54 18 00 00 00                                   DCD 0x18
+.data:0188DD58 D7 5C 78 00                                   DCD aMheight            ; "mHeight"
+.data:0188DD5C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD60 20 00 00 00                                   DCD 0x20
+.data:0188DD64 55 DB 79 00                                   DCD aMscorewidth        ; "mScoreWidth"
+.data:0188DD68 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD6C 28 00 00 00                                   DCD 0x28
+.data:0188DD70 7D C2 7A 00                                   DCD aMscoreheight       ; "mScoreHeight"
+.data:0188DD74 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD78 30 00 00 00                                   DCD 0x30
+.data:0188DD7C 1D 96 73 00                                   DCD aMscoreline         ; "mScoreLine"
+.data:0188DD80 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD84 38 00 00 00                                   DCD 0x38
+.data:0188DD88 B6 8A 7D 00                                   DCD aMcornerradius      ; "mCornerRadius"
+.data:0188DD8C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD90 40 00 00 00                                   DCD 0x40
+.data:0188DD94 C4 8A 7D 00                                   DCD aMvisualoffsety     ; "mVisualOffsetY"
+.data:0188DD98 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD9C 48 00 00 00                                   DCD 0x48
+.data:0188DDA0 95 59 74 00                                   DCD aLeftpanel1         ; "_leftPanel1"
+.data:0188DDA4 FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDA8 50 00 00 00                                   DCD 0x50
+.data:0188DDAC AC D8 72 00                                   DCD aLeftpanel2         ; "_leftPanel2"
+.data:0188DDB0 FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDB4 54 00 00 00                                   DCD 0x54
+.data:0188DDB8 D3 8A 7D 00                                   DCD aRightpanel1        ; "_rightPanel1"
+.data:0188DDBC FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDC0 58 00 00 00                                   DCD 0x58
+.data:0188DDC4 20 8D 6C 00                                   DCD aRightpanel2        ; "_rightPanel2"
+.data:0188DDC8 FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDCC 5C 00 00 00                                   DCD 0x5C
+.data:0188DDD0 A1 59 74 00                                   DCD aCenterpanel1       ; "_centerPanel1"
+.data:0188DDD4 FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDD8 60 00 00 00                                   DCD 0x60
+.data:0188DDDC 89 C9 6B 00                                   DCD aCenterpanel2       ; "_centerPanel2"
+.data:0188DDE0 FC 0D 6A 00                                   DCD aBillboardsprit     ; "@\"BillboardSprite\""
+.data:0188DDE4 64 00 00 00                                   DCD 0x64
+.data:0188DDE8 C1 EC 75 00                                   DCD aForcedcentralb     ; "_forcedCentralBanner"
+.data:0188DDEC 75 ED 7D 00                                   DCD aNsstring_0         ; "@\"NSString\""
+.data:0188DDF0 68 00 00 00                                   DCD 0x68
+.data:0188DDF4 81 1B 6B 00                                   DCD aPlayergoalcele     ; "_playerGoalCelebrationId"
+.data:0188DDF8 97 AF 76 00                                   DCD aOptionalIntTUn     ; "{Optional<int>=\"_t\"{unique_ptr<int, s"...
+.data:0188DDFC 6C 00 00 00                                   DCD 0x6C
+.data:0188DE00 B2 0D 70 00                                   DCD aOpponentgoalce     ; "_opponentGoalCelebrationId"
+.data:0188DE04 97 AF 76 00                                   DCD aOptionalIntTUn     ; "{Optional<int>=\"_t\"{unique_ptr<int, s"...
+.data:0188DE08 70 00 00 00                                   DCD 0x70
+.data:0188DE0C 00 00 00 00                   dword_188DE0C   DCD 0                   ; DATA XREF: .data:off_188DE60↓o
+.data:0188DE10 00 00 00 00                                   DCD 0
+.data:0188DE14 47 4B 6E 00                                   DCD aSoccertableset     ; "SoccerTableSettings"
+

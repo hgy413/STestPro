@@ -70,6 +70,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
 .data:018B53A4 2C 5C 7A 00                                   DCD aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
 .data:018B53A8 88 02 00 00                                   DCD 0x288
      * */
+    Table_mTableSettings_off = 0x284;
     Table_mTeam1_off = 0x288;
     Table_mTeam2_off = 0x28C;
     Table_mPlaygroundNode_off = 0x294;
@@ -137,6 +138,9 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:016F3C34 08 00 00 00                                   DCD 8
      * */
     Collision_mTime_off = 0x8;
+
+    //SoccerTableSettings
+    SoccerTableSettings_mEdgeRestitutionFactor_off = 0x10; // 边缘反弹系数
 
     // fun
     isInGame_fun_off = 0xAC68AC;

@@ -28,8 +28,18 @@ HOOK_DEF(void , adjustSpinZWithAngle, u_long ball_v, double angle) {
 
 HOOK_DEF(void, updateVelocity_ballA_ballB, u_long ballA, u_long ballB_) {
     // 这里不需要打印
-    RLOGE("updateVelocity_ballA_ballB:ballA:%lx, ballB:%lx", ballA, ballB_);
+   // RLOGE("updateVelocity_ballA_ballB:ballA:%lx, ballB:%lx", ballA, ballB_);
     cheto->mCGF->cc_updateVelocity_ballA_ballB(ballA, ballB_);
+}
+
+HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2) {
+    // 这里不需要打印
+    double factor = orig_edgeRestitutionFactor(soccerTableSettings_v, a2);
+    double my_factor = cheto->mCGF->edgeRestitutionFactor();
+    if (!cheto->mCGF->isEqual(my_factor, factor)) {
+        RLOGE("edgeRestitutionFactor:soccerTableSettings_v:%lx, factor:%.15f, my_factor:%.15f", soccerTableSettings_v, factor, my_factor);
+    }
+    return factor;
 }
 
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
@@ -42,6 +52,7 @@ u_long handleCollision_off = 0;
 u_long  setTime_off = 0;
 u_long adjustSpinZWithAngle_off = 0;
 u_long updateVelocity_ballA_ballB_off = 0;
+u_long edgeRestitutionFactor_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -50,6 +61,7 @@ void chetoDebugHandleCollision::hook() const {
         setTime_off = 0x956954;
         adjustSpinZWithAngle_off = 0xD7DA78;
         updateVelocity_ballA_ballB_off = 0xD7D710;
+        edgeRestitutionFactor_off = 0xed599c;
     }
 
     // hook
@@ -76,6 +88,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + updateVelocity_ballA_ballB_off),
                                   (void *) new_updateVelocity_ballA_ballB,
                                   (void **) &orig_updateVelocity_ballA_ballB);
+    }
+
+    if (edgeRestitutionFactor_off) {
+        shadowhook_hook_func_addr((void *) (sobase + edgeRestitutionFactor_off),
+                                  (void *) new_edgeRestitutionFactor,
+                                  (void **) &orig_edgeRestitutionFactor);
     }
 }
 

@@ -34,6 +34,10 @@ public:
     u_long tableShape(); //vector<MCNumberPoint>
     int getTeamType(u_long ball); // 获取球的队伍类型
 
+    //SoccerTableSettings
+    u_long soccerTableSettings();
+    double  edgeRestitutionFactor();
+
     // ball
     double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
     double getTimeB2Line_my(chetoBkBallPtr moveBall_v,

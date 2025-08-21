@@ -42,6 +42,7 @@ public:
 
     // Table
     // 方案一, carrom旧方案
+    u_long Table_mTableSettings_off = 0;
     u_long Table_mTeam1_off = 0;
     u_long Table_mTeam2_off = 0;
     u_long Table_mPlaygroundNode_off = 0;
@@ -82,6 +83,9 @@ public:
 
     //collision
     u_long Collision_mTime_off = 0;
+
+    //SoccerTableSettings
+    u_long SoccerTableSettings_mEdgeRestitutionFactor_off = 0;
 
     // fun
     u_long isInGame_fun_off = 0;

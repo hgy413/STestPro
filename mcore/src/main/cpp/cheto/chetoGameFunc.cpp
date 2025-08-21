@@ -132,6 +132,24 @@ int chetoGameFunc::getTeamType(u_long ball) {
     }
 }
 
+u_long chetoGameFunc::soccerTableSettings() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, soccerTableSettings_v, table_v, mCGD->Table_mTableSettings_off)
+        return soccerTableSettings_v;
+    }
+    return 0;
+}
+
+double  chetoGameFunc::edgeRestitutionFactor() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, edgeRestitutionFactor_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off)
+        return edgeRestitutionFactor_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
 // 直接copy carrom的逻辑改写
 double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
     double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];

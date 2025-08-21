@@ -1096,4 +1096,104 @@
 .data:000000000221C0A8                 DCQ 0
 .data:000000000221C0B0                 DCQ aCollision          ; "Collision"
 
+11. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
+.data:000000000221C298                 DCQ aSetballaBallbT     ; "setBallA:ballB:time:force:"
+.data:000000000221C2A0                 DCQ aV48081624d32d4     ; "v48@0:8@16@24d32d40"
+.data:000000000221C2A8                 DCQ setBallA_ballB_time_force_
+.data:000000000221C2B0                 DCQ aInitwithballaB     ; "initWithBallA:ballB:time:force:"
+.data:000000000221C2B8                 DCQ a48081624d32d40     ; "@48@0:8@16@24d32d40"
+.data:000000000221C2C0                 DCQ initWithBallA_ballB_time_force_
+.data:000000000221C2C8                 DCQ aBallcollided       ; "ballCollided:"
+.data:000000000221C2D0                 DCQ aC240816            ; "c24@0:8@16"
+.data:000000000221C2D8                 DCQ ballCollided_
+.data:000000000221C2E0                 DCQ aBalla              ; "ballA"
+.data:000000000221C2E8                 DCQ a1608_2             ; "@16@0:8"
+.data:000000000221C2F0                 DCQ ballA
+.data:000000000221C2F8                 DCQ aBallb              ; "ballB"
+.data:000000000221C300                 DCQ a1608_2             ; "@16@0:8"
+.data:000000000221C308                 DCQ ballB
+.data:000000000221C310                 DCQ aInitialmomentu     ; "initialMomentum"
+.data:000000000221C318                 DCQ aD1608              ; "d16@0:8"
+.data:000000000221C320                 DCQ initialMomentum
+.data:000000000221C328 qword_221C328   DCQ 0                   ; DATA XREF: .data:000000000221C3D8↓o
+.data:000000000221C330                 DCQ 1
+.data:000000000221C338                 DCQ aGetballballcol     ; "getBallBallCollision:ballB:time:force:"
+.data:000000000221C340                 DCQ a48081624d32d40     ; "@48@0:8@16@24d32d40"
+.data:000000000221C348                 DCQ getBallBallCollision_ballB_time_force_
+.data:000000000221C350 qword_221C350   DCQ 3                   ; DATA XREF: .data:000000000221C460↓o
+.data:000000000221C358                 DCQ aMballa             ; "mBallA"
+.data:000000000221C360                 DCQ aBall               ; "@\"Ball\""
+.data:000000000221C368                 DCQ 0x18
+.data:000000000221C370                 DCQ aMballb             ; "mBallB"
+.data:000000000221C378                 DCQ aBall               ; "@\"Ball\""
+.data:000000000221C380                 DCQ 0x20
+.data:000000000221C388                 DCQ aMinitialmoment     ; "mInitialMomentum"
+.data:000000000221C390                 DCQ aD_12               ; "d"
+.data:000000000221C398                 DCQ 0x28
+.data:000000000221C3A0 qword_221C3A0   DCQ 0                   ; DATA XREF: .data:off_221C430↓o
+.data:000000000221C3A8                 DCQ 0
+.data:000000000221C3B0                 DCQ aBallballcollis     ; "BallBallCollision"
 
+
+
+12. SoccerTableSettings 结构体, 搜 mEdgeRestitutionFactor 查看它的引用，然后定位到：
+.data:000000000254BB78                 DCQ aFieldid_1          ; "_fieldId"
+.data:000000000254BB80                 DCQ aI_1                ; "i"
+.data:000000000254BB88                 DCQ 8
+.data:000000000254BB90                 DCQ aMfrictionfacto     ; "mFrictionFactor"
+.data:000000000254BB98                 DCQ aD_12               ; "d"
+.data:000000000254BBA0                 DCQ 0x10
+.data:000000000254BBA8                 DCQ aMedgerestituti     ; "mEdgeRestitutionFactor"
+.data:000000000254BBB0                 DCQ aD_12               ; "d"
+.data:000000000254BBB8                 DCQ 0x18
+.data:000000000254BBC0                 DCQ aMwidth             ; "mWidth"
+.data:000000000254BBC8                 DCQ aD_12               ; "d"
+.data:000000000254BBD0                 DCQ 0x20
+.data:000000000254BBD8                 DCQ aMheight            ; "mHeight"
+.data:000000000254BBE0                 DCQ aD_12               ; "d"
+.data:000000000254BBE8                 DCQ 0x28
+.data:000000000254BBF0                 DCQ aMscorewidth        ; "mScoreWidth"
+.data:000000000254BBF8                 DCQ aD_12               ; "d"
+.data:000000000254BC00                 DCQ 0x30
+.data:000000000254BC08                 DCQ aMscoreheight       ; "mScoreHeight"
+.data:000000000254BC10                 DCQ aD_12               ; "d"
+.data:000000000254BC18                 DCQ 0x38
+.data:000000000254BC20                 DCQ aMscoreline         ; "mScoreLine"
+.data:000000000254BC28                 DCQ aD_12               ; "d"
+.data:000000000254BC30                 DCQ 0x40
+.data:000000000254BC38                 DCQ aMcornerradius      ; "mCornerRadius"
+.data:000000000254BC40                 DCQ aD_12               ; "d"
+.data:000000000254BC48                 DCQ 0x48
+.data:000000000254BC50                 DCQ aMvisualoffsety     ; "mVisualOffsetY"
+.data:000000000254BC58                 DCQ aD_12               ; "d"
+.data:000000000254BC60                 DCQ 0x50
+.data:000000000254BC68                 DCQ aLeftpanel1         ; "_leftPanel1"
+.data:000000000254BC70                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BC78                 DCQ 0x58
+.data:000000000254BC80                 DCQ aLeftpanel2         ; "_leftPanel2"
+.data:000000000254BC88                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BC90                 DCQ 0x60
+.data:000000000254BC98                 DCQ aRightpanel1        ; "_rightPanel1"
+.data:000000000254BCA0                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BCA8                 DCQ 0x68
+.data:000000000254BCB0                 DCQ aRightpanel2        ; "_rightPanel2"
+.data:000000000254BCB8                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BCC0                 DCQ 0x70
+.data:000000000254BCC8                 DCQ aCenterpanel1       ; "_centerPanel1"
+.data:000000000254BCD0                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BCD8                 DCQ 0x78
+.data:000000000254BCE0                 DCQ aCenterpanel2       ; "_centerPanel2"
+.data:000000000254BCE8                 DCQ aBillboardsprit     ; "@\"BillboardSprite\""
+.data:000000000254BCF0                 DCQ 0x80
+.data:000000000254BCF8                 DCQ aForcedcentralb     ; "_forcedCentralBanner"
+.data:000000000254BD00                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:000000000254BD08                 DCQ 0x88
+.data:000000000254BD10                 DCQ aPlayergoalcele     ; "_playerGoalCelebrationId"
+.data:000000000254BD18                 DCQ aOptionalIntTUn     ; "{Optional<int>=\"_t\"{unique_ptr<int, s"...
+.data:000000000254BD20                 DCQ 0x90
+.data:000000000254BD28                 DCQ aOpponentgoalce     ; "_opponentGoalCelebrationId"
+.data:000000000254BD30                 DCQ aOptionalIntTUn     ; "{Optional<int>=\"_t\"{unique_ptr<int, s"...
+.data:000000000254BD38                 DCQ 0x98
+.data:000000000254BD40 qword_254BD40   DCQ 0                   ; DATA XREF: .data:off_254BDE8↓o
+.data:000000000254BD48                 DCQ 0
+.data:000000000254BD50                 DCQ aSoccertableset     ; "SoccerTableSettings"

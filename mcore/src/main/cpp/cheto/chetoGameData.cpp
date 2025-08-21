@@ -140,6 +140,11 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
     Collision_mTime_off = 0x8;
 
     //SoccerTableSettings
+    /*
+.data:0188DD40 2E 7C 80 00                                   DCD aMedgerestituti     ; "mEdgeRestitutionFactor"
+.data:0188DD44 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188DD48 10 00 00 00                                   DCD 0x10
+* */
     SoccerTableSettings_mEdgeRestitutionFactor_off = 0x10; // 边缘反弹系数
 
     // fun

@@ -1080,6 +1080,58 @@ void chetoGameFunc::cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB) {
         *(double *)(ballB + mCGD->Ball_velocity_off + 8) = newVelBY;
 }
 
+void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor) {
+    //参考 36.4.1 arm64的代码
+    double cosAngle = cos(angle);  // v5
+    double sinAngle = sin(angle);  // v6
+    double negSinAngle = -sinAngle;  // v7
+    double velocityX = *(double *)(ball + mCGD->Ball_velocity_off);  // v8
+    double velocityY = *(double *)(ball + mCGD->Ball_velocity_off + 8);  // v9
+    double spinZ = *(double *)(ball + mCGD->Ball_spin_off + 0x10);  // v11
+    double radius = *(double *)(ball + mCGD->Ball_radius_off);  // v10
+    u_long settings = *(u_long *)(ball + mCGD->Ball_settings_off);  // v12
+    double projNormal = velocityY * negSinAngle + cosAngle * velocityX;  // v13
+    double projTangential = cosAngle * velocityY + sinAngle * velocityX;  // v14
+    double negProjTangential = -projTangential;  // v15
+    double adjustedProjNormal = projNormal - spinZ * radius;  // v16
+    double negAdjustedProjNormal = -(projNormal + -spinZ * radius);  // v17
+    double frictionFactor = projTangential * -0.54 / radius;  // v18
+    if (adjustedProjNormal >= 0.0) {
+        negAdjustedProjNormal = projNormal - spinZ * radius;
+    }
+    double signAdjusted = (adjustedProjNormal <= 0.0) ? -1.0 : 1.0;  // v19
+    double negSign = -signAdjusted;  // v20
+    double projTangentialAbs = (projTangential < 0.0) ? -projTangential : projTangential;  // v21 = abs(v14) * 0.4, 但先计算abs
+    double frictionAmount = projTangentialAbs * 0.4;  // v21 = abs(v14) * 0.4
+    double twistAmount = negAdjustedProjNormal / 2.5;  // v22 = abs(v16) / 2.5
+    if (twistAmount >= frictionAmount) {
+        twistAmount = frictionAmount;  // 修正：min(twistAmount, frictionAmount)
+    }
+    double adjustValue = twistAmount * negSign;  // v23
+    double spinX = *(double *)(ball + mCGD->Ball_spin_off);  // v25
+    double spinY = *(double *)(ball + mCGD->Ball_spin_off + 8);  // v24
+    double newSpinX = spinY * negSinAngle + cosAngle * spinX;  // v26
+    double newSpinY = cosAngle * spinY + sinAngle * spinX;  // v27
+    double finalSpinX = newSpinX + frictionFactor;  // v28
+    double finalSpinY = projNormal + adjustValue / 2.5;  // v29
+    double ballRestitution;  // v31
+    if (settings) {
+        double tempNewSpinX = newSpinX + frictionFactor;  // v33
+        double tempSpinZOld = *(double *)(ball + mCGD->Ball_spin_off + 0x10);  // v34
+        ballRestitution = restitution(settings);  // v31 = restitution(baseSoccerBallSettings_v)
+        finalSpinX = tempNewSpinX;
+        spinZ = tempSpinZOld;
+    } else {
+        ballRestitution = 0.0;
+    }
+    double bounciness = ballRestitution * negProjTangential * edgeRestitutionFactor;  // v32
+    *(double *)(ball + mCGD->Ball_spin_off) = sinAngle * newSpinY + cosAngle * finalSpinX;  // v6 * v27 + v5 * v28
+    *(double *)(ball + mCGD->Ball_spin_off + 8) = cosAngle * newSpinY + negSinAngle * finalSpinX;  // v5 * v27 + v7 * v28
+    *(double *)(ball + mCGD->Ball_velocity_off) = sinAngle * bounciness + cosAngle * finalSpinY;  // v6 * v32 + v5 * v29
+    *(double *)(ball + mCGD->Ball_velocity_off + 8) = cosAngle * bounciness + negSinAngle * finalSpinY;  // v5 * v32 + v7 * v29
+    *(double *)(ball + mCGD->Ball_spin_off + 0x10) = spinZ + adjustValue * -2.5 / radius;  // v11 + v23 * -2.5 / v10
+}
+
 void chetoGameFunc::cc_handleCollision(u_long table_v,  u_long collision) {
 
 

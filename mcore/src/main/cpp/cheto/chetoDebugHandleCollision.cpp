@@ -32,6 +32,12 @@ HOOK_DEF(void, updateVelocity_ballA_ballB, u_long ballA, u_long ballB_) {
     cheto->mCGF->cc_updateVelocity_ballA_ballB(ballA, ballB_);
 }
 
+HOOK_DEF(void, updateVelocitySpin_BallLine, u_long ballA, double angle, double edgeRestitutionFactor) {
+    // 这里不需要打印
+    //RLOGE("updateVelocitySpin_BallLine:ballA:%lx, angle:%.15f, edgeRestitutionFactor:%.15f", ballA, angle, edgeRestitutionFactor);
+    cheto->mCGF->cc_updateVelocitySpin_BallLine(ballA, angle, edgeRestitutionFactor);
+}
+
 HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2) {
     // 这里不需要打印
     double factor = orig_edgeRestitutionFactor(soccerTableSettings_v, a2);
@@ -54,6 +60,7 @@ HOOK_DEF(double, restitution, u_long baseSoccerBallSettings_v, char* a2) {
     return factor;
 }
 
+
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -66,6 +73,7 @@ u_long adjustSpinZWithAngle_off = 0;
 u_long updateVelocity_ballA_ballB_off = 0;
 u_long edgeRestitutionFactor_off = 0;
 u_long restitution_off = 0;
+u_long updateVelocitySpin_BallLine_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -76,6 +84,7 @@ void chetoDebugHandleCollision::hook() const {
         updateVelocity_ballA_ballB_off = 0xD7D710;
         edgeRestitutionFactor_off = 0xed599c;
         restitution_off = 0xed0e98;
+        updateVelocitySpin_BallLine_off = 0xD7DB50;
     }
 
     // hook
@@ -102,6 +111,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + updateVelocity_ballA_ballB_off),
                                   (void *) new_updateVelocity_ballA_ballB,
                                   (void **) &orig_updateVelocity_ballA_ballB);
+    }
+
+    if (updateVelocitySpin_BallLine_off) {
+        shadowhook_hook_func_addr((void *) (sobase + updateVelocitySpin_BallLine_off),
+                                  (void *) new_updateVelocitySpin_BallLine,
+                                  (void **) &orig_updateVelocitySpin_BallLine);
     }
 
     if (edgeRestitutionFactor_off) {

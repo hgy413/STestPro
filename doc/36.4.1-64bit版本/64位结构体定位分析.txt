@@ -1197,3 +1197,24 @@
 .data:000000000254BD40 qword_254BD40   DCQ 0                   ; DATA XREF: .data:off_254BDE8↓o
 .data:000000000254BD48                 DCQ 0
 .data:000000000254BD50                 DCQ aSoccertableset     ; "SoccerTableSettings"
+
+
+13. BaseSoccerBallSettings 结构体, 搜 mRestitution 查看它的引用，然后定位到：
+.data:0000000002543370                 DCQ aMradius            ; "mRadius"
+.data:0000000002543378                 DCQ aD_12               ; "d"
+.data:0000000002543380                 DCQ 8
+.data:0000000002543388                 DCQ aMmass              ; "mMass"
+.data:0000000002543390                 DCQ aD_12               ; "d"
+.data:0000000002543398                 DCQ 0x10
+.data:00000000025433A0                 DCQ aMfriction          ; "mFriction"
+.data:00000000025433A8                 DCQ aD_12               ; "d"
+.data:00000000025433B0                 DCQ 0x18
+.data:00000000025433B8                 DCQ aMrestitution       ; "mRestitution"
+.data:00000000025433C0                 DCQ aD_12               ; "d"
+.data:00000000025433C8                 DCQ 0x20
+.data:00000000025433D0                 DCQ aMvisualballset     ; "mVisualBallSettings"
+.data:00000000025433D8                 DCQ aNsobjectVisual     ; "@\"NSObject<VisualBallSettingsProtocol>"...
+.data:00000000025433E0                 DCQ 0x28
+.data:00000000025433E8 qword_25433E8   DCQ 0                   ; DATA XREF: .data:off_2543490↓o
+.data:00000000025433F0                 DCQ 0
+.data:00000000025433F8                 DCQ aBasesoccerball     ; "BaseSoccerBallSettings"

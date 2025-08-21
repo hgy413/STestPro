@@ -37,6 +37,8 @@ public:
     //SoccerTableSettings
     u_long soccerTableSettings();
     double  edgeRestitutionFactor();
+    double  scoreHeight();
+    double  scoreLine();
 
     //BaseSoccerBallSettings
     u_long baseSoccerBallSettings(u_long ball);

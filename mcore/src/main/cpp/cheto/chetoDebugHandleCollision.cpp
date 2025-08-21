@@ -49,6 +49,28 @@ HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2)
     return factor;
 }
 
+HOOK_DEF(double, scoreHeight, u_long soccerTableSettings_v, char* a2) {
+    // 这里不需要打印
+    double factor = orig_scoreHeight(soccerTableSettings_v, a2);
+    double my_factor = cheto->mCGF->scoreHeight();
+    if (!cheto->mCGF->isEqual(my_factor, factor)) {
+        // 打印是54.092594146728516
+        //RLOGE("scoreHeight:soccerTableSettings_v:%lx, factor:%.15f, my_factor:%.15f", soccerTableSettings_v, factor, my_factor);
+    }
+    return factor;
+}
+
+HOOK_DEF(double, scoreLine, u_long soccerTableSettings_v, char* a2) {
+    // 这里不需要打印
+    double factor = orig_scoreLine(soccerTableSettings_v, a2);
+    double my_factor = cheto->mCGF->scoreLine();
+    if (!cheto->mCGF->isEqual(my_factor, factor)) {
+        // 打印是129.939804077148438
+        //RLOGE("scoreLine:soccerTableSettings_v:%lx, factor:%.15f, my_factor:%.15f", soccerTableSettings_v, factor, my_factor);
+    }
+    return factor;
+}
+
 HOOK_DEF(double, restitution, u_long baseSoccerBallSettings_v, char* a2) {
     // 这里不需要打印
     double factor = orig_restitution(baseSoccerBallSettings_v, a2);
@@ -71,9 +93,11 @@ u_long handleCollision_off = 0;
 u_long  setTime_off = 0;
 u_long adjustSpinZWithAngle_off = 0;
 u_long updateVelocity_ballA_ballB_off = 0;
-u_long edgeRestitutionFactor_off = 0;
-u_long restitution_off = 0;
 u_long updateVelocitySpin_BallLine_off = 0;
+u_long edgeRestitutionFactor_off = 0;
+u_long scoreHeight_off = 0;
+u_long  scoreLine_off = 0;
+u_long restitution_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -82,9 +106,11 @@ void chetoDebugHandleCollision::hook() const {
         setTime_off = 0x956954;
         adjustSpinZWithAngle_off = 0xD7DA78;
         updateVelocity_ballA_ballB_off = 0xD7D710;
-        edgeRestitutionFactor_off = 0xed599c;
-        restitution_off = 0xed0e98;
         updateVelocitySpin_BallLine_off = 0xD7DB50;
+        edgeRestitutionFactor_off = 0xed599c;
+        scoreHeight_off = 0xed59b4;
+        scoreLine_off = 0xed59a8;
+        restitution_off = 0xed0e98;
     }
 
     // hook
@@ -123,6 +149,18 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + edgeRestitutionFactor_off),
                                   (void *) new_edgeRestitutionFactor,
                                   (void **) &orig_edgeRestitutionFactor);
+    }
+
+    if (scoreHeight_off) {
+        shadowhook_hook_func_addr((void *) (sobase + scoreHeight_off),
+                                  (void *) new_scoreHeight,
+                                  (void **) &orig_scoreHeight);
+    }
+
+    if (scoreLine_off) {
+        shadowhook_hook_func_addr((void *) (sobase + scoreLine_off),
+                                  (void *) new_scoreLine,
+                                  (void **) &orig_scoreLine);
     }
 
     if (restitution_off) {

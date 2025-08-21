@@ -150,6 +150,24 @@ double  chetoGameFunc::edgeRestitutionFactor() {
     return 0.0; // 默认返回0.0
 }
 
+double  chetoGameFunc::scoreHeight() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, scoreHeight_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreHeight_off)
+        return scoreHeight_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+double  chetoGameFunc::scoreLine() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, scoreLine_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreLine_off)
+        return scoreLine_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
 u_long chetoGameFunc::baseSoccerBallSettings(u_long ball) {
     if (!isValidPtr(ball)) {
         return 0; // 无效指针

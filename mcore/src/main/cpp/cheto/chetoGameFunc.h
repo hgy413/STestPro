@@ -38,6 +38,10 @@ public:
     u_long soccerTableSettings();
     double  edgeRestitutionFactor();
 
+    //BaseSoccerBallSettings
+    u_long baseSoccerBallSettings(u_long ball);
+    double restitution(u_long baseSoccerBallSettings_v);
+
     // ball
     double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
     double getTimeB2Line_my(chetoBkBallPtr moveBall_v,

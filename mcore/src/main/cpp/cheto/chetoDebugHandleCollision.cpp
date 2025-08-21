@@ -37,7 +37,19 @@ HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2)
     double factor = orig_edgeRestitutionFactor(soccerTableSettings_v, a2);
     double my_factor = cheto->mCGF->edgeRestitutionFactor();
     if (!cheto->mCGF->isEqual(my_factor, factor)) {
+        // 打印是1.0
         RLOGE("edgeRestitutionFactor:soccerTableSettings_v:%lx, factor:%.15f, my_factor:%.15f", soccerTableSettings_v, factor, my_factor);
+    }
+    return factor;
+}
+
+HOOK_DEF(double, restitution, u_long baseSoccerBallSettings_v, char* a2) {
+    // 这里不需要打印
+    double factor = orig_restitution(baseSoccerBallSettings_v, a2);
+    double my_factor = cheto->mCGF->restitution(baseSoccerBallSettings_v);
+    if (!cheto->mCGF->isEqual(my_factor, factor)) {
+        // 0.730000019073486 或  0.620000004768372
+        RLOGE("restitution:baseSoccerBallSettings_v:%lx, factor:%.15f, my_factor:%.15f", baseSoccerBallSettings_v, factor, my_factor);
     }
     return factor;
 }
@@ -53,6 +65,7 @@ u_long  setTime_off = 0;
 u_long adjustSpinZWithAngle_off = 0;
 u_long updateVelocity_ballA_ballB_off = 0;
 u_long edgeRestitutionFactor_off = 0;
+u_long restitution_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -62,6 +75,7 @@ void chetoDebugHandleCollision::hook() const {
         adjustSpinZWithAngle_off = 0xD7DA78;
         updateVelocity_ballA_ballB_off = 0xD7D710;
         edgeRestitutionFactor_off = 0xed599c;
+        restitution_off = 0xed0e98;
     }
 
     // hook
@@ -94,6 +108,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + edgeRestitutionFactor_off),
                                   (void *) new_edgeRestitutionFactor,
                                   (void **) &orig_edgeRestitutionFactor);
+    }
+
+    if (restitution_off) {
+        shadowhook_hook_func_addr((void *) (sobase + restitution_off),
+                                  (void *) new_restitution,
+                                  (void **) &orig_restitution);
     }
 }
 

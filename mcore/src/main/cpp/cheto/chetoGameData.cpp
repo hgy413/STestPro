@@ -114,6 +114,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_state_off = 0x5c;
     Ball_modified_off = 0x60;
     Ball_movable_off = 0x61;
+    Ball_settings_off = 0x64;
     Ball_team_off = 0x70; //TeamSettingsProtocol结构体，它的第一个参数是 teamId
 
     // virtualSize 函数,注意32位要取那个较小的值
@@ -146,6 +147,14 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:0188DD48 10 00 00 00                                   DCD 0x10
 * */
     SoccerTableSettings_mEdgeRestitutionFactor_off = 0x10; // 边缘反弹系数
+
+    //BaseSoccerBallSettings
+    /*
+.data:01889904 7A 1A 6B 00                                   DCD aMrestitution       ; "mRestitution"
+.data:01889908 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:0188990C 20 00 00 00                                   DCD 0x20
+* */
+    BaseSoccerBallSettings_mRestitution_off = 0x20;
 
     // fun
     isInGame_fun_off = 0xAC68AC;

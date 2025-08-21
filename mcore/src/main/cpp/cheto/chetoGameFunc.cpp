@@ -150,6 +150,23 @@ double  chetoGameFunc::edgeRestitutionFactor() {
     return 0.0; // 默认返回0.0
 }
 
+u_long chetoGameFunc::baseSoccerBallSettings(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return 0; // 无效指针
+    }
+    safe_read(u_long, baseSoccerBallSettings_v, ball, mCGD->Ball_settings_off)
+    return baseSoccerBallSettings_v;
+}
+
+double chetoGameFunc::restitution(u_long baseSoccerBallSettings_v) {
+    if (isValidPtr(baseSoccerBallSettings_v)) {
+        safe_read(double, restitution_v, baseSoccerBallSettings_v,
+                  mCGD->BaseSoccerBallSettings_mRestitution_off)
+        return restitution_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
 // 直接copy carrom的逻辑改写
 double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
     double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];

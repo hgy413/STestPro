@@ -71,6 +71,7 @@ public:
     u_long Ball_state_off = 0;
     u_long Ball_modified_off = 0;
     u_long Ball_movable_off = 0;
+    u_long Ball_settings_off = 0; // BaseSoccerBallSettings
     u_long Ball_team_off = 0;
 
     // transform
@@ -86,6 +87,9 @@ public:
 
     //SoccerTableSettings
     u_long SoccerTableSettings_mEdgeRestitutionFactor_off = 0;
+
+    //BaseSoccerBallSettings
+    u_long BaseSoccerBallSettings_mRestitution_off = 0;
 
     // fun
     u_long isInGame_fun_off = 0;

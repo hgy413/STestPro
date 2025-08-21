@@ -108,6 +108,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_velocity_off = 0x18;
     Ball_spin_off = 0x28;
     Ball_radius_off = 0x40;
+    Ball_mass_off = 0x50;// 球的质量
     Ball_number_off = 0x58;
     Ball_state_off = 0x5c;
     Ball_modified_off = 0x60;

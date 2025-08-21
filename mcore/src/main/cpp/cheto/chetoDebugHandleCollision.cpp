@@ -26,6 +26,12 @@ HOOK_DEF(void , adjustSpinZWithAngle, u_long ball_v, double angle) {
     cheto->mCGF->cc_adjustSpinZWithAngle(ball_v, angle);
 }
 
+HOOK_DEF(void, updateVelocity_ballA_ballB, u_long ballA, u_long ballB_) {
+    // 这里不需要打印
+    RLOGE("updateVelocity_ballA_ballB:ballA:%lx, ballB:%lx", ballA, ballB_);
+    cheto->mCGF->cc_updateVelocity_ballA_ballB(ballA, ballB_);
+}
+
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -35,6 +41,7 @@ chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
 u_long handleCollision_off = 0;
 u_long  setTime_off = 0;
 u_long adjustSpinZWithAngle_off = 0;
+u_long updateVelocity_ballA_ballB_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -42,6 +49,7 @@ void chetoDebugHandleCollision::hook() const {
         handleCollision_off = 0xF3C530;
         setTime_off = 0x956954;
         adjustSpinZWithAngle_off = 0xD7DA78;
+        updateVelocity_ballA_ballB_off = 0xD7D710;
     }
 
     // hook
@@ -62,6 +70,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + adjustSpinZWithAngle_off),
                                   (void *) new_adjustSpinZWithAngle,
                                   (void **) &orig_adjustSpinZWithAngle);
+    }
+
+    if (updateVelocity_ballA_ballB_off) {
+        shadowhook_hook_func_addr((void *) (sobase + updateVelocity_ballA_ballB_off),
+                                  (void *) new_updateVelocity_ballA_ballB,
+                                  (void **) &orig_updateVelocity_ballA_ballB);
     }
 }
 

@@ -1,3 +1,6 @@
+可以参考 8 ball  5.6.7版本的 handleCollision 非常相似
+
+
 1.handleCollision的参数确认：
 E  findFirstCollision:ret:77b15318
 E  handleCollision:table_v:6019c5d8[6019c5d8],collision:77b15318

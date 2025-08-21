@@ -5,8 +5,10 @@
 #include "mystack.h"
 
 HOOK_DEF(void, handleCollision, u_long table_v, char** a2, u_long collision) {
-    RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
+   // RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
+    cheto->mDebug->mHandleCollision->mIsInHandleCollision = true;
     orig_handleCollision(table_v, a2, collision);
+    cheto->mDebug->mHandleCollision->mIsInHandleCollision = false;
 }
 
 HOOK_DEF(void, setTime, u_long collision, char **a2, double time) {
@@ -18,6 +20,12 @@ HOOK_DEF(void, setTime, u_long collision, char **a2, double time) {
    cheto->mCGF->cc_setTime(collision, time);
 }
 
+HOOK_DEF(void , adjustSpinZWithAngle, u_long ball_v, double angle) {
+    // 这里不需要打印
+    //RLOGE("adjustSpinZWithAngle:ball_v:%lx, angle:%.15f", ball_v, angle);
+    cheto->mCGF->cc_adjustSpinZWithAngle(ball_v, angle);
+}
+
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -26,12 +34,14 @@ chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
 
 u_long handleCollision_off = 0;
 u_long  setTime_off = 0;
+u_long adjustSpinZWithAngle_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
         //36.4.1
         handleCollision_off = 0xF3C530;
         setTime_off = 0x956954;
+        adjustSpinZWithAngle_off = 0xD7DA78;
     }
 
     // hook
@@ -46,6 +56,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + setTime_off),
                                   (void *) new_setTime,
                                   (void **) &orig_setTime);
+    }
+
+    if (adjustSpinZWithAngle_off) {
+        shadowhook_hook_func_addr((void *) (sobase + adjustSpinZWithAngle_off),
+                                  (void *) new_adjustSpinZWithAngle,
+                                  (void **) &orig_adjustSpinZWithAngle);
     }
 }
 

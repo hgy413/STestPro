@@ -1079,3 +1079,42 @@
 .data:016F3C44 00 00 00 00                   dword_16F3C44   DCD 0                   ; DATA XREF: .data:off_16F3C8C↓o
 .data:016F3C48 00 00 00 00                                   DCD 0
 .data:016F3C4C B0 61 73 00                                   DCD aCollision          ; "Collision"
+
+
+11. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
+.data:016F3D44 04 BE 7E 00                                   DCD aSetballaBallbT     ; "setBallA:ballB:time:force:"
+.data:016F3D48 5D F6 71 00                                   DCD aV3204812d16d24     ; "v32@0:4@8@12d16d24"
+.data:016F3D4C 80 69 95 00                                   DCD setBallA_ballB_time_force_
+.data:016F3D50 42 48 71 00                                   DCD aInitwithballaB     ; "initWithBallA:ballB:time:force:"
+.data:016F3D54 E7 C9 68 00                                   DCD a3204812d16d24      ; "@32@0:4@8@12d16d24"
+.data:016F3D58 84 6A 95 00                                   DCD initWithBallA_ballB_time_force_
+.data:016F3D5C 7E C3 6F 00                                   DCD aBallcollided       ; "ballCollided:"
+.data:016F3D60 E1 7A 6B 00                                   DCD aC12048             ; "c12@0:4@8"
+.data:016F3D64 40 6C 95 00                                   DCD ballCollided_
+.data:016F3D68 3B 91 79 00                                   DCD aBalla              ; "ballA"
+.data:016F3D6C 5A 89 79 00                                   DCD a804_0              ; "@8@0:4"
+.data:016F3D70 60 6C 95 00                                   DCD ballA
+.data:016F3D74 FA 0E 78 00                                   DCD aBallb              ; "ballB"
+.data:016F3D78 5A 89 79 00                                   DCD a804_0              ; "@8@0:4"
+.data:016F3D7C 68 6C 95 00                                   DCD ballB
+.data:016F3D80 93 6D 7F 00                                   DCD aInitialmomentu     ; "initialMomentum"
+.data:016F3D84 9C 30 6C 00                                   DCD aD804               ; "d8@0:4"
+.data:016F3D88 70 6C 95 00                                   DCD initialMomentum
+.data:016F3D8C 00 00 00 00                   dword_16F3D8C   DCD 0                   ; DATA XREF: .data:016F3DE4↓o
+.data:016F3D90 01 00 00 00                                   DCD 1
+.data:016F3D94 6B E6 80 00                                   DCD aGetballballcol_0   ; "getBallBallCollision:ballB:time:force:"
+.data:016F3D98 E7 C9 68 00                                   DCD a3204812d16d24      ; "@32@0:4@8@12d16d24"
+.data:016F3D9C 98 6B 95 00                                   DCD getBallBallCollision_ballB_time_force_
+.data:016F3DA0 03 00 00 00                   dword_16F3DA0   DCD 3                   ; DATA XREF: .data:016F3E28↓o
+.data:016F3DA4 C2 51 6E 00                                   DCD aMballa             ; "mBallA"
+.data:016F3DA8 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:016F3DAC 18 00 00 00                                   DCD 0x18
+.data:016F3DB0 29 41 7B 00                                   DCD aMballb             ; "mBallB"
+.data:016F3DB4 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:016F3DB8 1C 00 00 00                                   DCD 0x1C
+.data:016F3DBC A7 D3 74 00                                   DCD aMinitialmoment     ; "mInitialMomentum"
+.data:016F3DC0 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F3DC4 20 00 00 00                                   DCD 0x20
+.data:016F3DC8 00 00 00 00                   dword_16F3DC8   DCD 0                   ; DATA XREF: .data:off_16F3E10↓o
+.data:016F3DCC 00 00 00 00                                   DCD 0
+.data:016F3DD0 D5 C9 68 00                                   DCD aBallballcollis     ; "BallBallCollision"

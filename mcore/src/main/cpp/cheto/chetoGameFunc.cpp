@@ -959,6 +959,31 @@ long long chetoGameFunc::cc_get_monotonic_time_ns() {
     return static_cast<long long>(ts.tv_nsec) + 1000000000LL * ts.tv_sec;
 }
 
+void chetoGameFunc::cc_adjustSpinZWithAngle(u_long ball, double angle) {
+    // 参考 36.4.1 arm64的代码
+    double cosAngle = cos(angle);
+    double sinAngle = sin(angle);
+    double velocityX = *(double *)(ball + mCGD->Ball_velocity_off);
+    double velocityY = *(double *)(ball + mCGD->Ball_velocity_off + 8);
+    double spinZ = *(double *)(ball + mCGD->Ball_spin_off + 0x10);
+    double radius = *(double *)(ball + mCGD->Ball_radius_off);
+
+    double proj1 = velocityY * -sinAngle + cosAngle * velocityX;
+    proj1 -= spinZ * radius;
+    double absProj1 = (proj1 <= 0.0) ? -proj1 : proj1;
+    double signProj1 = (proj1 <= 0.0) ? -1.0 : 1.0;
+
+    double proj2 = cosAngle * velocityY + sinAngle * velocityX;
+    double absProj2 = (proj2 < 0.0) ? -proj2 : proj2;
+
+    double twistAmount = absProj1 / 2.5;
+    double frictionAmount = absProj2 * 0.4;
+    double adjustValue = (twistAmount < frictionAmount) ? twistAmount : frictionAmount;
+
+    double newSpinZ = spinZ + adjustValue * signProj1 * 2.5 / radius;  // 更新 spin z
+    *(double *)(ball + mCGD->Ball_spin_off + 0x10) = newSpinZ;  // 存回 spin z
+}
+
 void chetoGameFunc::cc_handleCollision(u_long table_v,  u_long collision) {
 
 

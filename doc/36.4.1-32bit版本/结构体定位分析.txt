@@ -1081,7 +1081,16 @@
 .data:016F3C4C B0 61 73 00                                   DCD aCollision          ; "Collision"
 
 
-11. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
+11.a. BallCollision 结构体, 搜 getBallCollision:time:force: 查看它的引用，然后定位到
+.data:016F3EC4 7C 98 75 00                                   DCD aMball              ; "mBall"
+.data:016F3EC8 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:016F3ECC 18 00 00 00                                   DCD 0x18
+.data:016F3ED0 00 00 00 00                   dword_16F3ED0   DCD 0                   ; DATA XREF: .data:off_16F3F18↓o
+.data:016F3ED4 00 00 00 00                                   DCD 0
+.data:016F3ED8 62 48 71 00                                   DCD aBallcollision      ; "BallCollision"
+
+
+11.b. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
 .data:016F3D44 04 BE 7E 00                                   DCD aSetballaBallbT     ; "setBallA:ballB:time:force:"
 .data:016F3D48 5D F6 71 00                                   DCD aV3204812d16d24     ; "v32@0:4@8@12d16d24"
 .data:016F3D4C 80 69 95 00                                   DCD setBallA_ballB_time_force_
@@ -1118,6 +1127,32 @@
 .data:016F3DC8 00 00 00 00                   dword_16F3DC8   DCD 0                   ; DATA XREF: .data:off_16F3E10↓o
 .data:016F3DCC 00 00 00 00                                   DCD 0
 .data:016F3DD0 D5 C9 68 00                                   DCD aBallballcollis     ; "BallBallCollision"
+
+
+
+11.c. BallLineCollision  结构体, 搜  getBallLineCollision:angle:time:force:pointA:pointB: 查看它的引用，然后定位到
+.data:016F4048 85 77 6A 00                                   DCD aMangle             ; "mAngle"
+.data:016F404C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F4050 20 00 00 00                                   DCD 0x20
+.data:016F4054 42 41 7B 00                                   DCD aMpointa            ; "mPointA"
+.data:016F4058 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016F405C 28 00 00 00                                   DCD 0x28
+.data:016F4060 92 88 70 00                                   DCD aMpointb            ; "mPointB"
+.data:016F4064 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016F4068 38 00 00 00                                   DCD 0x38
+.data:016F406C 00 00 00 00                   dword_16F406C   DCD 0                   ; DATA XREF: .data:off_16F40B4↓o
+.data:016F4070 00 00 00 00                                   DCD 0
+.data:016F4074 30 41 7B 00                                   DCD aBalllinecollis     ; "BallLineCollision"
+
+
+11.d. BallPointCollision 结构体, 搜  getBallPointCollision:point:time:force:  查看它的引用，然后定位到
+.data:016F4174 BA 61 73 00                                   DCD aMpoint             ; "mPoint"
+.data:016F4178 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016F417C 20 00 00 00                                   DCD 0x20
+.data:016F4180 00 00 00 00                   dword_16F4180   DCD 0                   ; DATA XREF: .data:off_16F41C8↓o
+.data:016F4184 00 00 00 00                                   DCD 0
+.data:016F4188 41 F9 6C 00                                   DCD aBallpointcolli     ; "BallPointCollision"
+
 
 
 12. SoccerTableSettings 结构体, 搜 mEdgeRestitutionFactor 查看它的引用，然后定位到：
@@ -1201,3 +1236,12 @@
 .data:0188991C 00 00 00 00                   dword_188991C   DCD 0                   ; DATA XREF: .data:off_1889970↓o
 .data:01889920 00 00 00 00                                   DCD 0
 .data:01889924 27 43 6D 00                                   DCD aBasesoccerball     ; "BaseSoccerBallSettings"
+
+14. TableCollisionEvent 结构体， 搜 mCollisions 查看它的引用，然后定位到：
+.data:01701D10 0F BE 6D 00                                   DCD aMcollisions        ; "mCollisions"
+.data:01701D14 18 8A 79 00                                   DCD aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:01701D18 08 00 00 00                                   DCD 8
+.data:01701D1C 00 00 00 00                   dword_1701D1C   DCD 0                   ; DATA XREF: .data:off_1701D64↓o
+.data:01701D20 00 00 00 00                                   DCD 0
+.data:01701D24 86 60 6E 00                                   DCD aTablecollision     ; "TableCollisionEvent"
+

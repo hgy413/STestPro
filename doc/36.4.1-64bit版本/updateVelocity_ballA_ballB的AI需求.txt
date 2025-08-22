@@ -1,0 +1,233 @@
+前提：
+在arm64 IDA中，已知 Ball的结构体定义如下：
+.data:00000000021E77F8                 DCQ aPosition           ; "position"
+.data:00000000021E7800                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021E7808                 DCQ 8
+.data:00000000021E7810                 DCQ aVelocity           ; "velocity"
+.data:00000000021E7818                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:00000000021E7820                 DCQ 0x18
+.data:00000000021E7828                 DCQ aSpin               ; "spin"
+.data:00000000021E7830                 DCQ aXDYDZD             ; "{?=\"x\"d\"y\"d\"z\"d}"
+.data:00000000021E7838                 DCQ 0x28
+.data:00000000021E7840                 DCQ aRadius_0           ; "radius"
+.data:00000000021E7848                 DCQ aD_12               ; "d"
+.data:00000000021E7850                 DCQ 0x40
+.data:00000000021E7858                 DCQ aVolume             ; "volume"
+.data:00000000021E7860                 DCQ aD_12               ; "d"
+.data:00000000021E7868                 DCQ 0x48
+.data:00000000021E7870                 DCQ aMass               ; "mass"
+.data:00000000021E7878                 DCQ aD_12               ; "d"
+.data:00000000021E7880                 DCQ 0x50
+.data:00000000021E7888                 DCQ aNumber             ; "number"
+.data:00000000021E7890                 DCQ aI_2                ; "I"
+.data:00000000021E7898                 DCQ 0x58
+.data:00000000021E78A0                 DCQ aState              ; "state"
+.data:00000000021E78A8                 DCQ aI_1                ; "i"
+.data:00000000021E78B0                 DCQ 0x5C
+.data:00000000021E78B8                 DCQ aModified           ; "modified"
+.data:00000000021E78C0                 DCQ aC_2                ; "c"
+.data:00000000021E78C8                 DCQ 0x60
+.data:00000000021E78D0                 DCQ aMovable            ; "movable"
+.data:00000000021E78D8                 DCQ aC_2                ; "c"
+.data:00000000021E78E0                 DCQ 0x61
+.data:00000000021E78E8                 DCQ aSettings           ; "settings"
+.data:00000000021E78F0                 DCQ aNsobjectBallse     ; "@\"NSObject<BallSettingsProtocol>\""
+.data:00000000021E78F8                 DCQ 0x68
+.data:00000000021E7900                 DCQ aUsealternative     ; "useAlternativeVisual"
+.data:00000000021E7908                 DCQ aC_2                ; "c"
+.data:00000000021E7910                 DCQ 0x70
+.data:00000000021E7918                 DCQ aVisualball         ; "visualBall"
+.data:00000000021E7920                 DCQ aVisualpuck_1       ; "@\"VisualPuck\""
+.data:00000000021E7928                 DCQ 0x78
+.data:00000000021E7930                 DCQ aTeam               ; "team"
+.data:00000000021E7938                 DCQ aNsobjectTeamse     ; "@\"NSObject<TeamSettingsProtocol>\""
+.data:00000000021E7940                 DCQ 0x80
+.data:00000000021E7948                 DCQ aMselectablespr_0   ; "mSelectableSprite"
+.data:00000000021E7950                 DCQ aCcsprite_0         ; "@\"CCSprite\""
+.data:00000000021E7958                 DCQ 0x88
+.data:00000000021E7960                 DCQ aMselectablespr     ; "mSelectableSpriteName"
+.data:00000000021E7968                 DCQ aNsstring_0         ; "@\"NSString\""
+.data:00000000021E7970                 DCQ 0x90
+.data:00000000021E7978                 DCQ aSelectablespri     ; "_selectableSpriteRotationAction"
+.data:00000000021E7980                 DCQ aCcaction           ; "@\"CCAction\""
+.data:00000000021E7988                 DCQ 0x98
+.data:00000000021E7990                 DCQ aSelectablefade     ; "_selectableFadeInTime"
+.data:00000000021E7998                 DCQ aF_1                ; "f"
+.data:00000000021E79A0                 DCQ 0xA0
+.data:00000000021E79A8 unk_21E79A8     DCB    0                ; DATA XREF: .data:off_21E7A38↓o
+.data:00000000021E79A9                 DCQ 0
+.data:00000000021E79B1                 DCD 0
+.data:00000000021E79B5                 DCW 0
+.data:00000000021E79B7                 DCB    0
+.data:00000000021E79B8                 DCQ aBall_1             ; "Ball"
+
+每三行一组，第一行是名字，第二行是类型，第三行是偏移，所以我定义了：
+    Ball_position_off = 0x08;
+    Ball_velocity_off = 0x18;
+    Ball_spin_off = 0x28;
+    Ball_radius_off = 0x40;
+    Ball_number_off = 0x58;
+    Ball_state_off = 0x5c;
+    Ball_modified_off = 0x60;
+    Ball_movable_off = 0x61;
+    Ball_team_off = 0x80; //TeamSettingsProtocol结构体，它的第一个参数是 teamId
+	
+上面是soccer stars游戏的IDA相关分析，它有个球碰球的过程，我把它取名为 updateVelocity_ballA_ballB，理论上是两球相碰，然后更新两球的加速度(velocity）
+伪代码如下：
+double *__fastcall updateVelocity_ballA_ballB(u_long ballA, u_long ballB)
+{
+  double v4; // d10
+  double v5; // d9
+  double v6; // d8
+  double v7; // d0
+  double v8; // d11
+  double v9; // d12
+  double v10; // d13
+  double v11; // d14
+  double v12; // d0
+  double v13; // d8
+  double v14; // d15
+  double v15; // d10
+  double v16; // d9
+  double v17; // d11
+  double v18; // d1
+  double v19; // d3
+  double v20; // d9
+  double v21; // d10
+  double v22; // d11
+  double v23; // d12
+  double v24; // d13
+  double v25; // d0
+  double v26; // d11
+  double v27; // d12
+  double v28; // d9
+  double v29; // d0
+  double v30; // d1
+  double v31; // d14
+  double v32; // d3
+  double v33; // d11
+  double v34; // d13
+  double v35; // d10
+  double v36; // d9
+  double v37; // d15
+  double v38; // d10
+  double v39; // d11
+  double v40; // d10
+  double v41; // d10
+  double v42; // d8
+  double *result; // x0
+  double v44; // d0
+
+  v4 = *(double *)(ballA + 8) - *(double *)(ballB + 8);
+  v5 = *(double *)(ballA + 0x10) - *(double *)(ballB + 0x10);
+  v6 = *(double *)(ballA + 0x40) + *(double *)(ballB + 0x40);
+  v7 = sqrt(v5 * v5 + v4 * v4);
+  v8 = 1.0 / *(double *)(ballA + 0x50);
+  v9 = 1.0 / *(double *)(ballB + 0x50);
+  v10 = (v6 - v7) / v7;
+  v11 = v8 + v9;
+  v12 = atan2(v5, v4);
+  v13 = v12;
+  if ( *(_DWORD *)(ballA + 0x58) )
+    sub_18D9608(ballA, -1.57079633 - v12);
+  v14 = v8 / v11;
+  v15 = v4 * v10;
+  v16 = v5 * v10;
+  v17 = v9 / v11;
+  if ( *(_DWORD *)(ballB + 0x58) )
+    sub_18D9608(ballB, 1.57079633 - v13);
+  v18 = v16 * v14 + *(double *)(ballA + 16);
+  *(double *)(ballA + 8) = v15 * v14 + *(double *)(ballA + 8);
+  *(double *)(ballA + 0x10) = v18;
+  v19 = *(double *)(ballB + 0x10);
+  *(double *)(ballB + 8) = *(double *)(ballB + 8) - v15 * v17;
+  *(double *)(ballB + 0x10) = v19 - v16 * v17;
+  v20 = sqrt(*(double *)(ballA + 0x20) * *(double *)(ballA + 0x20) + *(double *)(ballA + 0x18)
+                                                                   * *(double *)(ballA + 0x18));
+  v21 = sqrt(*(double *)(ballB + 0x20) * *(double *)(ballB + 0x20) + *(double *)(ballB + 0x18)
+                                                                   * *(double *)(ballB + 0x18));
+  v22 = atan2(*(double *)(ballA + 0x20), *(double *)(ballA + 0x18)) - v13;
+  v23 = atan2(*(double *)(ballB + 0x20), *(double *)(ballB + 0x18));
+  v24 = v20 * cos(v22);
+  v25 = sin(v22);
+  v26 = v23 - v13;
+  v27 = v20 * v25;
+  v28 = v21 * cos(v26);
+  v29 = sin(v26);
+  v30 = *(double *)(ballB + 80);
+  v31 = v21 * v29;
+  v32 = *(double *)(ballA + 80);
+  v33 = (v28 * (v30 + v30) + (v32 - v30) * v24) / (v32 + v30);
+  v34 = (v28 * (v30 - v32) + (v32 + v32) * v24) / (v32 + v30);
+  v35 = cos(v13);
+  v36 = v13 + 1.57079633;
+  v37 = v27 * cos(v13 + 1.57079633) + v35 * v33;
+  v38 = sin(v13);
+  v39 = v27 * sin(v13 + 1.57079633) + v38 * v33;
+  v40 = cos(v13);
+  v41 = v31 * cos(v13 + 1.57079633) + v40 * v34;
+  v42 = sin(v13);
+  v44 = sin(v36);
+  *(double *)(ballA + 0x18) = v37;
+  *(double *)(ballA + 0x20) = v39;
+  *(double *)(ballB + 0x18) = v41;
+  *(double *)(ballB + 0x20) = v31 * v44 + v42 * v34;
+  return result;
+}
+double __fastcall sub_18D9608(__int64 ball, double a2)
+{
+  double v4; // d9
+  double v5; // d0
+  double v6; // d2
+  double v7; // d3
+  double v8; // d4
+  double v9; // d5
+  double v10; // d1
+  double v11; // d2
+  double v12; // d1
+  double v13; // d7
+  double v14; // d1
+  bool v15; // cc
+  double v16; // d7
+  double v17; // d0
+  double v18; // d2
+  double v19; // d1
+  double v20; // d0
+  double result; // d0
+
+  v4 = cos(a2);
+  v5 = sin(a2);
+  v7 = *(double *)(ball + 0x18);
+  v6 = *(double *)(ball + 0x20);
+  v8 = *(double *)(ball + 0x38);
+  v9 = *(double *)(ball + 0x40);
+  v10 = v6 * -v5;
+  v11 = v4 * v6;
+  v12 = v10 + v4 * v7;
+  v13 = v12 - v8 * v9;
+  v14 = -(v12 + -v8 * v9);
+  v15 = v13 <= 0.0;
+  if ( v13 >= 0.0 )
+    v14 = v13;
+  v16 = v11 + v5 * v7;
+  v17 = -v16;
+  if ( v15 )
+    v18 = -1.0;
+  else
+    v18 = 1.0;
+  v19 = v14 / 2.5;
+  if ( v16 >= 0.0 )
+    v17 = v16;
+  v20 = v17 * 0.4;
+  if ( v19 < v20 )
+    v20 = v19;
+  result = v8 + v20 * v18 * 2.5 / v9;
+  *(double *)(ball + 0x38) = result;
+  return result;
+}
+需求：
+1.帮我给 sub_18D9608定义一个合理的函数名，以及它的作用
+2.把 ballA + 8 这些硬偏移，用 Ball_position_off 等变量替换掉，比如  ballA + 0x10 可以写成 ballA + Ball_position_off + 8,表示 ballA的positionY值
+3.尽量把变量重命名一下，给出完整的实现代码，中文回答我
+
+

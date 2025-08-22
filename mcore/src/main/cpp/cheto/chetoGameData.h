@@ -26,9 +26,9 @@ public:
     u_long MainManager_mStateManager_off = 0;
 
     // gameManager
+    u_long GameplayManager_gameplayController_off = 0;
     u_long GameplayManager_table_off = 0;
     u_long GameplayManager_mSoccerControls_off = 0; // mSoccerControls
-    u_long GameplayManager_gameplayController_off = 0;
     u_long GameplayManager_gameMode_off = 0;
 
 
@@ -51,6 +51,8 @@ public:
     u_long Table_mBalls_off = 0;
     u_long Table_mSelectedBall_off = 0;
     u_long Table_mTableShape_off = 0;
+    u_long Table_mBallBallCollisionEvent_off = 0;
+    u_long Table_mBallCushionCollisionEvent_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
     u_long Table_mFlipped_off = 0;
     u_long Table_minPower_off = 0;
@@ -87,14 +89,28 @@ public:
     //collision
     u_long Collision_mTime_off = 0;
 
+    //BallCollision
+    u_long BallCollision_mBall_off = 0;
+
+    // BallBallCollision
+    u_long BallBallCollision_mBallA_off = 0;
+    u_long BallBallCollision_mBallB_off = 0;
+
+    // BallLineCollision
+    u_long BallLineCollision_mAngle_off = 0;
+
+    // BallPointCollision
+    u_long BallPointCollision_mPoint_off = 0;
+
     //SoccerTableSettings
     u_long SoccerTableSettings_mEdgeRestitutionFactor_off = 0;
     u_long SoccerTableSettings_mScoreHeight_off = 0;
     u_long SoccerTableSettings_mScoreLine_off = 0;
 
-
     //BaseSoccerBallSettings
     u_long BaseSoccerBallSettings_mRestitution_off = 0;
+
+
 
     // fun
     u_long isInGame_fun_off = 0;

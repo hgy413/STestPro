@@ -1096,7 +1096,16 @@
 .data:000000000221C0A8                 DCQ 0
 .data:000000000221C0B0                 DCQ aCollision          ; "Collision"
 
-11. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
+11.a. BallCollision 结构体, 搜 getBallCollision:time:force: 查看它的引用，然后定位到
+.data:000000000221C598                 DCQ aMball              ; "mBall"
+.data:000000000221C5A0                 DCQ aBall               ; "@\"Ball\""
+.data:000000000221C5A8                 DCQ 0x18
+.data:000000000221C5B0 qword_221C5B0   DCQ 0                   ; DATA XREF: .data:off_221C640↓o
+.data:000000000221C5B8                 DCQ 0
+.data:000000000221C5C0                 DCQ aBallcollision      ; "BallCollision"
+
+
+11.b. BallBallCollision 结构体, 搜 getBallBallCollision:ballB:time:force: 查看它的引用，然后定位到 BallBallCollision：
 .data:000000000221C298                 DCQ aSetballaBallbT     ; "setBallA:ballB:time:force:"
 .data:000000000221C2A0                 DCQ aV48081624d32d4     ; "v48@0:8@16@24d32d40"
 .data:000000000221C2A8                 DCQ setBallA_ballB_time_force_
@@ -1133,6 +1142,30 @@
 .data:000000000221C3A0 qword_221C3A0   DCQ 0                   ; DATA XREF: .data:off_221C430↓o
 .data:000000000221C3A8                 DCQ 0
 .data:000000000221C3B0                 DCQ aBallballcollis     ; "BallBallCollision"
+
+
+11.c. BallLineCollision  结构体, 搜  getBallLineCollision:angle:time:force:pointA:pointB: 查看它的引用，然后定位到
+.data:000000000221C898                 DCQ aMangle             ; "mAngle"
+.data:000000000221C8A0                 DCQ aD_12               ; "d"
+.data:000000000221C8A8                 DCQ 0x20
+.data:000000000221C8B0                 DCQ aMpointa            ; "mPointA"
+.data:000000000221C8B8                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000221C8C0                 DCQ 0x28
+.data:000000000221C8C8                 DCQ aMpointb            ; "mPointB"
+.data:000000000221C8D0                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000221C8D8                 DCQ 0x38
+.data:000000000221C8E0 qword_221C8E0   DCQ 0                   ; DATA XREF: .data:off_221C970↓o
+.data:000000000221C8E8                 DCQ 0
+.data:000000000221C8F0                 DCQ aBalllinecollis     ; "BallLineCollision"
+
+
+11.d. BallPointCollision 结构体, 搜  getBallPointCollision:point:time:force:  查看它的引用，然后定位到
+.data:000000000221CAF0                 DCQ aMpoint             ; "mPoint"
+.data:000000000221CAF8                 DCQ aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:000000000221CB00                 DCQ 0x20
+.data:000000000221CB08 qword_221CB08   DCQ 0                   ; DATA XREF: .data:off_221CB98↓o
+.data:000000000221CB10                 DCQ 0
+.data:000000000221CB18                 DCQ aBallpointcolli     ; "BallPointCollision"
 
 
 
@@ -1218,3 +1251,11 @@
 .data:00000000025433E8 qword_25433E8   DCQ 0                   ; DATA XREF: .data:off_2543490↓o
 .data:00000000025433F0                 DCQ 0
 .data:00000000025433F8                 DCQ aBasesoccerball     ; "BaseSoccerBallSettings"
+
+14. TableCollisionEvent 结构体， 搜 mCollisions 查看它的引用，然后定位到：
+.data:0000000002238158                 DCQ aMcollisions        ; "mCollisions"
+.data:0000000002238160                 DCQ aNsmutablearray_1   ; "@\"NSMutableArray\""
+.data:0000000002238168                 DCQ 0x10
+.data:0000000002238170 qword_2238170   DCQ 0                   ; DATA XREF: .data:off_2238200↓o
+.data:0000000002238178                 DCQ 0
+.data:0000000002238180                 DCQ aTablecollision     ; "TableCollisionEvent"

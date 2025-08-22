@@ -7,7 +7,8 @@
 HOOK_DEF(void, handleCollision, u_long table_v, char** a2, u_long collision) {
    // RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = true;
-    orig_handleCollision(table_v, a2, collision);
+   // orig_handleCollision(table_v, a2, collision);
+    cheto->mCGF->cc_handleCollision(table_v, collision);
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = false;
 }
 
@@ -108,6 +109,15 @@ HOOK_DEF(bool, isOnGoldenShotGame, u_long gameManager_v, char** a2) {
     return ret;
 }
 
+HOOK_DEF(bool, isKindOfClass, u_long obj, char** a2, u_long clssObj) {
+    bool ret = orig_isKindOfClass(obj, nullptr, clssObj);
+    bool my_ret = cheto->mCGF->cc_isKindOfClass(obj, clssObj);
+   if (ret != my_ret) {
+        RLOGE("isKindOfClass:obj:%lx, clssObj:%lx, ret:%d, my_ret:%d", obj, clssObj, ret, my_ret);
+    }
+    return ret;
+}
+
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -125,6 +135,7 @@ u_long scoreHeight_off = 0;
 u_long  scoreLine_off = 0;
 u_long restitution_off = 0;
 u_long isOnGoldenShotGame_off = 0;
+u_long isKindOfClass_off  = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -140,6 +151,7 @@ void chetoDebugHandleCollision::hook() const {
         scoreLine_off = 0xed59a8;
         restitution_off = 0xed0e98;
         isOnGoldenShotGame_off = 0xa29c64;
+        isKindOfClass_off = 0x11fa1ec;
     }
 
     // hook
@@ -208,6 +220,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + isOnGoldenShotGame_off),
                                   (void *) new_isOnGoldenShotGame,
                                   (void **) &orig_isOnGoldenShotGame);
+    }
+
+    if (isKindOfClass_off) {
+        shadowhook_hook_func_addr((void *) (sobase + isKindOfClass_off),
+                                  (void *) new_isKindOfClass,
+                                  (void **) &orig_isKindOfClass);
     }
 }
 

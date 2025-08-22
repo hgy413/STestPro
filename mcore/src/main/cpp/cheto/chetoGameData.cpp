@@ -41,9 +41,9 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
 .data:0172CBC4 D1 51 73 00                                   DCD aTable_1            ; "@\"Table\""
 .data:0172CBC8 C4 02 00 00                                   DCD 0x2C4
      * */
+    GameplayManager_gameplayController_off = 0x2B0;
     GameplayManager_table_off = 0x2C4;
     GameplayManager_mSoccerControls_off = 0x2C8;
-    GameplayManager_gameplayController_off = 0x2B0;
     GameplayManager_gameMode_off = 0x2D0;
 
     // 通过 ballPositionInPoints_ 定位到
@@ -79,6 +79,8 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Table_mBalls_off = 0x2A4; // getBalls
     Table_mSelectedBall_off = 0x2A8;
     Table_mTableShape_off = 0x2AC; // mTableShape
+    Table_mBallBallCollisionEvent_off = 0x2B8;
+    Table_mBallCushionCollisionEvent_off = 0x2BC;
     Table_mWasSomethingMoving_off = 0x2C1;
     Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
     Table_minPower_off = 0x320;
@@ -141,6 +143,39 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:016F3C34 08 00 00 00                                   DCD 8
      * */
     Collision_mTime_off = 0x8;
+
+    //BallCollision
+    /*
+.data:016F3EC4 7C 98 75 00                                   DCD aMball              ; "mBall"
+.data:016F3EC8 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:016F3ECC 18 00 00 00                                   DCD 0x18
+     * */
+    BallCollision_mBall_off = 0x18;
+
+    // BallBallCollision
+    /*
+ .data:016F3DA4 C2 51 6E 00                                   DCD aMballa             ; "mBallA"
+.data:016F3DA8 CD 08 6F 00                                   DCD aBall               ; "@\"Ball\""
+.data:016F3DAC 18 00 00 00                                   DCD 0x18
+     * */
+    BallBallCollision_mBallA_off = 0x18;
+    BallBallCollision_mBallB_off = 0x1C;
+
+    // BallLineCollision
+    /*
+.data:016F4048 85 77 6A 00                                   DCD aMangle             ; "mAngle"
+.data:016F404C 78 5E 7C 00                                   DCD aD_8                ; "d"
+.data:016F4050 20 00 00 00                                   DCD 0x20
+     */
+    BallLineCollision_mAngle_off = 0x20;
+
+    // BallPointCollision
+    /*
+.data:016F4174 BA 61 73 00                                   DCD aMpoint             ; "mPoint"
+.data:016F4178 A0 FA 7D 00                                   DCD aXDYD               ; "{?=\"x\"d\"y\"d}"
+.data:016F417C 20 00 00 00                                   DCD 0x20
+     */
+    BallPointCollision_mPoint_off = 0x20;
 
     //SoccerTableSettings
     /*

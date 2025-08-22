@@ -44,7 +44,7 @@ public:
     double mPosition[2];
     double mVelocity[2];
     double mSpin[3];
-    double mRadius;
+    double mRadius; // 小球 3.900000，大球7.840000
 
     int mIndex;  // 快速记录
     int mNumber; // 64位so显示也是4位，所以是int

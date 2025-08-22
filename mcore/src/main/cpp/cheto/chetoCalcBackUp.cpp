@@ -161,10 +161,10 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 //              mCopyCount, mTeam1, mTeam2, mFlipped);
 //        for (int i = 0; i < mCopyCount; ++i) {
 //            chetoBkBallPtr ptr = mCopyBallMap[i];
-//            RLOGE("ccb--copyBalls ball[%d][%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f}",
-//                  ptr->mNumber, ptr->mTeamId, ptr->mIsSelected, ptr->mPosition[0], ptr->mPosition[1],
+//            RLOGE("ccb--copyBalls ball[%d][%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f},radius:%f",
+//                  ptr->mNumber, ptr->mTeamType, ptr->mIsSelected, ptr->mPosition[0], ptr->mPosition[1],
 //                  ptr->mVelocity[0], ptr->mVelocity[1],
-//                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2]);
+//                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2], ptr->mRadius);
 //        }
     }
     return mCopyCount > 0; // 返回是否有球数据

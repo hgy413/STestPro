@@ -1150,6 +1150,50 @@ void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, do
     *(double *)(ball + mCGD->Ball_spin_off + 0x10) = spinZ + adjustValue * -2.5 / radius;  // v11 + v23 * -2.5 / v10
 }
 
+/*
+ * 1.只计算小球，大球就算进了球门，也是0
+ * 2.返回1，表示进了左边球门，返回2表示进了右边球门，返回0表示没有进球，
+ * 3.lucky shot也是一样，它只有右边门，进球返回2，进的是右边球门，
+ * 结论，如果要判断，只有返回2的情况才是我方进了正确球门，
+ * */
+int chetoGameFunc::cc_checkGoal(u_long table_v, u_long ball_v) {
+    //参考 36.4.1 arm64的代码
+    u_long soccerTableSettings_v = soccerTableSettings();  // v4
+    double halfScoreHeight = 0.0;  // v7
+    if (isValidPtr(soccerTableSettings_v)) {
+        halfScoreHeight = scoreHeight() * 0.5;
+    }
+
+    double ballY = *(double *)(ball_v + mCGD->Ball_position_off + 8);  // v8 = ball y (0x10)
+    if (ballY <= -halfScoreHeight || ballY >= halfScoreHeight) {
+        return 0;
+    }
+
+    double ballRadius = *(double *)(ball_v + mCGD->Ball_radius_off);  // ball radius (0x40)
+    double effectiveRadius = (ballRadius <= 3.9000001) ? ballRadius : 0.0;  // v13， 小球半径是 3.900000
+
+    double ballXPlusRadius = *(double *)(ball_v + mCGD->Ball_position_off) + effectiveRadius;  // v14 = ball x + effectiveRadius (0x08)
+    double scoreLineValue = scoreLine();  // v11
+
+    if (ballXPlusRadius >= -scoreLineValue) {
+        double ballXMinusRadius = *(double *)(ball_v + mCGD->Ball_position_off) - effectiveRadius;  // v18 = ball x - effectiveRadius
+        if (ballXMinusRadius <= scoreLineValue) {
+            return 0;
+        }
+        if (*(bool *)(table_v + mCGD->Table_mFlipped_off)) {  // v20 > scoreLine, check flipped (0x44A)
+            return 1;
+        } else {
+            return 2;
+        }
+    } else {
+        if (*(bool *)(table_v + mCGD->Table_mFlipped_off)) {
+            return 2;
+        } else {
+            return 1;
+        }
+    }
+}
+
 void chetoGameFunc::cc_handleCollision(u_long table_v,  u_long collision) {
 
 

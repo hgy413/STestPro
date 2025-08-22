@@ -38,6 +38,22 @@ HOOK_DEF(void, updateVelocitySpin_BallLine, u_long ballA, double angle, double e
     cheto->mCGF->cc_updateVelocitySpin_BallLine(ballA, angle, edgeRestitutionFactor);
 }
 
+HOOK_DEF(int, checkGoal, u_long table_v, char** a2, u_long ball_v) {
+    // 这里不需要打印
+    int ret = orig_checkGoal(table_v, a2, ball_v);
+    int my_ret = cheto->mCGF->cc_checkGoal(table_v, ball_v);
+    if ( ret != my_ret) {
+        RLOGE("checkGoal:table_v:%lx, ball_v:%lx, mFlipped:%d, ret:%d, my_ret:%d",
+              table_v,
+              ball_v,
+              *(bool *)(table_v + cheto->mCGF->mCGD->Table_mFlipped_off),
+              ret,
+              my_ret);
+    }
+
+    return ret;
+}
+
 HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2) {
     // 这里不需要打印
     double factor = orig_edgeRestitutionFactor(soccerTableSettings_v, a2);
@@ -94,6 +110,7 @@ u_long  setTime_off = 0;
 u_long adjustSpinZWithAngle_off = 0;
 u_long updateVelocity_ballA_ballB_off = 0;
 u_long updateVelocitySpin_BallLine_off = 0;
+u_long checkGoal_off = 0;
 u_long edgeRestitutionFactor_off = 0;
 u_long scoreHeight_off = 0;
 u_long  scoreLine_off = 0;
@@ -107,6 +124,7 @@ void chetoDebugHandleCollision::hook() const {
         adjustSpinZWithAngle_off = 0xD7DA78;
         updateVelocity_ballA_ballB_off = 0xD7D710;
         updateVelocitySpin_BallLine_off = 0xD7DB50;
+        checkGoal_off = 0xF38958;
         edgeRestitutionFactor_off = 0xed599c;
         scoreHeight_off = 0xed59b4;
         scoreLine_off = 0xed59a8;
@@ -143,6 +161,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + updateVelocitySpin_BallLine_off),
                                   (void *) new_updateVelocitySpin_BallLine,
                                   (void **) &orig_updateVelocitySpin_BallLine);
+    }
+
+    if (checkGoal_off) {
+        shadowhook_hook_func_addr((void *) (sobase + checkGoal_off),
+                                  (void *) new_checkGoal,
+                                  (void **) &orig_checkGoal);
     }
 
     if (edgeRestitutionFactor_off) {

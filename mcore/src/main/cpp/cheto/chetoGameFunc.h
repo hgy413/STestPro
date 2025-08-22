@@ -107,6 +107,7 @@ public:
     void cc_adjustSpinZWithAngle(u_long ball, double angle); // // 调整球的Z轴旋转值基于给定角度
     void cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB);
     void cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor);
+    int cc_checkGoal(u_long table_v, u_long ball_v);
 
     void cc_handleCollision(u_long table_v,  u_long collision);
 

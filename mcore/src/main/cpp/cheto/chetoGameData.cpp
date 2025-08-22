@@ -43,6 +43,8 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
      * */
     GameplayManager_table_off = 0x2C4;
     GameplayManager_mSoccerControls_off = 0x2C8;
+    GameplayManager_gameplayController_off = 0x2B0;
+    GameplayManager_gameMode_off = 0x2D0;
 
     // 通过 ballPositionInPoints_ 定位到
     isTableMode_off = 0x1AA101C;

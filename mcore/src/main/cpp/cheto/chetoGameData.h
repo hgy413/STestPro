@@ -28,6 +28,8 @@ public:
     // gameManager
     u_long GameplayManager_table_off = 0;
     u_long GameplayManager_mSoccerControls_off = 0; // mSoccerControls
+    u_long GameplayManager_gameplayController_off = 0;
+    u_long GameplayManager_gameMode_off = 0;
 
 
     // pad

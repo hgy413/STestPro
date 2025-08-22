@@ -67,12 +67,12 @@ public:
     double calculateFinalPower_forBall(int number, double power);
     double safe_atan(double dx, double dy);
 
-
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);
 
     bool isInGame(); // 保证在对局中，可能会崩，建议使用 getMenuStateId判断
     int getCurrentStateId();
+    bool isOnGoldenShotGame();
 
     u_long countByEnumeratingWithState(u_long a1, u_long* result);
 

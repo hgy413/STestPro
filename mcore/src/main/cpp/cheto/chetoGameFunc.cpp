@@ -529,6 +529,18 @@ int chetoGameFunc::getCurrentStateId() {
     return -1;
 }
 
+bool chetoGameFunc::isOnGoldenShotGame() {
+    u_long gameManager_v = gameManager();
+    if (isValidPtr(gameManager_v)) {
+        if (mCGD->GameplayManager_gameplayController_off  != 0 && mCGD->GameplayManager_gameMode_off !=0) {
+            safe_read(u_long, gameplayController, gameManager_v, mCGD->GameplayManager_gameplayController_off);
+            safe_read(int, gameMode, gameManager_v, mCGD->GameplayManager_gameMode_off);
+            return isValidPtr(gameplayController) && gameMode == 0x10;
+        }
+    }
+    return false;
+}
+
 u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
     safe_read(u_long, count, a1, sizeof(u_long));
     if (result[0] < count) {

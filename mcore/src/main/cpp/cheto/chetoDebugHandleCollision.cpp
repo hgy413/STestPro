@@ -98,6 +98,15 @@ HOOK_DEF(double, restitution, u_long baseSoccerBallSettings_v, char* a2) {
     return factor;
 }
 
+HOOK_DEF(bool, isOnGoldenShotGame, u_long gameManager_v, char** a2) {
+    // 这里不需要打印
+    bool ret = orig_isOnGoldenShotGame(gameManager_v, a2);
+    bool my_ret = cheto->mCGF->isOnGoldenShotGame();
+    if (ret != my_ret) {
+        RLOGE("isOnGoldenShotGame:gameManager_v:%lx, ret:%d, my_ret:%d", gameManager_v, ret, my_ret);
+    }
+    return ret;
+}
 
 chetoDebugHandleCollision::chetoDebugHandleCollision(chetoDebug *debug) {
     mDebug = debug;
@@ -115,6 +124,7 @@ u_long edgeRestitutionFactor_off = 0;
 u_long scoreHeight_off = 0;
 u_long  scoreLine_off = 0;
 u_long restitution_off = 0;
+u_long isOnGoldenShotGame_off = 0;
 void chetoDebugHandleCollision::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
@@ -129,6 +139,7 @@ void chetoDebugHandleCollision::hook() const {
         scoreHeight_off = 0xed59b4;
         scoreLine_off = 0xed59a8;
         restitution_off = 0xed0e98;
+        isOnGoldenShotGame_off = 0xa29c64;
     }
 
     // hook
@@ -191,6 +202,12 @@ void chetoDebugHandleCollision::hook() const {
         shadowhook_hook_func_addr((void *) (sobase + restitution_off),
                                   (void *) new_restitution,
                                   (void **) &orig_restitution);
+    }
+
+    if (isOnGoldenShotGame_off) {
+        shadowhook_hook_func_addr((void *) (sobase + isOnGoldenShotGame_off),
+                                  (void *) new_isOnGoldenShotGame,
+                                  (void **) &orig_isOnGoldenShotGame);
     }
 }
 

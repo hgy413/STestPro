@@ -1371,7 +1371,7 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         u_long ballB_v =  *(u_long *)(collision_v + mCGD->BallBallCollision_mBallB_off);
         cc_updateVelocity_ballA_ballB(ballA_v, ballB_v);
 
-//        // 发送mBallBallCollisionEvent
+//        // 发送mBallBallCollisionEvent, 屏蔽只是没有碰撞声音
 //        u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
 //        u_long (*collisions_fun)(u_long obj, char **a2);
 //        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions

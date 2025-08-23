@@ -1225,7 +1225,7 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
         collisionTime = cc_time(collision_v);
     }
 
-    double currentTime = collisionTime + (cc_get_monotonic_time_ns() / 1000000.0);  // v8 = v6 + monotonic ms
+    double currentTime = collisionTime +  (double)(cc_get_monotonic_time_ns() / 1000000ULL);
     cc_setTime(collision_v, currentTime);
 
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");

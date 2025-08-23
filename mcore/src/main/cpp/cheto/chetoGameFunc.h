@@ -111,7 +111,7 @@ public:
     int cc_checkGoal(u_long table_v, u_long ball_v);
 
 
-    void cc_handleCollision(u_long table_v,  u_long collision);
+    void cc_handleCollision(u_long table_v,  u_long collision_v);
 
 };
 

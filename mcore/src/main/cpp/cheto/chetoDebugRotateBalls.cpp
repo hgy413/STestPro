@@ -4,9 +4,11 @@
 #include "chetoGameFunc.h"
 
 HOOK_DEF(bool , rotateBalls_visualRequired, u_long table_v, char **a2, double oneLoopTime, bool isSpin) {
-    bool  ret = orig_rotateBalls_visualRequired(table_v, a2, oneLoopTime, isSpin);
-//    RLOGE("rotateBalls_visualRequired:ret:%d--table_v:%08x[%08x]--oneLoopTime:%f--isSpin:%d",
-//         ret, table_v, cheto->mCGF->table(), oneLoopTime, isSpin);
+    bool  ret = cheto->mCGF->cc_rotateBalls_visualRequired(table_v, oneLoopTime, isSpin);
+    if (oneLoopTime != 0.016000) {
+        RLOGE("rotateBalls_visualRequired:ret:%d--table_v:%08x[%08x]--oneLoopTime:%f--isSpin:%d",
+              ret, table_v, cheto->mCGF->table(), oneLoopTime, isSpin);
+    }
     return ret;
 }
 

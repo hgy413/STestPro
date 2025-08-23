@@ -55,6 +55,8 @@ public:
                             double pointEndY,
                             double movingTime_v);
     double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
+    bool onTable(u_long ball); // 是否在桌子上
+
 
     // angle + power
     void calcFirstVelocity_my(double* startVelocity, double* startSpin,
@@ -116,8 +118,9 @@ public:
     void cc_handleCollision(u_long table_v,  u_long collision_v);
     // 尝试简化 cc_handleCollision
     void cc_handleCollision_easy(u_long table_v,  u_long collision_v);
-
     void cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor);
+
+    bool cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin);
 
 };
 

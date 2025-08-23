@@ -303,6 +303,10 @@ double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX
     return result;
 }
 
+bool chetoGameFunc::onTable(u_long ball) {
+    return *(int*)(ball + mCGD->Ball_state_off)  == 1;
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {
@@ -1549,4 +1553,31 @@ void chetoGameFunc::cc_handleRotate(u_long ball_v, double oneLoopTime, double fr
         double newSpinZ = (spinZ <= 0.0) ? spinZMin : spinZMax;  // v28 = (spinZ <= 0) ? min : max
         *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) = newSpinZ;
     }
+}
+
+bool chetoGameFunc::cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin) {
+    u_long balls_v = balls();
+    u_long v20[16] = {0};
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count == 0) {
+        return false;
+    }
+
+    bool ret = false;  // ret
+    do {
+        for (int i = 0; i < count; ++i) {
+            safe_read(u_long, ball_v, v20[1], sizeof(u_long) * i);
+            if (onTable(ball_v)) {
+                if (isSpin
+                && (*(double *)(ball_v + mCGD->Ball_spin_off) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 8) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) != 0.0)) {
+                    // applyVisualRotation 是一个旋转的视觉特效，不加就没特效而已
+                    ret = true;
+                }
+                double friction = frictionFactor();  // from tableSettings
+                cc_handleRotate(ball_v, oneLoopTime, friction);
+            }
+        }
+        count = countByEnumeratingWithState(balls_v, v20);
+    } while (count);
+    return ret;
 }

@@ -1351,3 +1351,127 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
         return;
     }
 }
+
+void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) {
+    double collisionTime = 0.0;  // v6
+    if (collision_v) {
+        collisionTime = cc_time(collision_v);
+    }
+
+    double currentTime = collisionTime +  (double)(cc_get_monotonic_time_ns() / 1000000ULL);
+    cc_setTime(collision_v, currentTime);
+
+    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+    u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
+    u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
+
+    if (cc_isKindOfClass(collision_v, type_BallBallCollision)) {
+        // BallBallCollision 结构体
+        u_long ballA_v = *(u_long *)(collision_v + mCGD->BallBallCollision_mBallA_off);
+        u_long ballB_v =  *(u_long *)(collision_v + mCGD->BallBallCollision_mBallB_off);
+        cc_updateVelocity_ballA_ballB(ballA_v, ballB_v);
+
+//        // 发送mBallBallCollisionEvent
+//        u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallBallCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallBallCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+    if (cc_isKindOfClass(collision_v, type_BallLineCollision)) {
+        // BallLineCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double lineAngle = 0.0;  // lineAngle
+        if (collision_v) {
+            lineAngle = *(double *)(collision_v + mCGD->BallLineCollision_mAngle_off);
+        }
+        double edgeRestitution = 0.0;  // v23
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, lineAngle, edgeRestitution);
+
+        double velMag = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+        if (velMag > 500.0) {
+            double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+            double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+            double invMag = 1.0 / velMag;
+            *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMag * 150.0;
+            *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMag * 150.0;
+        }
+
+        if (*(int *)(ball_v + mCGD->Ball_number_off) == 0) { // 只处理小球，编号为0
+            int goalState = cc_checkGoal(table_v, ball_v);
+            if (goalState != 0) {
+                double velMagAfter = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+                double capSpeed = 50.0;
+                if (isOnGoldenShotGame()) {
+                    capSpeed = 45.0;
+                }
+                if (velMagAfter > capSpeed) {
+                    double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+                    double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+                    double invMagAfter = 1.0 / velMagAfter;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMagAfter * capSpeed;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMagAfter * capSpeed;
+                }
+                *(double *)(ball_v + mCGD->Ball_spin_off) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 8) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) *= 0.25;
+            }
+        }
+
+//        // 发送mBallCushionCollisionEvent
+//        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+
+    if (cc_isKindOfClass(collision_v, type_BallPointCollision)) {
+        // BallPointCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double pointX = 0.0;  // v50
+        double pointY = 0.0;  // v51
+        if (collision_v) {
+            pointX = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off);
+            pointY = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off + 8);
+        }
+        double angle = -safe_atan(pointY - *(double *)(ball_v + mCGD->Ball_position_off + 8), -(pointX - *(double *)(ball_v + mCGD->Ball_position_off)));
+        double edgeRestitution = 0.0;  // v50
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, angle, edgeRestitution);
+
+//        // 发送mBallCushionCollisionEvent
+//        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+}

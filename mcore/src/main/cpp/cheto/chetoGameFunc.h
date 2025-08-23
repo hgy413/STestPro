@@ -112,6 +112,8 @@ public:
 
 
     void cc_handleCollision(u_long table_v,  u_long collision_v);
+    // 尝试简化 cc_handleCollision
+    void cc_handleCollision_easy(u_long table_v,  u_long collision_v);
 
 };
 

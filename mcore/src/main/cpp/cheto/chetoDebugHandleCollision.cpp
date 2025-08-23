@@ -8,7 +8,7 @@ HOOK_DEF(void, handleCollision, u_long table_v, char** a2, u_long collision) {
    // RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = true;
    // orig_handleCollision(table_v, a2, collision);
-    cheto->mCGF->cc_handleCollision(table_v, collision);
+    cheto->mCGF->cc_handleCollision_easy(table_v, collision);
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = false;
 }
 

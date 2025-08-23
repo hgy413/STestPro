@@ -18,3 +18,8 @@ if ( v28 )
 
 2.我感觉collision setTime没什么用，试试不设置它，看能不能正常工作
 确认直接屏蔽 setTime 也能正常工作，
+
+
+3.尝试简化 cc_handleCollision_easy
+a.确认class返回就是原始的，打印确认，所以直接移除,同时使用自实现 cc_isKindOfClass
+b.试着把发送Event干掉，只是声音没有，不影响功能

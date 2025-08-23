@@ -185,6 +185,15 @@ u_long chetoGameFunc::baseSoccerBallSettings(u_long ball) {
     return baseSoccerBallSettings_v;
 }
 
+double chetoGameFunc::friction(u_long baseSoccerBallSettings_v) {
+    if (isValidPtr(baseSoccerBallSettings_v)) {
+        safe_read(double, friction_v, baseSoccerBallSettings_v,
+                  mCGD->BaseSoccerBallSettings_mFriction_off)
+        return friction_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
 double chetoGameFunc::restitution(u_long baseSoccerBallSettings_v) {
     if (isValidPtr(baseSoccerBallSettings_v)) {
         safe_read(double, restitution_v, baseSoccerBallSettings_v,

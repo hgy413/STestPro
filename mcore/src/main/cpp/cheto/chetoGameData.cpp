@@ -194,6 +194,7 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:01889908 78 5E 7C 00                                   DCD aD_8                ; "d"
 .data:0188990C 20 00 00 00                                   DCD 0x20
 * */
+    BaseSoccerBallSettings_mFriction_off = 0x18;
     BaseSoccerBallSettings_mRestitution_off = 0x20;
 
     // fun

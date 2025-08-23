@@ -20,6 +20,20 @@ HOOK_DEF(double , frictionFactor, u_long soccerTableSettings_v, char** a2) {
     return ret;
 }
 
+HOOK_DEF(double, friction, u_long baseSoccerBallSettings_v, char** a2) {
+    double ret = orig_friction(baseSoccerBallSettings_v, nullptr);
+    double my_ret = cheto->mCGF->friction(baseSoccerBallSettings_v);
+    if (!cheto->mCGF->isEqual(ret, my_ret)) {
+        // 打印为0.039999999105930 或 0.070000000298023
+        RLOGE("friction:baseSoccerBallSettings_v:%lx, ret:%.15f, my_ret:%.15f", baseSoccerBallSettings_v, ret, my_ret);
+    }
+    return ret;
+}
+
+HOOK_DEF(void, handleRotate, u_long ball_v, double oneLoopTime, double frictionFactor) {
+    orig_handleRotate(ball_v, oneLoopTime, frictionFactor);
+}
+
 chetoDebugRotateBalls::chetoDebugRotateBalls(chetoDebug *debug) {
     mDebug = debug;
     mCALC = debug->mCALC;
@@ -28,12 +42,16 @@ chetoDebugRotateBalls::chetoDebugRotateBalls(chetoDebug *debug) {
 
 u_long rotateBalls_visualRequired_off = 0;
 u_long frictionFactor_off = 0;
+u_long friction_off = 0;
+u_long handleRotate_off = 0;
 void chetoDebugRotateBalls::hook() const {
     // 在这里实现hook逻辑
     if (strstr(mCALC->mCGF->mCGD->soname.c_str(), "-961.so")) {
         //36.4.1
         rotateBalls_visualRequired_off = 0xF3CB78;
         frictionFactor_off = 0xED5990;
+        friction_off = 0xed0e8c;
+        handleRotate_off = 0x18D9840;
     }
 
     if (rotateBalls_visualRequired_off) {
@@ -46,5 +64,11 @@ void chetoDebugRotateBalls::hook() const {
         shadowhook_hook_func_addr((void *) (mCALC->mCGF->mCGD->sobase + frictionFactor_off),
                                    (void *) new_frictionFactor,
                                    (void **) &orig_frictionFactor);
+    }
+
+    if (friction_off) {
+        shadowhook_hook_func_addr((void *) (mCALC->mCGF->mCGD->sobase + friction_off),
+                                   (void *) new_friction,
+                                   (void **) &orig_friction);
     }
 }

@@ -109,6 +109,7 @@ public:
     u_long SoccerTableSettings_mScoreLine_off = 0;
 
     //BaseSoccerBallSettings
+    u_long BaseSoccerBallSettings_mFriction_off = 0;
     u_long BaseSoccerBallSettings_mRestitution_off = 0;
 
 

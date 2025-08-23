@@ -43,6 +43,7 @@ public:
 
     //BaseSoccerBallSettings
     u_long baseSoccerBallSettings(u_long ball);
+    double friction(u_long baseSoccerBallSettings_v);
     double restitution(u_long baseSoccerBallSettings_v);
 
     // ball

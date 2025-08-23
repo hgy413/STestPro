@@ -1556,7 +1556,8 @@ void chetoGameFunc::cc_handleRotate(u_long ball_v, double oneLoopTime, double fr
 }
 
 bool chetoGameFunc::cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin) {
-    u_long balls_v = balls();
+    // 这里游戏可能使用了临时table，所以不能使用 balls();
+    safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off);
     u_long v20[16] = {0};
     u_long count = countByEnumeratingWithState(balls_v, v20);
     if (count == 0) {
@@ -1569,8 +1570,7 @@ bool chetoGameFunc::cc_rotateBalls_visualRequired(u_long table_v, double oneLoop
             safe_read(u_long, ball_v, v20[1], sizeof(u_long) * i);
             if (onTable(ball_v)) {
                 if (isSpin
-                && (*(double *)(ball_v + mCGD->Ball_spin_off) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 8) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) != 0.0)) {
-                    // applyVisualRotation 是一个旋转的视觉特效，不加就没特效而已
+                    && (*(double *)(ball_v + mCGD->Ball_spin_off) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 8) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) != 0.0)) {
                     ret = true;
                 }
                 double friction = frictionFactor();  // from tableSettings

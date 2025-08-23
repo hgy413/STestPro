@@ -1493,3 +1493,60 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         return;
     }
 }
+
+void chetoGameFunc::cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor) {
+    if (cc_isMovingOrSpinning(ball_v)) {
+        double velocityY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);  // v7 = velocity y (0x20)
+        double spinX = *(double *)(ball_v + mCGD->Ball_spin_off);  // v8 = spin x (0x28)
+        double radius = *(double *)(ball_v + mCGD->Ball_radius_off);  // v9 = radius (0x40)
+        double spinY = *(double *)(ball_v + mCGD->Ball_spin_off + 8);  // v10 = spin y (0x30)
+        double velocityX = *(double *)(ball_v + mCGD->Ball_velocity_off);  // v11 = velocity x (0x18)
+        double spinZ = *(double *)(ball_v + mCGD->Ball_spin_off + 0x10);  // v30 = spin z (0x38)
+
+        double deltaTangential = -(velocityY - spinX * radius);  // v12 = -(vy - spinX * r)
+        double deltaNormal = -(velocityX + spinY * radius);  // v13 = -(vx + spinY * r)
+        double deltaMag = sqrt(deltaTangential * deltaTangential + deltaNormal * deltaNormal);  // v14
+        double scaledMag = deltaMag * 0.00145772595;  // v15 = deltaMag * 0.00145772595
+
+        if (scaledMag > 1.0e-11) {
+            double applyTime = (scaledMag >= oneLoopTime) ? oneLoopTime : scaledMag;  // v16 = min(scaledMag, oneLoopTime)
+            double adjustFactor = applyTime * 196.0 / deltaMag;  // v17 = applyTime * 196.0 / deltaMag
+            double adjustTangential = deltaTangential * adjustFactor;  // v18 = deltaTangential * adjustFactor
+            double adjustNormal = deltaNormal * adjustFactor;  // v19 = deltaNormal * adjustFactor
+            velocityX += adjustNormal;  // vx += adjustNormal
+            velocityY += adjustTangential;  // vy += adjustTangential
+            spinX -= adjustTangential * 2.5 / radius;  // spinX -= adjustTangential * 2.5 / r
+            spinY += adjustNormal * 2.5 / radius;  // spinY += adjustNormal * 2.5 / r
+        }
+
+        if (scaledMag < oneLoopTime) {
+            double remainingTime = oneLoopTime - scaledMag;  // v20 = oneLoopTime - scaledMag
+            double ballFriction = 0.0;  // v21
+            u_long ballSettings_v = *(u_long *)(ball_v + mCGD->Ball_settings_off);  // 0x68
+            if (ballSettings_v) {
+                ballFriction = friction(ballSettings_v);
+            }
+            double deceleration = remainingTime * (ballFriction * frictionFactor * -980.0) / sqrt(velocityY * velocityY + velocityX * velocityX);  // v24
+            double frictionScale = fmax(deceleration + 1.0, 0.0);  // v24 = max(deceleration + 1.0, 0.0)
+            velocityY *= frictionScale;  // vy *= frictionScale
+            double negVelocityX = -(velocityX * frictionScale);  // v25 = -(vx * frictionScale)
+            velocityX *= frictionScale;  // vx *= frictionScale
+            spinX = velocityY / radius;  // spinX = vy / r
+            spinY = negVelocityX / radius;  // spinY = negVx / r
+        }
+
+        *(double *)(ball_v + mCGD->Ball_velocity_off) = velocityX;
+        *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velocityY;
+        *(double *)(ball_v + mCGD->Ball_spin_off) = spinX;
+        *(double *)(ball_v + mCGD->Ball_spin_off + 8) = spinY;
+
+        double spinZDelta = oneLoopTime * 9.8;  // v26 = oneLoopTime * 9.8
+        if (*(int *)(ball_v + mCGD->Ball_number_off)) {  // if number != 0
+            spinZDelta = oneLoopTime * 9.8 * 0.5;  // v26 *= 0.5
+        }
+        double spinZMin = fmin(spinZ + spinZDelta, 0.0);  // v27 = min(spinZ + delta, 0.0)
+        double spinZMax = fmax(spinZ - spinZDelta, 0.0);  // v28 = max(spinZ - delta, 0.0)
+        double newSpinZ = (spinZ <= 0.0) ? spinZMin : spinZMax;  // v28 = (spinZ <= 0) ? min : max
+        *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) = newSpinZ;
+    }
+}

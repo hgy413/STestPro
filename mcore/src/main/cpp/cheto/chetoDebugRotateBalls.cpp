@@ -31,7 +31,12 @@ HOOK_DEF(double, friction, u_long baseSoccerBallSettings_v, char** a2) {
 }
 
 HOOK_DEF(void, handleRotate, u_long ball_v, double oneLoopTime, double frictionFactor) {
-    orig_handleRotate(ball_v, oneLoopTime, frictionFactor);
+    cheto->mCGF->cc_handleRotate(ball_v, oneLoopTime, frictionFactor);
+    // 固定 oneLoopTime:0.016000--frictionFactor:1.000000
+    if (oneLoopTime != 0.016000 || !cheto->mCGF->isEqual(frictionFactor, 1.0)) {
+        RLOGE("handleRotate:ball_v:%08x--oneLoopTime:%f--frictionFactor:%f",
+              ball_v, oneLoopTime, frictionFactor);
+    }
 }
 
 chetoDebugRotateBalls::chetoDebugRotateBalls(chetoDebug *debug) {
@@ -51,7 +56,7 @@ void chetoDebugRotateBalls::hook() const {
         rotateBalls_visualRequired_off = 0xF3CB78;
         frictionFactor_off = 0xED5990;
         friction_off = 0xed0e8c;
-        handleRotate_off = 0x18D9840;
+        handleRotate_off = 0xD7DD08;
     }
 
     if (rotateBalls_visualRequired_off) {
@@ -70,5 +75,11 @@ void chetoDebugRotateBalls::hook() const {
         shadowhook_hook_func_addr((void *) (mCALC->mCGF->mCGD->sobase + friction_off),
                                    (void *) new_friction,
                                    (void **) &orig_friction);
+    }
+
+    if (handleRotate_off) {
+        shadowhook_hook_func_addr((void *) (mCALC->mCGF->mCGD->sobase + handleRotate_off),
+                                   (void *) new_handleRotate,
+                                   (void **) &orig_handleRotate);
     }
 }

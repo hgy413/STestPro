@@ -117,6 +117,8 @@ public:
     // 尝试简化 cc_handleCollision
     void cc_handleCollision_easy(u_long table_v,  u_long collision_v);
 
+    void cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor);
+
 };
 
 

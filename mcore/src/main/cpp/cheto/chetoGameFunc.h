@@ -36,6 +36,7 @@ public:
 
     //SoccerTableSettings
     u_long soccerTableSettings();
+    double  frictionFactor();
     double  edgeRestitutionFactor();
     double  scoreHeight();
     double  scoreLine();

@@ -141,6 +141,15 @@ u_long chetoGameFunc::soccerTableSettings() {
     return 0;
 }
 
+double  chetoGameFunc::frictionFactor() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, frictionFactor_v, soccerTableSettings_v, mCGD->BaseSoccerBallSettings_mFrictionFactor_off)
+        return frictionFactor_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
 double  chetoGameFunc::edgeRestitutionFactor() {
     u_long soccerTableSettings_v = soccerTableSettings();
     if (isValidPtr(soccerTableSettings_v)) {

@@ -119,5 +119,18 @@ if (curTable != table) {
 
 
 
+总结：
+
+每帧（oneLoopTime ≈0.016s，60FPS）调用一次process_visualsRequired_，用于模拟球的运动、检测/处理碰撞、检查进球，并更新自旋/速度。它返回 bool 表示是否需要视觉渲染（有移动或旋转时为 true）。
+主要逻辑：
+1.调用 cc_findFirstCollision 查找最早碰撞事件，计算 moveTime（最短碰撞时间或0.016s)，如果有碰撞，碰撞对象中可能是碰球，碰角，或碰边
+
+2.遍历所有球：如果球在移动/旋转中，调用 cc_move 更新对应球的位置(基于球的当前加速度和moveTime计算)，并设 isMove=true；否则调用 cc_stop 停止球
+
+3.如果有碰撞，调用 cc_handleCollision 更新碰撞球的速度/自旋
+
+4.调用 cc_checkGoal_all 检查小足球是否进球门，并更新 shotGoalState（1/2 表示球门）, shotGoalState只更新一次，因为进球就结束循环了（触发结束循环条件1）
+
+5.循环外调用 cc_rotateBalls_visualRequired 更新所有球的自旋/速度衰减（摩擦），判断所有球是不是都停止旋转了（如果所有球停止旋转而且isMove=false，触发结束循环条件2）
 
 

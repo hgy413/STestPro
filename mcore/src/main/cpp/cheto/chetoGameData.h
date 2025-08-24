@@ -55,6 +55,7 @@ public:
     u_long Table_mBallCushionCollisionEvent_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
     u_long Table_mFlipped_off = 0;
+    u_long Table_shotGoalState_off = 0;
     u_long Table_minPower_off = 0;
     u_long Table_maxPower_off = 0;
 

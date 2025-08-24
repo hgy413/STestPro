@@ -56,7 +56,7 @@ public:
                             double movingTime_v);
     double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
     bool onTable(u_long ball); // 是否在桌子上
-
+    u_long getBallByNumber(u_long table_v, int index);
 
     // angle + power
     void calcFirstVelocity_my(double* startVelocity, double* startSpin,
@@ -70,6 +70,7 @@ public:
     bool hasEnoughPower(); // 是否有足够的力量
     double calculateFinalPower_forBall(int number, double power);
     double safe_atan(double dx, double dy);
+
 
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);
@@ -99,6 +100,8 @@ public:
     u_long cc_objectAtIndex(u_long a1, u_long index);
     bool cc_isMoving(u_long ball);
     bool cc_isMovingOrSpinning(u_long ball);
+    void cc_move(u_long ball_v, double moveTime);
+    void cc_stop(u_long ball_v);
     void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
     bool cc_onTable(u_long ball);
     double cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time);
@@ -112,8 +115,8 @@ public:
     bool cc_isKindOfClass(u_long obj, u_long clssObj);
     void cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB);
     void cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor);
+    void cc_checkGoal_all(u_long table_v);
     int cc_checkGoal(u_long table_v, u_long ball_v);
-
 
     void cc_handleCollision(u_long table_v,  u_long collision_v);
     // 尝试简化 cc_handleCollision
@@ -121,6 +124,7 @@ public:
     void cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor);
 
     bool cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin);
+    bool cc_process_visualsRequired(u_long table_v, double oneLoopTime, bool isSpin);
 
 };
 

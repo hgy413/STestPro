@@ -83,6 +83,7 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Table_mBallCushionCollisionEvent_off = 0x2BC;
     Table_mWasSomethingMoving_off = 0x2C1;
     Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
+    Table_shotGoalState_off = 0x31C;
     Table_minPower_off = 0x320;
     Table_maxPower_off = 0x328;
 

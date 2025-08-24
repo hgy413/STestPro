@@ -40,7 +40,7 @@ HOOK_DEF(bool, process_visualsRequired, u_long table,  char** a2, double oneLoop
         }
     }
 
-    bool ret = orig_process_visualsRequired(table, a2, oneLoopTime, isSpin);
+    bool ret = cheto->mCGF->cc_process_visualsRequired(table, oneLoopTime, isSpin);
     //RLOGE("process_visualsRequired ret:%d", ret);
     
     // 清除标志位

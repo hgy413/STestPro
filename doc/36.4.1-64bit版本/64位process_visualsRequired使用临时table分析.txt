@@ -80,15 +80,44 @@ if (curTable != table) {
 
 可以看到，在首次变化时，所有球的坐标都是相同的，只有 ball[1]有加速度变化
 
+结论： 在 Penalty 比赛 中，table必然和我们拿到的table不同，而在2v2中，有几率出现table和我们拿到的table不同，
+差异都是初始加速度不同，真实table的初始加速度必然和我们计算的相同，
+
+
+3.我们打印 process_visualsRequired 的调用栈
+在 2v2 中，
+  
+我方出手：
+  #00 pc 0001861f  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #01 pc 000188b7  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #02 pc 0001dd97  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #03 pc 01a7afcf  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #04 pc 015d9757  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #05 pc 01db8a17  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+
+对方出手：
+  #00 pc 0001861f  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #01 pc 000188b7  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #02 pc 0001dd97  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #03 pc 01a77a2b  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #04 pc 018a9e47  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #05 pc 018ad5f7  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  
+对应skipToAnimationEnd_  这里可以用于大循环模拟
+
+  
+  
+在 Penalty 比赛中：
+  backtrace:
+  #00 pc 0001861f  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #01 pc 000188b7  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #02 pc 0001dd97  /data/user/0/com.lulu.luluboxsuper/files/plugin_files/4183439052115b474f5003abe821eaa6_lib/libcom.miniclip.soccerstars.so
+  #03 pc 01a77a2b  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #04 pc 015af047  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  #05 pc 015ae8cb  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
+  
 
 
 
 
 
-
-
-先过滤掉对手出手的场景
-
-
-
-1.当table不同时，我们尝试打印它的balls和我们的balls的坐标，加速度，spin是不是相同

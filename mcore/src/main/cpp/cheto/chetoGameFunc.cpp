@@ -307,6 +307,34 @@ bool chetoGameFunc::onTable(u_long ball) {
     return *(int*)(ball + mCGD->Ball_state_off)  == 1;
 }
 
+u_long chetoGameFunc::getBallByNumber(u_long table_v, int index) {
+    if (!isValidPtr(table_v)) {
+        return 0;
+    }
+    safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
+    if (!isValidPtr(balls_v)) {
+        return 0;
+    }
+
+    u_long v20[22] = {0};
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count) {
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (isValidPtr(ball)) {
+                    safe_read(int, ballNum, ball, mCGD->Ball_number_off); // 注意，number是int
+                    if (ballNum == index) {
+                        return ball;
+                    }
+                }
+            }
+            count = countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+    return 0;
+}
+
 // angle + power
 void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
                                          int selectBallNum, double angle, double power) {
@@ -796,6 +824,28 @@ bool chetoGameFunc::cc_isMovingOrSpinning(u_long ball) {
     return true;
 }
 
+void chetoGameFunc::cc_move(u_long ball_v, double moveTime) {
+    // 参考arm32 36.4.1
+    double vx = *(double *) (ball_v + mCGD->Ball_velocity_off);  // v2 = velocity x (0x18)
+    if (vx != 0.0) {
+        double px = *(double *) (ball_v + mCGD->Ball_position_off);  // v3 = position x (0x08)
+        double py = *(double *) (ball_v + mCGD->Ball_position_off + 8) + *(double *) (ball_v + mCGD->Ball_velocity_off + 8) * moveTime;  // v4 = py (0x10) + vy (0x20) * time
+        *(char *) (ball_v + mCGD->Ball_modified_off) = 1;  // modified = 1 (0x60)
+        *(double *) (ball_v + mCGD->Ball_position_off) = px + vx * moveTime;  // px += vx * time
+        *(double *) (ball_v + mCGD->Ball_position_off + 8) = py;  // py = v4
+    }
+}
+
+void chetoGameFunc::cc_stop(u_long ball_v) {
+    // 参考arm32 36.4.1
+    *(double *)(ball_v + mCGD->Ball_velocity_off) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off + 8) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) = 0.0;
+    // 先不管 visualSettings
+}
+
 void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball) {
     double ballPositionX = *(double *)(ball + mCGD->Ball_position_off);
     double ballPositionY = *(double *)(ball + mCGD->Ball_position_off + 8);
@@ -1197,6 +1247,19 @@ void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, do
     *(double *)(ball + mCGD->Ball_spin_off + 0x10) = spinZ + adjustValue * -2.5 / radius;  // v11 + v23 * -2.5 / v10
 }
 
+void chetoGameFunc::cc_checkGoal_all(u_long table_v) {
+    int  shotGoalState = *(int *)(table_v + mCGD->Table_shotGoalState_off);
+    if (!shotGoalState) {
+        u_long ball_zero = getBallByNumber(table_v, 0);
+        int goalState = cc_checkGoal(table_v, ball_zero);
+        if (goalState) {
+            *(int *)(table_v + mCGD->Table_shotGoalState_off) = goalState;
+            RLOGE("[cc_checkGoal_all] ball 0 scored goal: %d", goalState);
+            // mGoalCallback 先不管了
+        }
+    }
+}
+
 /*
  * 1.只计算小球，大球就算进了球门，也是0
  * 2.返回1，表示进了左边球门，返回2表示进了右边球门，返回0表示没有进球，
@@ -1581,4 +1644,59 @@ bool chetoGameFunc::cc_rotateBalls_visualRequired(u_long table_v, double oneLoop
         count = countByEnumeratingWithState(balls_v, v20);
     } while (count);
     return ret;
+}
+
+bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTime, bool isSpin) {
+    bool isMove = false;  // isMove
+    double remainTime = oneLoopTime;  // remainTime
+    if (oneLoopTime <= 1.0e-11) {
+        return false;
+    }
+
+    do {
+        u_long collision_v = cc_findFirstCollision(remainTime);  // collision_cur
+        double moveTime = remainTime;  // moveTime
+        if (collision_v) {
+            moveTime = cc_time(collision_v);
+        }
+
+        safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off);
+        u_long v20[16] = {0};  // var70
+        u_long count = countByEnumeratingWithState(balls_v, v20);  // count
+        if (count != 0) {
+            do {
+                for (u_long i = 0; i < count; ++i) {
+                    safe_read(u_long, ball_v, v20[1], sizeof(u_long) * i);
+
+                    int ballState = *(int *)(ball_v + mCGD->Ball_state_off);  // v20 = 0x5C
+                    bool isRotating;
+                    if (isSpin) {
+                        isRotating = cc_isMovingOrSpinning(ball_v);
+                    } else {
+                        isRotating = cc_isMoving(ball_v);
+                    }
+                    if (isRotating && ballState == 1) {
+                        cc_move(ball_v, moveTime);  // of_move_
+                        isMove = true;
+                    } else {
+                        cc_stop(ball_v);  // of_stop
+                    }
+                }
+                count = countByEnumeratingWithState(balls_v, v20);
+            } while (count);
+        }
+
+        if (collision_v) {
+            cc_handleCollision(table_v, collision_v);
+        }
+       //cc_checkGoal_all(table_v);
+        void (*checkGoal_fun)(u_long table, char** a2);
+        *(u_long *) (&checkGoal_fun) = getClassFunc(table_v, mCGD->sobase + 0x18B56E4); // of_checkGoal
+        checkGoal_fun(table_v, nullptr);
+
+        remainTime = remainTime - moveTime;
+    } while (remainTime > 1.0e-11);
+
+    bool hasVisual = cc_rotateBalls_visualRequired(table_v, oneLoopTime, isSpin);
+    return (hasVisual || isMove);
 }

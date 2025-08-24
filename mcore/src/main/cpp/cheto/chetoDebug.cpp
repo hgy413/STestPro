@@ -31,6 +31,169 @@ chetoDebug::~chetoDebug() {
     mRotateBalls = nullptr;
 }
 
+void chetoDebug::printCmpTable(std::string strTAG, u_long tableA, u_long tableB) {
+    if (!isValidPtr(tableA) || !isValidPtr(tableB)) {
+        RLOGE("%s tableA or tableB is null", strTAG.c_str());
+        return;
+    }
+
+    if (tableA == tableB) {
+        RLOGE("%s tableA and tableB pointer is same: %08x", strTAG.c_str(), tableA);
+        return;
+    }
+
+    chetoGameData *mCGD = mCALC->mCGF->mCGD;
+
+    // 获取两个table的balls
+    safe_read(u_long, ballsA_v, tableA, mCGD->Table_mBalls_off);
+    safe_read(u_long, ballsB_v, tableB, mCGD->Table_mBalls_off);
+
+    if (!isValidPtr(ballsA_v) || !isValidPtr(ballsB_v)) {
+        RLOGE("%s tableA or tableB balls is null", strTAG.c_str());
+        return;
+    }
+
+    // 如果balls指针相同，直接返回
+    if (ballsA_v == ballsB_v) {
+        RLOGE("%s tableA and tableB balls pointer is same: %08x", strTAG.c_str(), ballsA_v);
+        return;
+    }
+
+    // 遍历tableA的balls
+    u_long v20A[16] = {0};
+    u_long countA = mCALC->mCGF->countByEnumeratingWithState(ballsA_v, v20A);
+
+    // 遍历tableB的balls
+    u_long v20B[16] = {0};
+    u_long countB = mCALC->mCGF->countByEnumeratingWithState(ballsB_v, v20B);
+
+    RLOGE("%s table balls count: A=%d, B=%d", strTAG.c_str(), countA, countB);
+
+    // 取较小的count进行比较，避免越界
+    u_long minCount = (countA < countB) ? countA : countB;
+
+    if (countA > 0 && countB > 0) {
+        do {
+            for (int i = 0; i < minCount; ++i) {
+                safe_read(u_long, ballA, v20A[1], sizeof(u_long) * i);
+                safe_read(u_long, ballB, v20B[1], sizeof(u_long) * i);
+
+                if (isValidPtr(ballA) && isValidPtr(ballB)) {
+                    // 比较球的数据，如果不同就打印
+                    printCmpBall_s(strTAG + "[table]", ballA, ballB);
+                }
+            }
+
+            // 继续枚举
+            countA = mCALC->mCGF->countByEnumeratingWithState(ballsA_v, v20A);
+            countB = mCALC->mCGF->countByEnumeratingWithState(ballsB_v, v20B);
+            minCount = (countA < countB) ? countA : countB;
+
+        } while (countA > 0 && countB > 0);
+    }
+
+    // 如果count不同，记录差异
+    if (countA != countB) {
+        RLOGE("%s table balls count mismatch: A=%d, B=%d", strTAG.c_str(), countA, countB);
+    }
+}
+
+std::string chetoDebug::printCmpBall_s(std::string strTAG, u_long ballA, u_long ballB) {
+    if (isValidPtr(ballA) && isValidPtr(ballB)) {
+        chetoGameData *mCGD = mCALC->mCGF->mCGD;
+        int ballA_number = *(int *) (ballA + mCGD->Ball_number_off);
+        double *ballA_position = (double *) (ballA + mCGD->Ball_position_off);
+        double *ballA_velocity = (double *) (ballA + mCGD->Ball_velocity_off);
+        double *ballA_spin = (double *) (ballA + mCGD->Ball_spin_off);
+
+        int ballB_number = *(int *) (ballB + mCGD->Ball_number_off);
+        double *ballB_position = (double *) (ballB + mCGD->Ball_position_off);
+        double *ballB_velocity = (double *) (ballB + mCGD->Ball_velocity_off);
+        double *ballB_spin = (double *) (ballB + mCGD->Ball_spin_off);
+
+        if (ballA_number != ballB_number
+            || false ==isEqual(ballA_position[0], ballB_position[0])
+            || false ==isEqual(ballA_position[1], ballB_position[1])
+            || false ==isEqual(ballA_velocity[0], ballB_velocity[0])
+            || false ==isEqual(ballA_velocity[1], ballB_velocity[1])
+            || false ==isEqual(ballA_spin[0], ballB_spin[0])
+            || false ==isEqual(ballA_spin[1], ballB_spin[1])
+            || false ==isEqual(ballA_spin[2], ballB_spin[2])
+                ) {
+            std::string strBallA = printSysBall_s(strTAG + "[ballA cmp]", ballA);
+            std::string strBallB = printSysBall_s(strTAG + "[ballB cmp]", ballB);
+            if (!strBallA.empty()) {
+                RLOGE("%s", strBallA.c_str());
+            }
+            if (!strBallB.empty()) {
+                RLOGE("%s", strBallB.c_str());
+            }
+        } else {
+            std::string strBallA = printSysBall_s(strTAG + "[ball]", ballA);
+            RLOGE("%s ballA and ballB are same: %s", strTAG.c_str(), strBallA.c_str());
+        }
+    }
+
+    return "";
+}
+
+std::string chetoDebug::printSysBall_s(std::string strTAG, u_long ball) {
+    if (!isValidPtr(ball)) {
+        return "";
+    }
+
+    chetoGameData *mCGD = mCALC->mCGF->mCGD;
+    int number = *(int *)(ball + mCGD->Ball_number_off);
+    double *position = (double *)(ball + mCGD->Ball_position_off);
+    double *velocity = (double *)(ball + mCGD->Ball_velocity_off);
+    double *spin = (double *)(ball + mCGD->Ball_spin_off);
+    int state = *(int *)(ball + mCGD->Ball_state_off);
+
+    return printBallInfo_s(strTAG, number, position, velocity, spin, state);
+}
+
+std::string chetoDebug::printBallInfo_s(std::string strTAG, int number, double *position,
+                                        double *velocity, double *spin, int state) {
+    // 安全检查
+    if (!position || !velocity || !spin) {
+        return "";
+    }
+
+    char buff[600];
+    bool isSpinZero = (spin[0] == 0.0 && spin[1] == 0.0 && spin[2] == 0.0);
+    bool isVelocityZero = (velocity[0] == 0.0 && velocity[1] == 0.0);
+
+    // 构建格式字符串
+    std::string format = strTAG + " n[%d]:p:{%0.15f-%0.15f}";
+
+    if (!isVelocityZero && !isSpinZero) {
+        // velocity和spin都不为0
+        snprintf(buff, sizeof(buff),
+                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f},st:%d\n",
+                 strTAG.c_str(), number, position[0], position[1], velocity[0], velocity[1],
+                 spin[0], spin[1], spin[2], state);
+    } else if (isVelocityZero && !isSpinZero) {
+        // 只有velocity为0
+        snprintf(buff, sizeof(buff),
+                 "%s n[%d]:p:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f},st:%d\n",
+                 strTAG.c_str(), number, position[0], position[1],
+                 spin[0], spin[1], spin[2], state);
+    } else if (!isVelocityZero && isSpinZero) {
+        // 只有spin为0
+        snprintf(buff, sizeof(buff),
+                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f},st:%d\n",
+                 strTAG.c_str(), number, position[0], position[1],
+                 velocity[0], velocity[1], state);
+    } else {
+        // velocity和spin都为0
+        snprintf(buff, sizeof(buff),
+                 "%s n[%d]:p:{%0.15f-%0.15f},st:%d\n",
+                 strTAG.c_str(), number, position[0], position[1], state);
+    }
+
+    return std::string(buff);
+}
+
 
 std::set<u_long> logOnceSet;
 HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
@@ -75,6 +238,14 @@ HOOK_DEF(u_long, getClassFunc, u_long param, char** funOffset) {
         }
     }
     return funAddr;
+}
+
+bool chetoDebug::isSimilar(double a1, double a2) {
+    return  mCALC->mCGF->isSimilar(a1, a2);;
+}
+
+bool chetoDebug::isEqual(double a1, double a2) {
+    return mCALC->mCGF->isEqual(a1, a2);
 }
 
 u_long getClassFunc_off = 0;

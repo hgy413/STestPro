@@ -1,0 +1,94 @@
+process_visualsRequired 使用的table会变化，可能和我们取得的table不相同
+
+前提确认：
+1.在 process_visualsRequired 击球的瞬间，选中球不存在了？
+chetoGameFunc *mCGF = cheto->mCGF;
+chetoGameData *mCGD = mCGF->mCGD;
+safe_read(u_long, selectedBall, table, mCGD->Table_mSelectedBall_off);
+safe_read(u_long, my_selectedBall, my_table, mCGD->Table_mSelectedBall_off);
+if (selectedBall != 0 || my_selectedBall != 0) {
+	safe_read(int, selectedBallNumber, selectedBall, mCGD->Ball_number_off);
+	safe_read(int, my_selectedBallNumber, my_selectedBall,mCGD->Ball_number_off);
+	int teamType = mCGF->getTeamType(selectedBall);  // 0表示我方球
+	int my_teamType = mCGF->getTeamType(my_selectedBall);  // 0表示我方球
+	RLOGE("process_visualsRequired, selectedBall[%d]:%p[%s][%d], my_selectedBall[%d]:%p[%s][%d]",
+		  selectedBallNumber, selectedBall, teamType == 0 ? "our" : "opponent", teamType,
+		  my_selectedBallNumber, my_selectedBall, my_teamType == 0 ? "our" : "opponent", my_teamType);
+} else {
+	RLOGE("process_visualsRequired, selectedBall:%p, my_selectedBall:%p", selectedBall, my_selectedBall);
+}
+if (table != my_table) {
+	RLOGE("process_visualsRequired table not match: param:%08x, get:%08x", table, my_table);
+	cheto->mDebug->printCmpTable("process_visualsRequired", table, my_table);
+}
+
+在2v2时，我方出手，选中球会消失，而对方出手，选中球是有值的， 打印如下：
+结论：
+我方出手，selectedBall = 0， 对方出手， selectedBall != 0，
+无论是我方出手，还是对方出手，未发现 table != my_table 的情况
+
+在 Penalty 比赛中：
+  process_visualsRequired, selectedBall[1]:0x7826784008[opponent][1], my_selectedBall[1]:0x78268d5a48[our][0]
+  process_visualsRequired table not match: param:99083e08, get:9901f808
+  process_visualsRequired table balls count: A=2, B=2
+  process_visualsRequired[table][ballA cmp] n[0]:p:{60.000000000000000-0.000000000000000},st:1
+  process_visualsRequired[table][ballB cmp] n[0]:p:{60.000000000000000-0.000000000000000},st:1
+  process_visualsRequired[table][ballA cmp] n[1]:p:{-40.000000000000000-0.000000000000000},v:{239.860476320746898-8.182414019372516},st:1
+  process_visualsRequired[table][ballB cmp] n[1]:p:{-40.000000000000000-0.000000000000000},st:1
+看起来初始球是一样的坐标，只是加速度不同
+
+2. 换一种测试，我们记录下 process_visualsRequired 的 table，只有 table变化时，我们才和 my_table比较，也就是只比较首次
+if (curTable != table) {
+	curTable = table;
+	chetoGameFunc *mCGF = cheto->mCGF;
+	chetoGameData *mCGD = mCGF->mCGD;
+	safe_read(u_long, selectedBall, table, mCGD->Table_mSelectedBall_off);
+	safe_read(u_long, my_selectedBall, my_table, mCGD->Table_mSelectedBall_off);
+	if (selectedBall != 0 || my_selectedBall != 0) {
+		safe_read(int, selectedBallNumber, selectedBall, mCGD->Ball_number_off);
+		safe_read(int, my_selectedBallNumber, my_selectedBall,mCGD->Ball_number_off);
+		int teamType = mCGF->getTeamType(selectedBall);  // 0表示我方球
+		int my_teamType = mCGF->getTeamType(my_selectedBall);  // 0表示我方球
+		RLOGE("process_visualsRequired, selectedBall[%d]:%p[%s][%d], my_selectedBall[%d]:%p[%s][%d]",
+			  selectedBallNumber, selectedBall, teamType == 0 ? "our" : "opponent", teamType,
+			  my_selectedBallNumber, my_selectedBall, my_teamType == 0 ? "our" : "opponent", my_teamType);
+	} else {
+		RLOGE("process_visualsRequired, selectedBall:%p, my_selectedBall:%p", selectedBall, my_selectedBall);
+	}
+	if (table != my_table) {
+		RLOGE("process_visualsRequired table not match: param:%08x, get:%08x", table, my_table);
+		cheto->mDebug->printCmpTable("process_visualsRequired", table, my_table);
+	}
+}
+在2v2时:
+
+
+
+在 Penalty 比赛中：
+  chetoCueProperty[cue-change]:{0.969600000000000---0.294500000000000}{1}{192.960488820088301---58.528801600552022}{-0.000000000000000---0.000000000000000--0.000000000000000}
+  takeActualShot_angle_spin_playSound:velocityX:0.000000000000000,mStartVelocity[0]:192.960488820088301,-192.960488820088301,0
+  takeActualShot_angle_spin_playSound:velocityY:0.000000000000000,mStartVelocity[1]:-58.528801600552022,58.528801600552022,0
+  process_visualsRequired, selectedBall[1]:0x77de66a988[opponent][1], my_selectedBall[1]:0x77ce7968c8[our][0]
+  process_visualsRequired table not match: param:cf11ee08, get:dd373308
+  process_visualsRequired table balls count: A=5, B=5
+  process_visualsRequired[table] ballA and ballB are same: ball[0]
+  process_visualsRequired[table][ballA cmp] n[1]:p:{-60.000000000000000-35.000000000000000},v:{192.960488820088301--58.528801600552022},st:1
+  process_visualsRequired[table][ballB cmp] n[1]:p:{-60.000000000000000-35.000000000000000},st:1
+  process_visualsRequired[table] ballA and ballB are same: ball[2]
+  process_visualsRequired[table] ballA and ballB are same: ball[3]
+  process_visualsRequired[table] ballA and ballB are same: ball[4]
+
+可以看到，在首次变化时，所有球的坐标都是相同的，只有 ball[1]有加速度变化
+
+
+
+
+
+
+
+
+先过滤掉对手出手的场景
+
+
+
+1.当table不同时，我们尝试打印它的balls和我们的balls的坐标，加速度，spin是不是相同

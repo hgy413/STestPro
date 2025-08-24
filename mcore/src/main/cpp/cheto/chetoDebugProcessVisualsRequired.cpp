@@ -5,37 +5,40 @@
 #include "mystack.h"
 
 // 对应calc_oneloop
-HOOK_DEF(bool, process_visualsRequired, u_long table, char** a2, double oneLoopTime, bool isSpin) {
+HOOK_DEF(bool, process_visualsRequired, u_long table,  char** a2, double oneLoopTime, bool isSpin) {
     // 设置标志位，表示正在执行process_visualsRequired
     cheto->mDebug->mPVR->mIsInProcessVisualsRequired = true;
 // 只能在balls_v不为空时才能getClassFunc
 //    u_long fun_addr = cheto->mCGF->getClassFunc(cheto->mCGF->balls(), cheto->mCGF->mCGD->sobase + 0x259B188);
 //    RLOGE("countByEnumeratingWithState_off:%p[%s]", fun_addr - cheto->mCGF->mCGD->sobase, (char *) (*(u_long *) (cheto->mCGF->mCGD->sobase + 0x259B188)));
 //
-    u_long table_v = cheto->mCGF->table();
-    //RLOGE("process_visualsRequired:table:%08x[%08x], oneLoopTime:%f, isSpin:%d", table, table_v, oneLoopTime, isSpin);
+    u_long my_table = cheto->mCGF->table();
     // process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，
     // 所以mSelectedBall会为null，你只能通过遍历打印velocity，你会发现第一次进来时，process_visualsRequired 和 takeActualShot_angle_spin_playSound设置的velocity相同
-//    chetoGameFunc* CGF = cheto->mCGF;
-//    u_long balls_v = CGF->balls();
-//    u_long v20[16] = {0};
-//    u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
-//    if (count) {
-//        do {
-//            for (int i = 0; i < count; ++i) {
-//                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
-//                if (!isValidPtr(ball)) {
-//                    return false;
-//                }
-//                safe_read(double, velocityX, ball, cheto->mCGF->mCGD->Ball_velocity_off);
-//                safe_read(double, velocityY, ball, cheto->mCGF->mCGD->Ball_velocity_off + 8);
-//                if (velocityX != 0 || velocityY != 0) {
-//                    RLOGE("process_visualsRequired:ball:%08x, velocity:{%f--%f}", ball, velocityX, velocityY);
-//                }
-//            }
-//            count = CGF->countByEnumeratingWithState(balls_v, v20);
-//        } while (count);
-//    }
+    if (cheto->mDebug->mPVR->mCurrentTable_v != table) { //仅table变化时打印一次，不再无限打印
+        cheto->mDebug->mPVR->mCurrentTable_v = table;
+        RLOGE("process_visualsRequired mCurrentTable_v:%08x, my_table:%08x", cheto->mDebug->mPVR->mCurrentTable_v, my_table);
+        chetoGameFunc *mCGF = cheto->mCGF;
+        chetoGameData *mCGD = mCGF->mCGD;
+        safe_read(u_long, selectedBall, table, mCGD->Table_mSelectedBall_off);
+        safe_read(u_long, my_selectedBall, my_table, mCGD->Table_mSelectedBall_off);
+        if (selectedBall != 0 || my_selectedBall != 0) {
+            safe_read(int, selectedBallNumber, selectedBall, mCGD->Ball_number_off);
+            safe_read(int, my_selectedBallNumber, my_selectedBall,mCGD->Ball_number_off);
+            int teamType = mCGF->getTeamType(selectedBall);  // 0表示我方球
+            int my_teamType = mCGF->getTeamType(my_selectedBall);  // 0表示我方球
+            RLOGE("process_visualsRequired, selectedBall[%d]:%p[%s][%d], my_selectedBall[%d]:%p[%s][%d]",
+                  selectedBallNumber, selectedBall, teamType == 0 ? "our" : "opponent", teamType,
+                  my_selectedBallNumber, my_selectedBall, my_teamType == 0 ? "our" : "opponent", my_teamType);
+        } else {
+            RLOGE("process_visualsRequired, selectedBall:%p, my_selectedBall:%p", selectedBall, my_selectedBall);
+        }
+
+        if (table != my_table) {
+            RLOGE("process_visualsRequired table not match: table:%08x, my_table:%08x", table, my_table);
+            cheto->mDebug->printCmpTable("process_visualsRequired", table, my_table);
+        }
+    }
 
     bool ret = orig_process_visualsRequired(table, a2, oneLoopTime, isSpin);
     //RLOGE("process_visualsRequired ret:%d", ret);
@@ -45,8 +48,6 @@ HOOK_DEF(bool, process_visualsRequired, u_long table, char** a2, double oneLoopT
     
     return ret;// 返回true表示继续循环，返回false表示结束计算
 }
-
-
 
 
 HOOK_DEF(u_long, countByEnumeratingWithState, u_long a1, char** a2, u_long *result) {

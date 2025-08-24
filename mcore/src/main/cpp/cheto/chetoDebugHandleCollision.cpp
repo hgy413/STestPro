@@ -5,9 +5,9 @@
 #include "mystack.h"
 
 HOOK_DEF(void, handleCollision, u_long table_v, char** a2, u_long collision) {
-   // RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
+    // RLOGE("handleCollision:table_v:%lx[%lx],collision:%lx, time:%.15f", table_v, cheto->mCGF->table(), collision, cheto->mCGF->cc_time(collision));
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = true;
-   // orig_handleCollision(table_v, a2, collision);
+    // orig_handleCollision(table_v, a2, collision);
     cheto->mCGF->cc_handleCollision_easy(table_v, collision);
     cheto->mDebug->mHandleCollision->mIsInHandleCollision = false;
 }
@@ -29,7 +29,7 @@ HOOK_DEF(void , adjustSpinZWithAngle, u_long ball_v, double angle) {
 
 HOOK_DEF(void, updateVelocity_ballA_ballB, u_long ballA, u_long ballB_) {
     // 这里不需要打印
-   // RLOGE("updateVelocity_ballA_ballB:ballA:%lx, ballB:%lx", ballA, ballB_);
+    //RLOGE("updateVelocity_ballA_ballB:ballA:%lx, ballB:%lx", ballA, ballB_);
     cheto->mCGF->cc_updateVelocity_ballA_ballB(ballA, ballB_);
 }
 
@@ -54,6 +54,7 @@ HOOK_DEF(int, checkGoal, u_long table_v, char** a2, u_long ball_v) {
 
     return ret;
 }
+
 
 HOOK_DEF(double , edgeRestitutionFactor, u_long soccerTableSettings_v, char* a2) {
     // 这里不需要打印
@@ -88,6 +89,7 @@ HOOK_DEF(double, scoreLine, u_long soccerTableSettings_v, char* a2) {
     return factor;
 }
 
+
 HOOK_DEF(double, restitution, u_long baseSoccerBallSettings_v, char* a2) {
     // 这里不需要打印
     double factor = orig_restitution(baseSoccerBallSettings_v, a2);
@@ -112,7 +114,7 @@ HOOK_DEF(bool, isOnGoldenShotGame, u_long gameManager_v, char** a2) {
 HOOK_DEF(bool, isKindOfClass, u_long obj, char** a2, u_long clssObj) {
     bool ret = orig_isKindOfClass(obj, nullptr, clssObj);
     bool my_ret = cheto->mCGF->cc_isKindOfClass(obj, clssObj);
-   if (ret != my_ret) {
+    if (ret != my_ret) {
         RLOGE("isKindOfClass:obj:%lx, clssObj:%lx, ret:%d, my_ret:%d", obj, clssObj, ret, my_ret);
     }
     return ret;

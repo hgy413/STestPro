@@ -25,7 +25,7 @@ HOOK_DEF(double , frictionFactor, u_long soccerTableSettings_v, char** a2) {
 HOOK_DEF(double, friction, u_long baseSoccerBallSettings_v, char** a2) {
     double ret = orig_friction(baseSoccerBallSettings_v, nullptr);
     double my_ret = cheto->mCGF->friction(baseSoccerBallSettings_v);
-    if (!cheto->mCGF->isEqual(ret, my_ret)) {
+   if (!cheto->mCGF->isEqual(ret, my_ret)) {
         // 打印为0.039999999105930 或 0.070000000298023
         RLOGE("friction:baseSoccerBallSettings_v:%lx, ret:%.15f, my_ret:%.15f", baseSoccerBallSettings_v, ret, my_ret);
     }

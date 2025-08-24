@@ -30,9 +30,9 @@ u_long chetoCueProperty::update(chetoCalc* CALC, chetoGameFunc* CGF) {
     mAngle = angle_v;
     mSelectedBallNumber = selectedBallNumber;
     CGF->calcFirstVelocity_my(mStartVelocity, mStartSpin, selectedBallNumber, angle_v, power_v);
-//    RLOGE("chetoCueProperty[cue-change]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
-//          mPower, mAngle, mSelectedBallNumber,
-//          mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
+    RLOGE("chetoCueProperty[cue-change]:{%0.15f--%0.15f}{%d}{%0.15f--%0.15f}{%0.15f--%0.15f--%0.15f}",
+          mPower, mAngle, mSelectedBallNumber,
+          mStartVelocity[0], mStartVelocity[1], mStartSpin[0], mStartSpin[1], mStartSpin[2]);
     mIsCalcFinished = false; // 表示本属性还未计算成功过
     return 1;
 }

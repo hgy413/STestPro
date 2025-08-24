@@ -1,5 +1,7 @@
 #pragma once
 
+#include <sys/types.h>
+
 class chetoDebug;
 class chetoCalc;
 class chetoGameFunc;
@@ -14,6 +16,7 @@ public:
     chetoCalc* mCALC;
     chetoGameFunc* mCGF;
     bool mIsInProcessVisualsRequired = false;    // 标志是否在process_visualsRequired执行期间
+    u_long mCurrentTable_v = 0;
 };
 
 

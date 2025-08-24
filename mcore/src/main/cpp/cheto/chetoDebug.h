@@ -15,6 +15,18 @@ public:
     chetoDebug(chetoCalc* calc);
     ~chetoDebug();
 
+public:
+    // 通用打印
+    void printCmpTable(std::string strTAG, u_long tableA, u_long tableB);
+
+    std::string printCmpBall_s(std::string strTAG, u_long ballA, u_long ballB);
+    std::string printSysBall_s(std::string strTAG, u_long ball);
+    std::string printBallInfo_s(std::string strTAG, int number, double *position,
+                                double *velocity, double *spin, int state);
+    bool isSimilar(double a1, double a2);       // 相似但不相等，两者相差小于1.0E-4，但大于 1.0E-11
+    bool isEqual(double a1, double a2);
+
+public:
     void hookSys();
 
 public:
@@ -25,7 +37,7 @@ public:
     chetoDebugAngle* mAngle;                    // 处理角度相关的hook
     chetoDebugAds* mAds;                        // 处理广告相关的hook
     chetoDebugTransform* mTransform;            // 处理坐标变换相关的hook
-    chetoDebugFirstCollision* mFirstCollision;  // 处理碰撞检测相关的hook
+    chetoDebugFirstCollision* mFirstCollision; // 处理碰撞检测相关的hook
     chetoDebugHandleCollision* mHandleCollision; // 处理HandleCollision相关的hook
     chetoDebugRotateBalls* mRotateBalls;       // 处理球旋转相关的hook
     chetoCalc* mCALC;

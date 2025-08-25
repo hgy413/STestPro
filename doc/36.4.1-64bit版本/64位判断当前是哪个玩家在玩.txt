@@ -1,0 +1,16 @@
+1.先猜turn
+.data:0000000002290520                 DCQ aSetturnid          ; "setTurnID:"
+.data:0000000002290528                 DCQ aV2008i16_0         ; "v20@0:8i16"
+.data:0000000002290530                 DCQ setTurnID_
+
+hook试一下
+setTurnId:a1:0x77935749d8[setTurnID:], turnId:0
+setTurnId:a1:0x77935749d8[setTurnID:], turnId:1
+setTurnId:a1:0x77935749d8[setTurnID:], turnId:2
+...
+看起来turnId是一个累加数，每个人算一次turn
+
+2.startProgressTurnLeftWithCurrent:total 有点像
+
+
+

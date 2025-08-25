@@ -98,6 +98,104 @@ void chetoDebug::printCmpTable(std::string strTAG, u_long tableA, u_long tableB)
     }
 }
 
+void chetoDebug::printCmpOsTable(std::string strTAG, u_long table, chetoCalcBackUp *BK) {
+    if (!isValidPtr(table) || BK == nullptr) {
+        RLOGE("%s table or BK is null", strTAG.c_str());
+        return;
+    }
+
+    chetoGameData *mCGD = mCALC->mCGF->mCGD;
+    // 获取系统table的balls
+    safe_read(u_long, balls_v, table, mCGD->Table_mBalls_off);
+    if (!isValidPtr(balls_v)) {
+        RLOGE("%s table balls is null", strTAG.c_str());
+        return;
+    }
+
+    // 遍历系统table的balls，统计数量
+    u_long v20[16] = {0};
+    u_long sysCount = mCALC->mCGF->countByEnumeratingWithState(balls_v, v20);
+
+    // 遍历系统balls进行比较
+    u_long v20_cmp[16] = {0};
+    sysCount = mCALC->mCGF->countByEnumeratingWithState(balls_v, v20_cmp);
+    RLOGE("%s table balls count: sys=%d, backup=%d", strTAG.c_str(), sysCount, BK->mCopyCount);
+    if (sysCount != BK->mCopyCount) {
+        RLOGE("%s table balls count mismatch: sys=%d, backup=%d", strTAG.c_str(), sysCount, BK->mCopyCount);
+        return;
+    }
+
+    if (sysCount > 0) {
+        do {
+            for (int i = 0; i < sysCount; ++i) {
+                safe_read(u_long, sysBall, v20_cmp[1], sizeof(u_long) * i);
+
+                if (isValidPtr(sysBall)) {
+                    // 获取系统球的number
+                    int sysBallNumber = *(int *) (sysBall + mCGD->Ball_number_off);
+
+                    // 使用BK的objectAtNumber通过ball number获取对应的备份球
+                    chetoBkBallPtr backupBall = BK->objectAtNumber(sysBallNumber);
+
+                    if (backupBall != nullptr) {
+                        // 使用printCmpOsBall_s比较系统球和备份球
+                        printCmpOsBall_s(strTAG + "[number:" + std::to_string(sysBallNumber) + "]",
+                                         sysBall, backupBall);
+                    } else {
+                        RLOGE("%s sys ball number[%d] not found in backup", strTAG.c_str(), sysBallNumber);
+                    }
+                }
+            }
+            sysCount = mCALC->mCGF->countByEnumeratingWithState(balls_v, v20_cmp);
+        } while (sysCount > 0);
+    }
+}
+
+std::string chetoDebug::printCmpOsBall_s(std::string strTAG, u_long ball, chetoBkBallPtr ptr) {
+    if (!isValidPtr(ball) || ptr == nullptr) {
+        return "";
+    }
+
+    chetoGameData *mCGD = mCALC->mCGF->mCGD;
+
+    // 读取系统球数据
+    int sysBall_number = *(int *)(ball + mCGD->Ball_number_off);
+    double *sysBall_position = (double *)(ball + mCGD->Ball_position_off);
+    double *sysBall_velocity = (double *)(ball + mCGD->Ball_velocity_off);
+    double *sysBall_spin = (double *)(ball + mCGD->Ball_spin_off);
+
+    // 读取自定义球数据
+    int ownBall_number = ptr->getBallNumber();
+    double *ownBall_position = ptr->getBallPosition();
+    double *ownBall_velocity = ptr->getBallVelocity();
+    double *ownBall_spin = ptr->getBallSpin();
+
+    // 比较关键数据
+    if (sysBall_number != ownBall_number
+        || false == isEqual(sysBall_position[0], ownBall_position[0])
+        || false == isEqual(sysBall_position[1], ownBall_position[1])
+        || false == isEqual(sysBall_velocity[0], ownBall_velocity[0])
+        || false == isEqual(sysBall_velocity[1], ownBall_velocity[1])
+        || false == isEqual(sysBall_spin[0], ownBall_spin[0])
+        || false == isEqual(sysBall_spin[1], ownBall_spin[1])
+        || false == isEqual(sysBall_spin[2], ownBall_spin[2])
+            ) {
+        std::string strSysBall = printSysBall_s(strTAG + "[sysBall cmp]", ball);
+        std::string strOwnBall = printOwnBall_s(strTAG + "[ownBall cmp]", ptr);
+        if (!strSysBall.empty()) {
+            RLOGE("%s", strSysBall.c_str());
+        }
+        if (!strOwnBall.empty()) {
+            RLOGE("%s", strOwnBall.c_str());
+        }
+    } else {
+        std::string strSysBall = printSysBall_s(strTAG + "[ball]", ball);
+        RLOGE("%s sysBall and ownBall are same: %s", strTAG.c_str(), strSysBall.c_str());
+    }
+
+    return "";
+}
+
 std::string chetoDebug::printCmpBall_s(std::string strTAG, u_long ballA, u_long ballB) {
     if (isValidPtr(ballA) && isValidPtr(ballB)) {
         chetoGameData *mCGD = mCALC->mCGF->mCGD;

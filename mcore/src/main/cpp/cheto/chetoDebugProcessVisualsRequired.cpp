@@ -15,7 +15,11 @@ HOOK_DEF(bool, process_visualsRequired, u_long table,  char** a2, double oneLoop
     u_long my_table = cheto->mCGF->table();
     // process_visualsRequired 在 takeActualShot_angle_spin_playSound之后调用,这时已经释放，
     // 所以mSelectedBall会为null，你只能通过遍历打印velocity，你会发现第一次进来时，process_visualsRequired 和 takeActualShot_angle_spin_playSound设置的velocity相同
-    if (cheto->mDebug->mPVR->mCurrentTable_v != table) { //仅table变化时打印一次，不再无限打印
+
+    // 测试：每场table只打印一次，只在我方出手时进入，我方可能先出手，也可能后出手
+    // 在这时初始化mBK的加速度，这样就能保证和游戏的balls起始相同
+    if (cheto->mDebug->mPVR->mCurrentTable_v != table //仅table变化时打印一次，不再无限打印
+    && cheto->mCuePty->mIsMyPlayTurn) {  // 限制为我方击球时才开始打印，我方可能后击球
         cheto->mDebug->mPVR->mCurrentTable_v = table;
         RLOGE("process_visualsRequired mCurrentTable_v:%08x, my_table:%08x", cheto->mDebug->mPVR->mCurrentTable_v, my_table);
         chetoGameFunc *mCGF = cheto->mCGF;
@@ -32,6 +36,17 @@ HOOK_DEF(bool, process_visualsRequired, u_long table,  char** a2, double oneLoop
                   my_selectedBallNumber, my_selectedBall, my_teamType == 0 ? "our" : "opponent", my_teamType);
         } else {
             RLOGE("process_visualsRequired, selectedBall:%p, my_selectedBall:%p", selectedBall, my_selectedBall);
+        }
+
+        if (cheto->mCuePty->mIsMyPlayTurn) {
+            //  设置初始加速度，
+            chetoBkBallPtr  selectedPtr = cheto->mBK->objectAtNumber(cheto->mCuePty->mSelectedBallNumber);
+            if (selectedPtr != nullptr && selectedPtr->mVelocity[0] == 0.0 && selectedPtr->mVelocity[1] == 0.0) {
+                // 只在静止时设置
+                selectedPtr->setBallVelocity( cheto->mCuePty->mStartVelocity);
+                RLOGE("process_visualsRequired set selectedPtr velocity:[%f, %f]",selectedPtr->mVelocity[0], selectedPtr->mVelocity[1]);
+            }
+            cheto->mDebug->printCmpOsTable("process_visualsRequired-printCmpOsTable", table, cheto->mBK);
         }
 
         if (table != my_table) {
@@ -94,8 +109,6 @@ HOOK_DEF(bool, isMovingOrSpinning, u_long a1, char** a2) {
 //    }
     return ret;
 }
-
-
 
 
 chetoDebugProcessVisualsRequired::chetoDebugProcessVisualsRequired(chetoDebug *debug) {

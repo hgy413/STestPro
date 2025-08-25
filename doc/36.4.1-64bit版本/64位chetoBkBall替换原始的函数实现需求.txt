@@ -1,0 +1,2414 @@
+自实现的代码前提：
+
+#pragma once
+#include <zconf.h>
+#include <map>
+
+class chetoGameFunc;
+class chetoCalc;
+using namespace std;
+
+// 球杆属性
+class chetoBkTeamProperties {
+public:
+    chetoBkTeamProperties();
+    void reset();
+    void init(chetoCalc* CALC, u_long teamSettings_v);
+
+    double getPowerProperty();
+    double getAimProperty();
+    double getTimeProperty();
+
+    double getPowerLevel();
+    double getAimLevel();
+    double getTimeLevel();
+
+public:
+    double mValues[3]; // 0:力量 1:角度 2:时间
+    double mLevels[3]; // 0:力量 1:角度 2:时间
+};
+typedef chetoBkTeamProperties* chetoBkTeamPropertiesPtr;
+
+class chetoBkBallSettings {
+public:
+    chetoBkBallSettings();
+    void reset();
+
+    double friction();
+    double restitution();
+
+public:
+    double mFriction;  // 摩擦力, 为0.039999999105930 或 0.070000000298023
+    double mRestitution; // 恢复力,为 0.730000019073486 或 0.620000004768372
+};
+typedef chetoBkBallSettings* chetoBkBallSettingsPtr;
+
+class chetoBkBall {
+public:
+    chetoBkBall();
+    chetoBkBall(chetoCalc* CALC, u_long ball);
+    void reset();
+    bool updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity = false);
+
+    double* getBallPosition();
+    double* getBallVelocity();
+    double* getBallSpin();
+    double getBallRadius();
+    double getBallMass();
+    int getBallNumber();
+    int getBallState();
+
+    void setBallPosition(double * position);
+
+    bool onTable();
+    bool isMovingOrSpinning();
+    bool isMoving();
+    void stop();
+    void move(double movingTime);
+
+public:
+    double mPosition[2];
+    double mVelocity[2];
+    double mSpin[3];
+    double mRadius; // 小球 3.900000，大球7.840000
+    double mMass;   //  质量,  小球 1.179999947547913，大球 4.130000114440918
+    int mState; // 1在桌上，但测试来看，它一直为1，它也是int
+    int mNumber; // 64位so显示也是4位，所以是int
+    bool mModified; // 是否被修改过
+    bool mMovable; // 是否可移动
+    chetoBkBallSettings mBallSettings; // 球的物理属性
+
+    //
+    int mIndex;  // 快速记录
+    int mTeamType; // 0我方球 1对手球 2小足球
+    bool mIsSelected; // 被选中的做为击球点
+};
+typedef chetoBkBall* chetoBkBallPtr;
+
+class chetoCalcBackUp {
+public:
+    chetoCalcBackUp();
+    ~chetoCalcBackUp();
+
+    bool copyBalls(chetoCalc* CALC);
+    void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
+    void copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v);
+    chetoBkBallPtr objectAtNumber(int number);
+
+public:
+    void initCopy();
+    void unInitCopy();
+    void resetCopy();
+
+public:
+    std::map<int, chetoBkBallPtr> mCopyBallMap;
+    int mCopyCount;
+
+    chetoBkTeamProperties mTeam1Properties; // team1球杆属性
+    chetoBkTeamProperties mTeam2Properties; // team2球杆属性
+};
+
+
+
+#include "chetoCalcBackUp.h"
+#include "chetoGameFunc.h"
+#include "chetoCalc.h"
+#include "chetoGameParam.h"
+#include "chetoGameData.h"
+#include "core/log.h"
+
+chetoBkTeamProperties::chetoBkTeamProperties() {
+   reset();
+}
+
+void chetoBkTeamProperties::reset() {
+    mValues[0] = mValues[1] = mValues[2] = 0.0; // 力量，角度，时间
+    mLevels[0] = mLevels[1] = mLevels[2] = 0.0; // 力量，角度，时间
+}
+
+void chetoBkTeamProperties::init(chetoCalc* CALC, u_long teamSettings_v) {
+    if (!isValidPtr(teamSettings_v)) {
+        return;
+    }
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    safe_read(u_long, teamProperties_v, teamSettings_v, CGD->SoccerTeamSettings_mProperties_off);
+    if (!isValidPtr(teamProperties_v)) {
+        return;
+    }
+    reset();
+    // 读取力量，角度，时间
+    safe_readex(double, mValues[0], teamProperties_v, CGD->TeamProperties_values_off);
+    safe_readex(double, mValues[1], teamProperties_v, CGD->TeamProperties_values_off + 8);
+    safe_readex(double, mValues[2], teamProperties_v, CGD->TeamProperties_values_off + 16);
+
+    // 读取力量，角度，时间等级
+    safe_readex(double, mLevels[0], teamProperties_v, CGD->TeamProperties_levels_off);
+    safe_readex(double, mLevels[1], teamProperties_v, CGD->TeamProperties_levels_off + 8);
+    safe_readex(double, mLevels[2], teamProperties_v, CGD->TeamProperties_levels_off + 16);
+
+    RLOGE("chetoBkTeamProperties--init: "
+          "Power:%f, Aim:%f, Time:%f, PowerLevel:%f, AimLevel:%f, TimeLevel:%f",
+          mValues[0], mValues[1], mValues[2],
+          mLevels[0], mLevels[1], mLevels[2]);
+}
+
+double chetoBkTeamProperties::getPowerProperty() {
+    return mValues[0];
+}
+
+double chetoBkTeamProperties::getAimProperty() {
+    return mValues[1];
+}
+
+double chetoBkTeamProperties::getTimeProperty() {
+    return mValues[2];
+}
+
+double chetoBkTeamProperties::getPowerLevel() {
+    return mLevels[0];
+}
+
+double chetoBkTeamProperties::getAimLevel() {
+    return mLevels[1];
+}
+
+double chetoBkTeamProperties::getTimeLevel() {
+    return mLevels[2];
+}
+
+//--------------------------------------------------------------------------------------------------------------------
+chetoBkBallSettings::chetoBkBallSettings() {
+    reset();
+}
+
+void chetoBkBallSettings::reset() {
+    mFriction = 0.070000000298023;
+    mRestitution = 0.730000019073486;
+}
+
+double chetoBkBallSettings::friction() {
+    return mFriction;
+}
+
+double chetoBkBallSettings::restitution() {
+    return mRestitution;
+}
+
+//--------------------------------------------------------------------------------------------------------------------
+chetoBkBall::chetoBkBall() {
+    reset();
+}
+
+chetoBkBall::chetoBkBall(chetoCalc *CALC, u_long ball) {
+    reset();  // 先重置
+    if (CALC && ball) {
+        CALC->mBK->copy2ChetoBkBall(CALC, this, ball);  // 复用拷贝函数
+    }
+}
+
+void chetoBkBall::reset() {
+    mPosition[0] = mPosition[1] = 0.0;
+    mVelocity[0] = mVelocity[1] = 0.0;
+    mSpin[0] = mSpin[1] = mSpin[2] = 0.0;
+    mRadius = 7.840000;
+    mMass   = 4.130000114440918;
+    mNumber = -1;
+    mState = 0;
+    mModified = false;
+    mMovable = false;
+    mBallSettings.reset();
+
+    //
+    mIndex = -1;
+    mTeamType = -1; // 默认没有队伍
+    mIsSelected = false;
+}
+
+// 默认只写“运动学字段”；需要时把 writeIdentity=true 再写身份字段和 settings
+bool chetoBkBall::updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity /*=false*/) {
+    if (!CALC || !isValidPtr(ball)) {
+        RLOGE("updateToBall: CALC or ball invalid");
+        return false;
+    }
+
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+
+    // 运动学字段
+    *(double*)(ball + CGD->Ball_position_off)        = mPosition[0];
+    *(double*)(ball + CGD->Ball_position_off + 8)    = mPosition[1];
+    *(double*)(ball + CGD->Ball_velocity_off)        = mVelocity[0];
+    *(double*)(ball + CGD->Ball_velocity_off + 8)    = mVelocity[1];
+    *(double*)(ball + CGD->Ball_spin_off)            = mSpin[0];
+    *(double*)(ball + CGD->Ball_spin_off + 8)        = mSpin[1];
+    *(double*)(ball + CGD->Ball_spin_off + 16)       = mSpin[2];
+    *(bool  *)(ball + CGD->Ball_modified_off)        = mModified;
+    *(int   *)(ball + CGD->Ball_state_off)           = mState;
+
+    if (writeIdentity) {
+        // 身份字段（可选）
+        *(double*)(ball + CGD->Ball_radius_off)      = mRadius;
+        *(double*)(ball + CGD->Ball_mass_off)        = mMass;
+        *(int   *)(ball + CGD->Ball_number_off)      = mNumber;
+
+        // BallSettings（可选）
+        u_long ballSettings_v = *(u_long*)(ball + CGD->Ball_settings_off);
+        if (isValidPtr(ballSettings_v)) {
+            *(double*)(ballSettings_v + CGD->BaseSoccerBallSettings_mFriction_off)    = mBallSettings.mFriction;
+            *(double*)(ballSettings_v + CGD->BaseSoccerBallSettings_mRestitution_off) = mBallSettings.mRestitution;
+        }
+    }
+
+    return true;
+}
+
+double* chetoBkBall::getBallPosition() {
+    return mPosition;
+}
+
+double* chetoBkBall::getBallVelocity() {
+    return mVelocity;
+}
+
+double* chetoBkBall::getBallSpin() {
+    return mSpin;
+}
+
+double chetoBkBall::getBallRadius() {
+    return mRadius;
+}
+
+double chetoBkBall::getBallMass() {
+    return mMass;
+}
+
+int chetoBkBall::getBallNumber() {
+    return mNumber;
+}
+
+int chetoBkBall::getBallState() {
+    return mState;
+}
+
+void chetoBkBall::setBallPosition(double * position) {
+    mPosition[0] = position[0];
+    mPosition[1] = position[1];
+}
+
+bool chetoBkBall::onTable() {
+    return mState == 1; // 1在桌上
+}
+
+bool chetoBkBall::isMovingOrSpinning() {
+    double *velocity = getBallVelocity();
+    double *spin = getBallSpin(); // velocity和spin同时为0时，不运动也不转动
+    if (velocity[0] == 0.0 && velocity[1] == 0.0
+        && spin[0] == 0.0 && spin[1] == 0.0) {
+        return spin[2] != 0.0;
+    }
+    return true;
+}
+
+bool chetoBkBall::isMoving() {
+    return mVelocity[0] != 0.0 || mVelocity[1] != 0.0;
+}
+
+void chetoBkBall::stop() {
+    mVelocity[0] = mVelocity[1] = 0;
+    mSpin[0] = mSpin[1] = mSpin[2] = 0;
+}
+
+void chetoBkBall::move(double movingTime) {
+    double *velocity = getBallVelocity();
+    if (velocity[0] != 0.0f) {
+        double *position = getBallPosition();
+        double endPosition[2] = {
+                position[0] + velocity[0] * movingTime,
+                position[1] + velocity[1] * movingTime
+        };
+        setBallPosition(endPosition);
+        mModified = true;
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------------------
+chetoCalcBackUp::chetoCalcBackUp() {
+    initCopy();
+}
+
+chetoCalcBackUp::~chetoCalcBackUp() {
+    unInitCopy();
+}
+
+bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
+    chetoGameFunc* CGF = CALC->mCGF;
+    u_long balls_v = CGF->balls();
+    if (!isValidPtr(balls_v)) {
+        return false;
+    }
+
+    resetCopy();
+    u_long v20[16] = {0};
+    u_long count = CGF->countByEnumeratingWithState(balls_v, v20);
+    if (count) {
+        u_long table_v = CGF->table();
+        safe_read(u_long, mSelectedBall, table_v, CGF->mCGD->Table_mSelectedBall_off);
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (!isValidPtr(ball)) {
+                    return false;
+                }
+                chetoBkBallPtr ptr = mCopyBallMap[i];
+                ptr->mIndex = i; // 快速记录
+                copy2ChetoBkBall(CALC, ptr, ball);
+                safe_read(u_long, ballSettings, ball, CGF->mCGD->Ball_settings_off);
+                copy2ChetoBkBallSettings(CALC, &ptr->mBallSettings, ballSettings);
+                // 记录是否被选中,mSelectedBall可能为0，但isValidPtr(ball) 排除了 ball为0的情况
+                ptr->mIsSelected = (ball == mSelectedBall);
+                mCopyCount++;
+            }
+            count = CGF->countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+
+    // 在最后循环打印
+    if (CALC->mDebug->mIsEnableDebug) {
+//        u_long table_v = CGF->table();
+//        safe_read(int, mTeam1, table_v, CGF->mCGD->Table_mTeam1_off);
+//        safe_read(int, mTeam2, table_v, CGF->mCGD->Table_mTeam2_off);
+//        safe_read(bool, mFlipped, table_v, CGF->mCGD->Table_mFlipped_off);
+//        RLOGE("ccb--copyBalls start count:%d, mTeam1:%d, mTeam2:%d, mFlipped:%d",
+//              mCopyCount, mTeam1, mTeam2, mFlipped);
+//        for (int i = 0; i < mCopyCount; ++i) {
+//            chetoBkBallPtr ptr = mCopyBallMap[i];
+//            RLOGE("%s", CALC->mDebug->printOwnBall_s("ccb--copyBalls", ptr).c_str());
+//        }
+    }
+    return mCopyCount > 0; // 返回是否有球数据
+}
+
+void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball) {
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    // 没有ptr->index
+    ptr->mNumber = *(int *) (ball + CGD->Ball_number_off);// number
+    ptr->mPosition[0] = *(double *) (ball + CGD->Ball_position_off);// position[0]
+    ptr->mPosition[1] = *(double *) (ball + CGD->Ball_position_off + 8);// position[1]
+    ptr->mVelocity[0] = *(double *) (ball + CGD->Ball_velocity_off);// velocity[0]
+    ptr->mVelocity[1] = *(double *) (ball + CGD->Ball_velocity_off + 8);// velocity[1]
+    ptr->mSpin[0] = *(double *) (ball + CGD->Ball_spin_off);// spin[0]
+    ptr->mSpin[1] = *(double *) (ball + CGD->Ball_spin_off + 8);// spin[1]
+    ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
+    ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
+    ptr->mMass   = *(double *) (ball + CGD->Ball_mass_off);
+    ptr->mState = *(int *) (ball + CGD->Ball_state_off);// state
+    ptr->mModified = *(bool *) (ball + CGD->Ball_modified_off);
+    ptr->mMovable = *(bool *) (ball + CGD->Ball_movable_off);
+    u_long ballTeamId = *(u_long *) (ball + CGD->Ball_team_off); // 球的队伍类型
+    // 如果是小足球
+    if (ballTeamId == 0) {
+        ptr->mTeamType = 2; // 小足球
+    } else {
+        // 确定我方队伍ID
+        u_long myTeamId;
+        chetoGameParam* mGP = CALC->mGP;
+        if (mGP->mFlipped == false) {
+            myTeamId = mGP->mTeam1; // 我方是team1
+        } else {
+            myTeamId = mGP->mTeam2; // 我方是team2
+        }
+        // 判断球是我方还是对手方
+        if (ballTeamId == myTeamId) {
+            ptr->mTeamType = 0; // 我方球
+        } else {
+            ptr->mTeamType = 1; // 对手球
+        }
+    }
+}
+
+void chetoCalcBackUp::copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v) {
+    if (!isValidPtr(BallSettings_v) || ptr == nullptr) {
+        return;
+    }
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    safe_readex(double, ptr->mFriction, BallSettings_v, CGD->BaseSoccerBallSettings_mFriction_off);
+    safe_readex(double, ptr->mRestitution, BallSettings_v, CGD->BaseSoccerBallSettings_mRestitution_off);
+}
+
+chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
+        if (it->second->getBallNumber() == number) {
+            return it->second;
+        }
+    }
+    return nullptr;
+}
+
+void chetoCalcBackUp::initCopy() {
+    for (int i = 0; i < 30; ++i) {
+        chetoBkBallPtr ptr = new chetoBkBall();
+        mCopyBallMap.insert(pair<int, chetoBkBallPtr>(i, ptr));
+    }
+    mCopyCount = 0;
+}
+
+void chetoCalcBackUp::unInitCopy() {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
+        delete it->second;
+    }
+    mCopyBallMap.clear();
+    mCopyCount = 0;
+}
+
+void chetoCalcBackUp::resetCopy() {
+    for (map<int, chetoBkBallPtr>::iterator it = mCopyBallMap.begin(); it != mCopyBallMap.end(); it++) {
+        it->second->reset();
+    }
+    mCopyCount = 0;
+}
+
+
+#ifndef CHETO_COLLISION_H
+#define CHETO_COLLISION_H
+
+#include <sys/types.h>
+#include "chetoCalcBackUp.h"
+
+enum CollisionType {
+    Collision_NULL = 0,
+    Collision_BallBall = 1,
+    Collision_BallLine = 2,
+    Collision_BallPoint = 3
+};
+
+class chetoCollision {
+protected:
+    chetoCollision(CollisionType type) : mType(type), mTime(DBL_MAX) {}
+
+public:
+    CollisionType mType;
+    double        mTime;
+};
+
+class chetoBallBallCollision : public chetoCollision {
+public:
+    chetoBallBallCollision() ;
+
+public:
+    chetoBkBallPtr mBallA;  // 球A指针（拷贝数据）
+    chetoBkBallPtr mBallB;  // 球B指针（拷贝数据）
+};
+
+class chetoBallLineCollision : public chetoCollision {
+public:
+    chetoBallLineCollision() ;
+
+public:
+    chetoBkBallPtr mBall;  // 碰撞球指针（拷贝数据）
+    double mAngle;         // 线碰撞角度
+};
+
+class chetoBallPointCollision : public chetoCollision {
+public:
+    chetoBallPointCollision() ;
+
+public:
+    chetoBkBallPtr mBall;  // 碰撞球指针（拷贝数据）
+    double mPoint[2];     // 点碰撞位置
+};
+
+#endif
+#include "chetoCollision.h"
+
+chetoBallBallCollision::chetoBallBallCollision()
+        : chetoCollision(Collision_BallBall), mBallA(nullptr), mBallB(nullptr) {
+}
+
+chetoBallLineCollision::chetoBallLineCollision()
+        : chetoCollision(Collision_BallLine), mBall(nullptr), mAngle(0.0) {
+}
+
+chetoBallPointCollision::chetoBallPointCollision()
+        : chetoCollision(Collision_BallPoint), mBall(nullptr), mPoint{0.0, 0.0} {
+}
+
+
+需要改造的代码：
+#ifndef CHETO_GAMEFUNC_H
+#define CHETO_GAMEFUNC_H
+
+#include "chetoGameData.h"
+#include "chetoGameFixFunc.h"
+#include "chetoCalcBackUp.h"
+
+class chetoCalc;
+class chetoGameFunc : public chetoGameFixFunc {
+public:
+    chetoGameFunc(chetoCalc* calc);
+    ~chetoGameFunc();
+
+    u_long mainManager();
+    u_long gameManager();
+    u_long menuManager();
+    u_long adsManager();
+    u_long userInfo();
+    u_long stateManager();
+
+    // menu
+    int getMenuStateId();
+
+    // userInfo
+    void setIsPayingCustomer(bool isPayingCustomer);
+
+    // table
+    u_long table();
+    u_long soccerControls();
+    u_long playgroundNode(); // mTableNode
+    u_long balls(); // mBalls
+    bool wasSomethingMoving(); // mWasSomethingMoving
+    u_long selectedBall();
+    u_long tableShape(); //vector<MCNumberPoint>
+    int getTeamType(u_long ball); // 获取球的队伍类型
+
+    //SoccerTableSettings
+    u_long soccerTableSettings();
+    double  frictionFactor();
+    double  edgeRestitutionFactor();
+    double  scoreHeight();
+    double  scoreLine();
+
+    //BaseSoccerBallSettings
+    u_long baseSoccerBallSettings(u_long ball);
+    double friction(u_long baseSoccerBallSettings_v);
+    double restitution(u_long baseSoccerBallSettings_v);
+
+    // ball
+    double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
+    double getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                            double pointStartX,
+                            double pointStartY,
+                            double pointEndX,
+                            double pointEndY,
+                            double movingTime_v);
+    double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
+    bool onTable(u_long ball); // 是否在桌子上
+    u_long getBallByNumber(u_long table_v, int index);
+
+    // angle + power
+    void calcFirstVelocity_my(double* startVelocity, double* startSpin,
+                              int selectBallNum, double angle, double power);
+    double getControlsPower(); // 这应该是真实计算power的函数
+    double getControlsAngle(); // 这应该是真实计算angle的函数
+    double fixControlsAngle(double angle);
+    double truncateValue(double value);
+    double getAngle();
+    double getPower(); // 这个函数是计算power的函数，但不是真实的power
+    bool hasEnoughPower(); // 是否有足够的力量
+    double calculateFinalPower_forBall(int number, double power);
+    double safe_atan(double dx, double dy);
+
+    u_long getGlobalClass(char* clzName);
+    u_long getClassFunc(u_long a1, u_long funNameOffset);
+
+    bool isInGame(); // 保证在对局中，可能会崩，建议使用 getMenuStateId判断
+    int getCurrentStateId();
+    bool isOnGoldenShotGame();
+
+    u_long countByEnumeratingWithState(u_long a1, u_long* result);
+
+    // 坐标转换，sub命名以carrom_6.0.8坐标命名
+    Gl_type *convert_sub(Gl_type *result, Gl_type a2, Gl_type a3, Gl_type a4, Gl_type a5, Gl_type a6,
+                        Gl_type a7, Gl_type a8, Gl_type a9);
+    void node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_type A2, Gl_type A3, Gl_type A4, Gl_type A5,
+                  Gl_type B0, Gl_type B1, Gl_type B2, Gl_type B3, Gl_type B4, Gl_type B5);
+    void nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode);
+    void nodeToParentTransform(Gl_type *Transform_out, u_long node_v);
+    void convertToWorldSpace(Gl_type *World_positon, u_long PlaygroundNode, Gl_type Table_X, Gl_type Table_Y);
+    void Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y);
+    void GL_Positon_2_Screen_Position(Gl_type *Screen_x, Gl_type *Screen_y, Gl_type Gl_X, Gl_type Gl_Y,
+                                      double Screen_width, double Screen_height);
+
+    //基于chetoBkBall的实现
+
+
+    // 自实现
+    double cc_time(u_long collision);
+    void cc_setTime(u_long collision, double time);
+    u_long cc_count(u_long a1); // arm64是返回64位
+    u_long cc_objectAtIndex(u_long a1, u_long index);
+    bool cc_isMoving(u_long ball);
+    bool cc_isMovingOrSpinning(u_long ball);
+    void cc_move(u_long ball_v, double moveTime);
+    void cc_stop(u_long ball_v);
+    void cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball);
+    bool cc_onTable(u_long ball);
+    double cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time);
+    double cc_getTimeB2Line(u_long moveBall_v, double pointStartX, double pointStartY,
+                            double pointEndX, double pointEndY, double movingTime_v);
+    double cc_getTimeB2Point(u_long moveBall_v, double pointX, double pointY, double movingTime_v);
+    u_long cc_findFirstCollision(double oneLoopTime);
+    u_long cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime);
+    long long cc_get_monotonic_time_ns();
+    void cc_adjustSpinZWithAngle(u_long ball, double angle); // // 调整球的Z轴旋转值基于给定角度
+    bool cc_isKindOfClass(u_long obj, u_long clssObj);
+    void cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB);
+    void cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor);
+    void cc_checkGoal_all(u_long table_v);
+    int cc_checkGoal(u_long table_v, u_long ball_v);
+
+    void cc_handleCollision(u_long table_v,  u_long collision_v);
+    // 尝试简化 cc_handleCollision
+    void cc_handleCollision_easy(u_long table_v,  u_long collision_v);
+    void cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor);
+
+    bool cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin);
+    bool cc_process_visualsRequired(u_long table_v, double oneLoopTime, bool isSpin);
+
+};
+
+
+#endif //CHETO_GAMEFUNC_H
+#include "chetoGameFunc.h"
+#include "chetoCalc.h"
+#include "core/log.h"
+
+chetoGameFunc::chetoGameFunc(chetoCalc* calc) : chetoGameFixFunc(calc) {
+    mCGD = new chetoGameData();
+    mGP = calc->mGP; // mGP在它之前初始化
+}
+
+chetoGameFunc::~chetoGameFunc() {
+    delete mCGD;
+}
+
+u_long chetoGameFunc::mainManager() {
+    return mGP->mMainManager;
+}
+
+u_long chetoGameFunc::gameManager() {
+    return mGP->mGameManager;
+}
+
+u_long chetoGameFunc::menuManager() {
+    return mGP->mMenuManager;
+}
+
+u_long chetoGameFunc::adsManager() {
+    return mGP->mAdsManager;
+}
+
+u_long chetoGameFunc::userInfo() {
+    return mGP->userInfo();
+}
+
+u_long chetoGameFunc::stateManager() {
+    return mGP->mStateManager;
+}
+
+int chetoGameFunc::getMenuStateId() {
+    u_long menuManager_v = menuManager();
+    if (isValidPtr(menuManager_v) && mCGD->getMenuStateId_fun_off != 0) { // 兼容旧版本
+        int (*getMenuStateId_func)(u_long a1);
+        *(u_long *) (&getMenuStateId_func) = (u_long) (mCGD->sobase + mCGD->getMenuStateId_fun_off);
+        return getMenuStateId_func(menuManager_v);
+    }
+
+    return 0; // 从 onBackButtonPressed_sub的switch来看，没有为0的处理
+}
+
+void chetoGameFunc::setIsPayingCustomer(bool isPayingCustomer) {
+    u_long userInfo_v = userInfo();
+    safe_read(bool, cur_isPayingCustomer_v, userInfo_v, mCGD->UserInfo_mIsPayingCustomer_off);
+    if (isValidPtr(userInfo_v) && cur_isPayingCustomer_v != isPayingCustomer) {
+        RLOGE("setIsPayingCustomer: %s", isPayingCustomer ? "true" : "false");
+        *(bool *) (userInfo_v + mCGD->UserInfo_mIsPayingCustomer_off) = isPayingCustomer;
+    }
+}
+
+u_long chetoGameFunc::table() {
+    return mGP->mTable; // 直接从mGP中获取
+}
+
+u_long chetoGameFunc::soccerControls() {
+    return mGP->mSoccerControls; // 直接从mGP中获取
+}
+
+u_long chetoGameFunc::playgroundNode() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, playgroundNode_v, table_v, mCGD->Table_mPlaygroundNode_off)
+        return playgroundNode_v;
+    }
+    return 0;
+}
+
+u_long chetoGameFunc::balls() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
+        return balls_v;
+    }
+    return 0;
+}
+
+bool chetoGameFunc::wasSomethingMoving() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(bool, wasSomethingMoving_v, table_v, mCGD->Table_mWasSomethingMoving_off)
+        return wasSomethingMoving_v;
+    }
+    return false;
+}
+
+u_long chetoGameFunc::selectedBall() {
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return 0;
+    }
+    safe_read(u_long, mSelectedBall, table_v, cheto->mCGF->mCGD->Table_mSelectedBall_off);
+    return mSelectedBall;
+}
+
+u_long chetoGameFunc::tableShape() {// 返回是vector, 注意这里是直接 +
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        return (table_v + mCGD->Table_mTableShape_off);
+    }
+    return 0;
+}
+
+int chetoGameFunc::getTeamType(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return -1; // 无效指针
+    }
+    u_long ballTeamId = *(u_long *) (ball + mCGD->Ball_team_off); // 球的队伍类型
+    // 如果是小足球
+    if (ballTeamId == 0) {
+        return 2; // 小足球
+    } else {
+        // 确定我方队伍ID
+        u_long myTeamId;
+        if (mGP->mFlipped == false) {
+            myTeamId = mGP->mTeam1; // 我方是team1
+        } else {
+            myTeamId = mGP->mTeam2; // 我方是team2
+        }
+        // 判断球是我方还是对手方
+        if (ballTeamId == myTeamId) {
+            return 0; // 我方球
+        } else {
+            return 1; // 对手球
+        }
+    }
+}
+
+u_long chetoGameFunc::soccerTableSettings() {
+    u_long table_v = table();
+    if (isValidPtr(table_v)) {
+        safe_read(u_long, soccerTableSettings_v, table_v, mCGD->Table_mTableSettings_off)
+        return soccerTableSettings_v;
+    }
+    return 0;
+}
+
+double  chetoGameFunc::frictionFactor() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, frictionFactor_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mFrictionFactor_off)
+        return frictionFactor_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+double  chetoGameFunc::edgeRestitutionFactor() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, edgeRestitutionFactor_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off)
+        return edgeRestitutionFactor_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+double  chetoGameFunc::scoreHeight() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, scoreHeight_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreHeight_off)
+        return scoreHeight_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+double  chetoGameFunc::scoreLine() {
+    u_long soccerTableSettings_v = soccerTableSettings();
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, scoreLine_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreLine_off)
+        return scoreLine_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+u_long chetoGameFunc::baseSoccerBallSettings(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return 0; // 无效指针
+    }
+    safe_read(u_long, baseSoccerBallSettings_v, ball, mCGD->Ball_settings_off)
+    return baseSoccerBallSettings_v;
+}
+
+double chetoGameFunc::friction(u_long baseSoccerBallSettings_v) {
+    if (isValidPtr(baseSoccerBallSettings_v)) {
+        safe_read(double, friction_v, baseSoccerBallSettings_v,
+                  mCGD->BaseSoccerBallSettings_mFriction_off)
+        return friction_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+double chetoGameFunc::restitution(u_long baseSoccerBallSettings_v) {
+    if (isValidPtr(baseSoccerBallSettings_v)) {
+        safe_read(double, restitution_v, baseSoccerBallSettings_v,
+                  mCGD->BaseSoccerBallSettings_mRestitution_off)
+        return restitution_v;
+    }
+    return 0.0; // 默认返回0.0
+}
+
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
+    double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];
+    double dy = ball_v->mPosition[1] - moveBall_v->mPosition[1];
+    double vx = ball_v->mVelocity[0] - moveBall_v->mVelocity[0];
+    double vy = ball_v->mVelocity[1] - moveBall_v->mVelocity[1];
+
+    double dot2 = 2.0 * (dx * vx + dy * vy);
+    if (dot2 >= 0.0) {
+        return std::numeric_limits<double>::max(); // 两球在远离
+    }
+
+    double v2 = vx * vx + vy * vy;
+    double rSum = moveBall_v->mRadius + ball_v->mRadius;
+    double d2 = dx * dx + dy * dy - rSum * rSum;
+    double discr = 4.0 * v2 * d2;
+
+    if (dot2 * dot2 < discr) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 无实根，无碰撞
+    }
+
+    double t = (-dot2 - sqrt(dot2 * dot2 - discr)) / (2.0 * v2);
+    if (t < 0.0 || t > time + 1.0e-11) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 时间非法
+    }
+
+    return t;
+}
+
+// 直接copy 8 ball的逻辑改写
+double chetoGameFunc::getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                        double pointStartX,
+                        double pointStartY,
+                        double pointEndX,
+                        double pointEndY,
+                        double movingTime_v) {
+    double result = std::numeric_limits<double>::max();
+    if (!moveBall_v->isMoving()) {
+        return result;
+    }
+
+    double dx = pointEndX - pointStartX;
+    double dy = pointEndY - pointStartY;
+    double len = sqrt(dx * dx + dy * dy);
+    double vx = moveBall_v->mVelocity[0];
+    double vy = moveBall_v->mVelocity[1];
+    double ds = dy * vx - dx * vy;
+
+    if (ds == 0.0) {
+        return result;
+    }
+
+    double invLen = 1.0 / len;
+    double r = moveBall_v->mRadius;
+    double ry = moveBall_v->mPosition[1] - pointStartY + r * (dx * invLen);
+    double rx = moveBall_v->mPosition[0] - pointStartX - r * (dy * invLen);
+    double s = (vx * ry - vy * rx) / ds;
+
+    if (s <= 0.0 || s >= 1.0) {
+        return result;
+    }
+
+    double t = (dx * ry - dy * rx) / ds;
+    if (t <= 0.0 || t > movingTime_v + 1.0e-11) {
+        return result;
+    }
+
+    if (dy * invLen * vx - dx * invLen * vy > 0.0) {
+        return result;
+    }
+
+    return t;
+}
+
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v) {
+    double vx = movingBall->mVelocity[0];
+    double vy = movingBall->mVelocity[1];
+    double dx = pointX - movingBall->mPosition[0];
+    double dy = pointY - movingBall->mPosition[1];
+
+    double b = -2.0 * (dx * vx + dy * vy); // Quadratic coefficient b
+    double result = std::numeric_limits<double>::max();
+
+    if (b < 0.0) {
+        double v2 = vx * vx + vy * vy; // Velocity squared
+        double d2 = dx * dx + dy * dy; // Distance squared
+        double r2 = movingBall->mRadius * movingBall->mRadius; // Radius squared
+
+        if (d2 - b * b / (4.0 * v2) < r2) {
+            double t = (-b - sqrt(b * b - 4.0 * v2 * (d2 - r2))) / (2.0 * v2);
+            if (t >= 0.0 && t <= movingTime_v + 1.0e-11) {
+                return t;
+            }
+        }
+    }
+
+    return result;
+}
+
+bool chetoGameFunc::onTable(u_long ball) {
+    return *(int*)(ball + mCGD->Ball_state_off)  == 1;
+}
+
+u_long chetoGameFunc::getBallByNumber(u_long table_v, int index) {
+    if (!isValidPtr(table_v)) {
+        return 0;
+    }
+    safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
+    if (!isValidPtr(balls_v)) {
+        return 0;
+    }
+
+    u_long v20[22] = {0};
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count) {
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (isValidPtr(ball)) {
+                    safe_read(int, ballNum, ball, mCGD->Ball_number_off); // 注意，number是int
+                    if (ballNum == index) {
+                        return ball;
+                    }
+                }
+            }
+            count = countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+    return 0;
+}
+
+// angle + power
+void chetoGameFunc::calcFirstVelocity_my(double* startVelocity, double* startSpin,
+                                         int selectBallNum, double angle, double power) {
+    double spin0 = 0.0;
+    double spin1 = 0.0;
+    double adjustPower = 1.0;
+    if (power <= 1.0) {
+        adjustPower = power;
+        if (power < 0.0) {
+            adjustPower = 0.0;
+        }
+    }
+    u_long table_v = table();
+    double finalPower = 0.0;
+    if (isValidPtr(table_v)) {
+        finalPower = calculateFinalPower_forBall(selectBallNum, adjustPower);
+    }
+    chetoCalcBackUp* mBK = mCalc->mBK;
+    chetoBkBallPtr ballPtr = mBK->objectAtNumber(selectBallNum);
+    if (ballPtr != nullptr) {
+        double spin_force = spin1 * -0.689655172 * finalPower; // 原 v12
+        double sin_angle = sin(angle);                         // 原 v13
+        double cos_angle = cos(angle);                         // 原 v14
+        double radius = ballPtr->mRadius;
+        startSpin[2] = spin0 * 0.689655172 * finalPower / radius; // spin2
+        startVelocity[0] = finalPower * cos_angle;                // velocity0
+        startVelocity[1] = finalPower * sin_angle;                // velocity1
+        startSpin[0] = -(sin_angle * (spin_force / radius));      // spin0
+        startSpin[1] = cos_angle * (spin_force / radius);         // spin1
+    } else {
+        // 如果没有找到对应的球，返回0速度和0旋转
+        startVelocity[0] = 0.0;
+        startVelocity[1] = 0.0;
+        startSpin[0] = 0.0;
+        startSpin[1] = 0.0;
+        startSpin[2] = 0.0;
+    }
+}
+
+double chetoGameFunc::getControlsPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+    double power = getPower();
+    double truncatedPower = truncateValue(power);
+    return truncatedPower;
+}
+
+double chetoGameFunc::getControlsAngle() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    double angle = getAngle();
+    double fixAngle = fixControlsAngle(angle);
+    double truncatedAngle = truncateValue(fixAngle);
+    return truncatedAngle;
+}
+
+double chetoGameFunc::fixControlsAngle(double angle) {
+    u_long table_v = table();
+    if (!isValidPtr(table_v) || !mGP->mFlipped) {
+        return angle;
+    }
+    // 虽然在IDA中显示 3.14159265 ，但实际上是M_PI，因为通过 hook fixControlsAngle,
+    // 然后比较 isEqual，发现肯定是 M_PI
+    return M_PI - angle;
+}
+
+#define THRESHOLD_VALUE 10000.0
+double chetoGameFunc::truncateValue(double value) {
+    if (fabs(value) >= THRESHOLD_VALUE) {
+        return floor(value);// 向下取整
+    } else {
+        char s[256];
+        snprintf(s, sizeof(s), "%lf", value);  // 格式化为字符串
+        size_t truncatePos = (value >= 0.0) ? 6 : 7;  // 正数保留 6 位，负数保留 7 位
+        size_t len = strlen(s);
+        if (len > truncatePos) {
+            s[truncatePos] = '\0';  // 截断字符串
+        }
+        double result;
+        sscanf(s, "%lf", &result);  // 转换回 double
+        return result;
+    }
+}
+
+double chetoGameFunc::getAngle() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    // 读取虚拟力量中心坐标 (x, y)
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+
+    // 读取虚拟力量点坐标 (x, y)
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 使用atan2计算角度
+    return atan2(pointY - centerY, pointX - centerX);
+}
+
+double chetoGameFunc::getPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return 0.0;
+    }
+
+    if (!hasEnoughPower()) {
+        return 0.0; // 如果没有足够的力量，返回0
+    }
+
+    // 使用safe_read读取virtualPowerCenter和virtualPowerPoint坐标
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 计算距离
+    double deltaX = centerX - pointX;
+    double deltaY = centerY - pointY;
+    double distance = sqrt(deltaX * deltaX + deltaY * deltaY);
+
+    // maxPower的两个值
+    double maxPower[2] = {69.732283464566791, 133.942779776961970};
+    double maxPowerValue = maxPower[mGP->mIsTableMode ? 1 : 0];
+
+    // 计算力量比例
+    double powerRatio = distance / maxPowerValue;
+
+    // 返回最小值，不超过1.0
+    return fmin(powerRatio, 1.0);
+}
+
+bool chetoGameFunc::hasEnoughPower() {
+    u_long soccerControls_v = soccerControls();
+    if (!isValidPtr(soccerControls_v)) {
+        return false;
+    }
+
+    // 使用safe_read读取virtualPowerCenter和virtualPowerPoint坐标
+    safe_read(double, centerX, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off);
+    safe_read(double, centerY, soccerControls_v, mCGD->SoccerControls_virtualPowerCenter_off + 8);
+    safe_read(double, pointX, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off);
+    safe_read(double, pointY, soccerControls_v, mCGD->SoccerControls_virtualPowerPoint_off + 8);
+
+    // 计算当前力量值
+    double curPower = sqrt((centerY - pointY) * (centerY - pointY) + (centerX - pointX) * (centerX - pointX));
+
+    // minPower的两个值可以这样取得:
+    // safe_read(double, minPower, cheto->mCGF->mCGD->sobase, 0xE9AA78);
+    // safe_read(double, minPower_Pad, cheto->mCGF->mCGD->sobase, 0xE9AA78 + 8);
+    double minPower[2] = {20.409448818897598, 39.202764812769360};
+    return curPower >= minPower[mGP->mIsTableMode ? 1 : 0];
+}
+
+double chetoGameFunc::calculateFinalPower_forBall(int number, double power) {
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return 0.0;
+    }
+    chetoCalcBackUp* mBK = mCalc->mBK;
+    safe_read(double, minPower, table_v, mCGD->Table_minPower_off);
+    safe_read(double, maxPower, table_v, mCGD->Table_maxPower_off);
+    double finalPower = minPower + (1.0 - sqrt(1.0 - power)) * (maxPower - minPower);
+    if (finalPower == maxPower) {
+        double teamPowerBonus = 0.0; // 队伍属性加成
+        chetoBkBallPtr ballPtr = mBK->objectAtNumber(number);
+        if (ballPtr != nullptr) {
+            // 根据球的队伍类型和翻转状态决定使用哪个队伍的属性
+            bool useTeam1 = (ballPtr->mTeamType == 0) ? !mGP->mFlipped : mGP->mFlipped;
+            teamPowerBonus = useTeam1 ? mBK->mTeam1Properties.getPowerProperty()
+                                      : mBK->mTeam2Properties.getPowerProperty();
+        }
+        return finalPower + teamPowerBonus;
+    }
+
+    return finalPower;
+}
+
+double chetoGameFunc::safe_atan(double dx, double dy) {
+    // dx = pointEndX - pointStartX
+    // dy = pointEndY - pointStartY
+    if (dx == 0.0) {
+        return (dy >= 0.0) ? (M_PI_2) : (M_PI + M_PI_2); // 90度或270度
+    }
+    double result = atan(dy / dx);
+    if (dx < 0.0) {
+        return result + M_PI;
+    }
+    return result;
+}
+
+u_long chetoGameFunc::getGlobalClass(char* clzName) {
+    u_long (*GetGlobalClass_func)(char*);
+    *(u_long *) (&GetGlobalClass_func) = (u_long) (mCGD->sobase + mCGD->getGlobalClass_fun_off);
+    return GetGlobalClass_func(clzName);
+}
+
+/*
+u_long fun_addr = mCGF->getClassFunc(ball, mCGF->mCGD->sobase + 0x2F90FD8);
+LOGE("getClassFunc-fun_offset:%p[%s]", fun_addr - mCGF->mCGD->sobase, (char *) (*(u_long *) (mCGF->mCGD->sobase + 0x2F90FD8)));
+ LOGE("getClassFunc-fun_offset:%p[%s]", fun_addr - mCGF->mCGD->sobase, (char **) (cheto->mCGF->mCGD->sobase + 0x2F90FD8));
+ * */
+u_long chetoGameFunc::getClassFunc(u_long a1, u_long funNameOffset) {
+    if (a1 != 0) { // 防止某些时候对象没有初始化
+        u_long (*getClassFunc_func)(u_long a1, char** a2);// 实际是char**
+        *(u_long *) (&getClassFunc_func) = (u_long) (mCGD->sobase + mCGD->getClassFunc_fun_off);
+        return getClassFunc_func(a1, reinterpret_cast<char **>(funNameOffset));
+    }
+    return 0;
+}
+
+bool chetoGameFunc::isInGame() {
+    u_long mainManager_v = mainManager();
+    if (isValidPtr(mainManager_v)) {
+        if (mCGD->isInGame_fun_off != 0) {
+            bool (*isInGame_func)(u_long);
+            *(u_long *) (&isInGame_func) = (u_long) (mCGD->sobase + mCGD->isInGame_fun_off);
+            return isInGame_func(mainManager_v);
+        }
+    }
+    return false;
+}
+
+int chetoGameFunc::getCurrentStateId() {
+    u_long stateManager_v = stateManager();
+    if (isValidPtr(stateManager_v)) {
+        if (mCGD->getCurrentStateId_fun_off != 0) {
+            int (*getCurrentStateId_func)(u_long);
+            *(u_long *) (&getCurrentStateId_func) = (u_long) (mCGD->sobase + mCGD->getCurrentStateId_fun_off);
+            int ret = getCurrentStateId_func(stateManager_v);
+            //RLOGE("getCurrentStateId_func ret:%d", ret);
+            return ret;
+        }
+    }
+    return -1;
+}
+
+bool chetoGameFunc::isOnGoldenShotGame() {
+    u_long gameManager_v = gameManager();
+    if (isValidPtr(gameManager_v)) {
+        if (mCGD->GameplayManager_gameplayController_off  != 0 && mCGD->GameplayManager_gameMode_off !=0) {
+            safe_read(u_long, gameplayController, gameManager_v, mCGD->GameplayManager_gameplayController_off);
+            safe_read(int, gameMode, gameManager_v, mCGD->GameplayManager_gameMode_off);
+            return isValidPtr(gameplayController) && gameMode == 0x10;
+        }
+    }
+    return false;
+}
+
+u_long chetoGameFunc::countByEnumeratingWithState(u_long a1, u_long* result) {
+    safe_read(u_long, count, a1, sizeof(u_long));
+    if (result[0] < count) {
+        result[0] = count;
+        safe_readex(u_long, result[1], a1, 3 * sizeof(u_long));
+        //result[1] = *(u_long *) (a1 + 3 * sizeof(u_long)); // indexOfObject的首地址
+        result[2] = a1;
+        return count;
+    }
+    return 0;
+}
+
+// 坐标系
+Gl_type* chetoGameFunc::convert_sub(Gl_type *result, Gl_type a2, Gl_type a3, Gl_type a4, Gl_type a5, Gl_type a6,
+                                   Gl_type a7, Gl_type a8, Gl_type a9) {
+    *result = a8 + (Gl_type) ((Gl_type) (a2 * a4) + (Gl_type) (a3 * a6));
+    result[1] = a9 + (Gl_type) ((Gl_type) (a2 * a5) + (Gl_type) (a3 * a7));
+    return result;
+}
+
+void chetoGameFunc::node_sub(Gl_type *Transform_out, Gl_type A0, Gl_type A1, Gl_type A2, Gl_type A3,
+                             Gl_type A4, Gl_type A5,
+                             Gl_type B0, Gl_type B1, Gl_type B2, Gl_type B3, Gl_type B4,
+                             Gl_type B5) {
+    *Transform_out = (A0 * B0) + (A1 * B2);
+    Transform_out[1] = (A0 * B1) + (A1 * B3);
+    Transform_out[2] = (A2 * B0) + (A3 * B2);
+    Transform_out[3] = (A2 * B1) + (A3 * B3);
+    Transform_out[4] = B4 + ((A4 * B0) + (A5 * B2));
+    Transform_out[5] = B5 + ((A4 * B1) + (A5 * B3));
+}
+
+void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNode) {
+    // 从打印来看，实际函数 可能传入tableContainer_v，也可能传入其他
+    if (isValidPtr(PlaygroundNode)) {
+        // 获取当前节点的变换
+        nodeToParentTransform(Transform, PlaygroundNode);
+    } else {
+        // 初始化为零矩阵
+        Transform[0] = 0.0;
+        Transform[1] = 0.0;
+        Transform[2] = 0.0;
+        Transform[3] = 0.0;
+        Transform[4] = 0.0;
+        Transform[5] = 0.0;
+        return;
+    }
+    // 遍历父节点链
+    for (u_long i = *(u_long *) (mCGD->CCNode_parent_off + PlaygroundNode); isValidPtr(i);
+         i = *(u_long *) (mCGD->CCNode_parent_off + i)) { // 对应 parent 0xbe0ad8 这个函数
+        // 保存当前变换
+        Gl_type temp[6];
+        temp[0] = Transform[0];
+        temp[1] = Transform[1];
+        temp[2] = Transform[2];
+        temp[3] = Transform[3];
+        temp[4] = Transform[4];
+        temp[5] = Transform[5];
+
+        // 获取父节点的变换
+        Gl_type parent_transform[6] = {0.0};
+        nodeToParentTransform(parent_transform, i); // 使用父节点i，而非mPlaygroundNode, 特别注意，carrom中这里传了 mPlaygroundNode
+
+        // 1.000000, 0.000000, -0.000000, 1.000000, 0.000000, 0.000000
+//        RLOGE("parent_transform with i: %f, %f, %f, %f, %f, %f",
+//              parent_transform[0], parent_transform[1], parent_transform[2],
+//              parent_transform[3], parent_transform[4], parent_transform[5]);
+//
+//        // 使用mPlaygroundNode作为节点再次调用并打印结果
+//        Gl_type new_parent_transform[6] = {0.0};
+//        nodeToParentTransform(new_parent_transform, PlaygroundNode);
+//        RLOGE("parent_transform with PlaygroundNode: %f, %f, %f, %f, %f, %f",
+//              new_parent_transform[0], new_parent_transform[1], new_parent_transform[2],
+//              new_parent_transform[3], new_parent_transform[4], new_parent_transform[5]);
+
+        // 计算复合变换
+        node_sub(
+                Transform,
+                temp[0], temp[1], temp[2], temp[3], temp[4], temp[5],
+                parent_transform[0], parent_transform[1], parent_transform[2],
+                parent_transform[3], parent_transform[4], parent_transform[5]
+        );
+    }
+}
+
+void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v) {
+    Gl_type *_Transform = 0;
+    if (!isValidPtr(node_v)) {
+        return;
+    }
+    if (*(unsigned char *) (node_v + mCGD->CCNode_isTransformDirty_off)) {
+        // 坐标转换不需要
+//        u_long (*nodeToParentTransform_func)(Gl_type *Transform_out, u_long node_v, u_long unused);
+//        *(u_long *) (&nodeToParentTransform_func) = (u_long) (mCGD->sobase + 0x12984e0);
+//        nodeToParentTransform_func(Transform_out, node_v, 0);
+    } else {
+        _Transform = (Gl_type *) (node_v + mCGD->CCNode_transform_off);
+        if (isValidPtr((u_long) _Transform)) {
+            Transform_out[0] = _Transform[0];
+            Transform_out[1] = _Transform[1];
+            Transform_out[2] = _Transform[2];
+            Transform_out[3] = _Transform[3];
+            Transform_out[4] = _Transform[4];
+            Transform_out[5] = _Transform[5];
+        }
+    }
+}
+
+void chetoGameFunc::convertToWorldSpace(Gl_type *World_positon, u_long PlaygroundNode, Gl_type Table_X, Gl_type Table_Y) {
+    Gl_type WorldTransform[6] = {0.0};
+    if (isValidPtr(PlaygroundNode)) {
+        nodeToWorldTransform(WorldTransform, PlaygroundNode);
+    }
+    convert_sub(World_positon, Table_X, Table_Y, WorldTransform[0],
+               WorldTransform[1], WorldTransform[2], WorldTransform[3], WorldTransform[4],
+               WorldTransform[5]);
+}
+
+void chetoGameFunc::Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y) {
+    u_long playgroundNode_v = playgroundNode();
+    if (!isValidPtr(playgroundNode_v)) {
+        *GL_x = 0.0f;
+        *GL_y = 0.0f;
+        return;
+    }
+    double proportion = 1.7007874;
+    if (mGP->mIsTableMode) {
+        proportion = 3.26689707;
+    }
+    Gl_type Table_X = Node_x * proportion;
+    Gl_type Table_Y = Node_y * proportion;
+    Gl_type World_positon[2] = {0.0, 0.0};
+    convertToWorldSpace(World_positon, playgroundNode_v, Table_X, Table_Y);
+
+    *GL_x = World_positon[0];
+    *GL_y = World_positon[1];
+}
+
+void chetoGameFunc::GL_Positon_2_Screen_Position(Gl_type *Screen_x, Gl_type *Screen_y,
+                                                 Gl_type Gl_X, Gl_type Gl_Y,
+                                                 double Screen_width, double Screen_height) {
+    safe_read(Gl_type, GL_width, mCGD->sobase, mCGD->GL_width_off);
+    safe_read(Gl_type, GL_height, mCGD->sobase, mCGD->GL_height_off);
+
+    *Screen_x = Gl_X / GL_width * Screen_width;
+    // todo
+    /*
+在OpenGL到屏幕坐标转换中，通常需要考虑Y轴方向问题：
+OpenGL中Y轴通常向上为正
+屏幕坐标系中Y轴通常向下为正
+根据日志输出分析，目前你的实现假设原点和轴向已经对齐，这在某些情况下是正确的（如使用了正交投影）。  如果发现屏幕上物体位置不准确，可能需要修改Y轴计算：
+*Screen_y = Screen_height - (Gl_Y / GL_height * Screen_height);
+     * */
+    //*Screen_y = (Gl_Y / GL_height * Screen_height);
+    *Screen_y = Screen_height - (Gl_Y / GL_height * Screen_height);
+//
+//    RLOGE("GL_Positon_2_Screen_Position:Gl_X:%f, Gl_Y:%f, GL_width:%f, GL_height:%f, "
+//          "Screen_width:%f, Screen_height:%f, Screen_x:%f, Screen_y:%f",
+//          Gl_X, Gl_Y, GL_width, GL_height, Screen_width, Screen_height, *Screen_x, *Screen_y);
+}
+
+//基于chetoBkBall的实现 -------------------------------------------------------------------------------------------------
+
+
+// 自实现 -------------------------------------------------------------------------------------------------
+double chetoGameFunc::cc_time(u_long collision) {
+    if (isValidPtr(collision)) {
+        safe_read(double, time_v, collision, mCGD->Collision_mTime_off);
+        return time_v;
+    }
+    return 0;
+}
+
+void chetoGameFunc::cc_setTime(u_long collision, double time) {
+    if (isValidPtr(collision)) {
+        // 直接写入时间
+        *(double *)(collision + mCGD->Collision_mTime_off) = time;
+    }
+}
+
+u_long chetoGameFunc::cc_count(u_long a1) {
+    safe_read(u_long, ret, a1, sizeof(u_long));
+    return ret;
+}
+
+u_long chetoGameFunc::cc_objectAtIndex(u_long a1, u_long index) {
+    if (isValidPtr(a1)) {
+        safe_read(u_long, count, a1, sizeof(u_long));
+        if (count > index) {// count
+            // return *(u_long *)(*(u_long *)(a1 + 3 * sizeof(u_long)) + 4 * index);
+            safe_read(u_long, base_addr, a1, 3 * sizeof(u_long));
+            safe_read(u_long, result, base_addr, sizeof(u_long) * index);
+            return result;
+        }
+    }
+    return 0;
+}
+
+bool chetoGameFunc::cc_isMoving(u_long ball) {
+    if (isValidPtr(ball)) {
+        safe_read(double, velocityX, ball, mCGD->Ball_velocity_off);
+        safe_read(double, velocityY, ball, mCGD->Ball_velocity_off + 8);
+
+        bool isMovingInX = (velocityX != 0.0);
+        bool isMovingInY = (velocityY != 0.0);
+
+        return isMovingInX || isMovingInY;
+    }
+    return false;
+}
+
+bool chetoGameFunc::cc_isMovingOrSpinning(u_long ball) {
+    if (!isValidPtr(ball)) {
+        return false;
+    }
+
+    safe_read(double, velocityX, ball, mCGD->Ball_velocity_off);      // 0x18
+    safe_read(double, velocityY, ball, mCGD->Ball_velocity_off + 8);  // 0x20
+
+    safe_read(double, spinX, ball, mCGD->Ball_spin_off);        // 0x28
+    safe_read(double, spinY, ball, mCGD->Ball_spin_off + 8);    // 0x30
+    safe_read(double, spinZ, ball, mCGD->Ball_spin_off + 16);   // 0x38
+
+    // 如果球的速度和前两个自旋方向都为0
+    if (velocityX == 0.0 &&
+        velocityY == 0.0 &&
+        spinX == 0.0 &&
+        spinY == 0.0 &&
+        spinZ == 0.0) {
+        return false;
+    }
+
+    // 任一速度或前两个自旋分量不为0，即认为球在运动
+    return true;
+}
+
+void chetoGameFunc::cc_move(u_long ball_v, double moveTime) {
+    // 参考arm32 36.4.1
+    double vx = *(double *) (ball_v + mCGD->Ball_velocity_off);  // v2 = velocity x (0x18)
+    if (vx != 0.0) {
+        double px = *(double *) (ball_v + mCGD->Ball_position_off);  // v3 = position x (0x08)
+        double py = *(double *) (ball_v + mCGD->Ball_position_off + 8) + *(double *) (ball_v + mCGD->Ball_velocity_off + 8) * moveTime;  // v4 = py (0x10) + vy (0x20) * time
+        *(char *) (ball_v + mCGD->Ball_modified_off) = 1;  // modified = 1 (0x60)
+        *(double *) (ball_v + mCGD->Ball_position_off) = px + vx * moveTime;  // px += vx * time
+        *(double *) (ball_v + mCGD->Ball_position_off + 8) = py;  // py = v4
+    }
+}
+
+void chetoGameFunc::cc_stop(u_long ball_v) {
+    // 参考arm32 36.4.1
+    *(double *)(ball_v + mCGD->Ball_velocity_off) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off + 8) = 0.0;
+    *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) = 0.0;
+    // 先不管 visualSettings
+}
+
+void chetoGameFunc::cc_ballPositionInPoints(Gl_type *World_positon, u_long table_v, u_long ball) {
+    double ballPositionX = *(double *)(ball + mCGD->Ball_position_off);
+    double ballPositionY = *(double *)(ball + mCGD->Ball_position_off + 8);
+    int number = *(int *)(ball + mCGD->Ball_number_off);
+    safe_read(int, key, mCGD->sobase, mCGD->isTableMode_off)
+    u_long playgroundNode_v = playgroundNode();
+    if (isValidPtr(playgroundNode_v)) {
+        double proportion = 1.7007874;
+        if (key == 1) {
+            proportion = 3.26689707;
+        }
+        Gl_type Table_X = ballPositionX * proportion;
+        Gl_type Table_Y = ballPositionY * proportion;
+        convertToWorldSpace(World_positon, playgroundNode_v, Table_X, Table_Y);
+    } else {
+        World_positon[0] = 0.0;
+        World_positon[1] = 0.0;
+    }
+    Gl_type Screen_position[2] = {0.0};
+    GL_Positon_2_Screen_Position(&Screen_position[0], &Screen_position[1],
+                                 World_positon[0], World_positon[1],
+                                 mCalc->mWidth,mCalc->mHeight);
+//    RLOGE("cc_ballPositionInPoints:ballPosition[%d]:[%f--%f], key:%d, World_positon:[%f--%f], Screen_position:[%f--%f]",
+//          number, ballPositionX, ballPositionY, key, World_positon[0], World_positon[1], Screen_position[0], Screen_position[1]);
+}
+
+bool chetoGameFunc::cc_onTable(u_long ball) {
+    safe_read(int, state, ball, mCGD->Ball_state_off);
+    return state == 1;
+}
+
+double chetoGameFunc::cc_getTimeB2Ball( u_long moveBall_v, u_long ball_v, double time) {
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    chetoBkBallPtr chetoBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoBallPtr, ball_v);
+    double my_ret = getTimeB2Ball_my(chetoMoveBallPtr, chetoBallPtr, time);
+    delete chetoMoveBallPtr;
+    delete chetoBallPtr;
+    return my_ret;
+}
+
+double chetoGameFunc::cc_getTimeB2Line(u_long moveBall_v, double pointStartX, double pointStartY,
+                         double pointEndX, double pointEndY, double movingTime_v) {
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    double my_ret = cheto->mCGF->getTimeB2Line_my(chetoMoveBallPtr, pointStartX, pointStartY, pointEndX, pointEndY, movingTime_v);
+    delete chetoMoveBallPtr;
+    return my_ret;
+}
+
+double chetoGameFunc::cc_getTimeB2Point(u_long moveBall_v, double pointX, double pointY, double movingTime_v) {
+    chetoBkBallPtr chetoMoveBallPtr = new chetoBkBall();
+    cheto->mBK->copy2ChetoBkBall(cheto, chetoMoveBallPtr, moveBall_v);
+    double my_ret = cheto->mCGF->getTimeB2Point_my(chetoMoveBallPtr, pointX, pointY, movingTime_v);
+    delete chetoMoveBallPtr;
+    return my_ret;
+}
+
+u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
+    if (!isEqual(oneLoopTime, 0.016)) {
+       // RLOGE("cc_findFirstCollision: oneLoopTime is not 0.016, but %lf", oneLoopTime);
+    }
+    u_long ret = 0;
+    u_long table_v = table();
+    u_long balls_v = balls();
+    u_long v20[16] = {0};
+    double localLoopTime = oneLoopTime;
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count) {
+        do {
+            for (int i = 0; i < count; ++i) {
+                safe_read(u_long, ball, v20[1], sizeof(u_long) * i);
+                if (!isValidPtr(ball)) {
+                    return false;
+                }
+                if (cc_onTable(ball)) {
+                   u_long collision_cur = cc_findFirstCollisionBall_timeSliceFraction(table_v, ball, localLoopTime);// 第二个参数没用
+                   if (collision_cur) {
+                       localLoopTime = cc_time(collision_cur);
+                       ret = collision_cur;
+                   }
+                }
+            }
+            count = countByEnumeratingWithState(balls_v, v20);
+        } while (count);
+    }
+    return ret;
+}
+
+
+ /**
+ * @brief 计算指定球在本时间片内首次与其它物体（球、桌边、角点）的碰撞，并返回碰撞事件对象
+ *
+ * 该函数用于模拟球体在桌面运动时，查找它在本轮可用运动时间内最先发生的碰撞事件。具体逻辑为：
+ *
+ * 1. 首先检测该球与桌面上所有其它活动球的碰撞，若发生，则记录碰撞事件并缩短剩余时间为这次碰撞的时间点；
+ * 2. 然后依次检测该球与桌面所有边界线的碰撞，若发生更早的碰撞，同样记录事件并进一步缩短剩余时间；
+ * 3. 最后检测该球与桌面所有角点的碰撞，若时间更早也进行更新。
+ *
+ * 整个过程中，每发现一次更早的碰撞，都会更新“最早碰撞事件”及剩余时间。函数结束时，返回这一次最近发生的碰撞事件对象指针（可为球-球碰撞、球-边碰撞、或球-点碰撞），如果没有任何碰撞，返回0。
+ *
+ * @param table_v    当前桌面对象指针
+ * @param moveBall_v 待检测运动球对象指针
+ * @param remainTime 可用运动剩余时间
+ * @return           首次碰撞事件对象的指针，无碰撞则为0
+ */
+u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v, u_long moveBall_v, double remainTime) {
+    // 1. 获取 moveBall 的速度分量和状态
+    double moveBall_vX = *(double*)(moveBall_v + mCGD->Ball_velocity_off);      // 球的X轴速度
+    double moveBall_vY = *(double*)(moveBall_v + mCGD->Ball_velocity_off + 8);  // 球的Y轴速度
+    int moveBallState = *(int*)(moveBall_v + mCGD->Ball_state_off);             // 球的状态
+
+    // 2. 获取球列表指针
+    u_long balls_v = *(u_long*)(table_v + mCGD->Table_mBalls_off);
+
+    // 3. 获取 balls 的 count 和 objectAtIndex 的函数指针（提前缓存，提升效率）
+    // funOffset:count, (IDA)funAddr:0x1cc0444
+//    u_long (*balls_count_fun)(u_long balls_v, char** a2);
+//    *(u_long *) (&balls_count_fun) = getClassFunc(balls_v, mCGD->sobase + 0x259A988);
+    u_long allBallCount = cc_count(balls_v); // 获取当前桌面所有球数量
+
+    // funOffset:objectAtIndex:, (IDA)funAddr:0x1cc0454
+//    u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
+//    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x259AF78);
+
+    // 4.1 获取 BallBallCollision 类型和 getBallBallCollision_ballB_time_force 方法
+    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+    u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall, u_long ball, double time, double ballV_deltaXY);
+    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x259B1D8);
+
+    // 4.2 获取 BallLineCollision 类型和 getBallLineCollision_angle_time_force_pointA_pointB 方法
+    u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
+    u_long (*getBallLineCollision_angle_time_force_pointA_pointB)(u_long type_BallLineCollision, char **a2, u_long moveBall,
+                                                                  double lineAngle,
+                                                                  double lineTime,
+                                                                  double ballV_deltaXY,
+                                                                  double pointStartX, double pointStartY,
+                                                                  double pointEndX, double pointEndY);
+    *(u_long *) (&getBallLineCollision_angle_time_force_pointA_pointB) = getClassFunc(type_BallLineCollision, mCGD->sobase + 0x259B1E8);
+
+    // 4.3 获取 BallPointCollision 类型和 getBallPointCollision_point_time_force 方法
+    u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
+    u_long (*getBallPointCollision_point_time_force)(u_long type_BallPointCollision, char **a2, u_long moveBall,
+                                                     double pointX, double pointY,
+                                                     double time, double ballV_deltaXY);
+    *(u_long *) (&getBallPointCollision_point_time_force) = getClassFunc(type_BallPointCollision, mCGD->sobase + 0x259B1F8);
+
+
+    u_long ret = 0;
+    double timeB2Ball = 0.0;
+
+    // 5. 球撞球逻辑， 如果多个球都能发生碰撞，ret 只会记录最后一个 timeB2Ball < remainTime 的对象（实际也是最早碰撞的那一个，因为 remainTime 只会缩小，不会变大
+    if (1 == moveBallState && allBallCount != 0) {    // 如果当前球有效并且有其他球
+        u_long index = 0;
+        do {
+            // 获取第index个球的指针
+            u_long ball_v = cc_objectAtIndex(balls_v, index);
+            int ballState = *(int*)(ball_v + mCGD->Ball_state_off);
+
+            // 只处理在桌上的球且不能是自己
+            if (ballState == 1 && ball_v != moveBall_v) {
+                // 计算与当前球发生碰撞的最早时间
+                timeB2Ball = cc_getTimeB2Ball(moveBall_v, ball_v, remainTime);
+                if (timeB2Ball < remainTime) {
+                    // 只要发现有比remainTime还早的碰撞，就更新remainTime
+                    remainTime = timeB2Ball;// 这里 remainTime 可以理解为找到最小time
+                    RLOGE("[ffcb]timeB2Ball:%.15f", timeB2Ball);
+
+                    // 计算两球之间的相对速度（欧氏距离的速度）
+                    double ball_vX = *(double*)(ball_v + mCGD->Ball_velocity_off);
+                    double ball_vY = *(double*)(ball_v + mCGD->Ball_velocity_off + 8);
+                    double ball_deltaX = moveBall_vX - ball_vX;
+                    double ball_deltaY = moveBall_vY - ball_vY;
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);
+
+                    // 生成并返回这一次碰撞的碰撞事件对象（注意：只会保留最后一次满足条件的球的事件对象,最小time）
+                    ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
+                                                                moveBall_v, ball_v, timeB2Ball, ball_deltaXY);
+                }
+            }
+            ++index;
+        } while (allBallCount != index);  // 遍历所有球
+    }
+
+    // -------------- 碰边&碰角部分 ----------------
+    u_long tableShape_v = table_v + mCGD->Table_mTableShape_off;
+    u_long vec_begin = *(u_long *)tableShape_v;
+    u_long vec_end   = *(u_long *)(tableShape_v + sizeof(u_long));
+    u_long shape_size = (vec_end > vec_begin) ? ((vec_end - vec_begin) >> 4) : 0;
+
+    if (shape_size > 1) {
+        bool hasCollision = false; // 对应IDA的v29
+        double ball_deltaXY = 0.0;
+        double velocitySquared = moveBall_vX * moveBall_vX + moveBall_vY * moveBall_vY;
+
+        u_long i = 0;
+        do {
+            double pointStartX = *(double *)(vec_begin + i * 16);
+            double pointStartY = *(double *)(vec_begin + i * 16 + 8);
+            u_long nextIndex = (i + 1 < shape_size) ? (i + 1) : 0;
+            double pointEndX = *(double *)(vec_begin + nextIndex * 16);
+            double pointEndY = *(double *)(vec_begin + nextIndex * 16 + 8);
+
+            // ----------- 检查球碰边 -----------
+            double timeB2Line = cc_getTimeB2Line(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, remainTime);
+            if (timeB2Line < remainTime) {
+                remainTime = timeB2Line;
+                RLOGE("[ffcb]timeB2Line:%.15f", timeB2Line);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                double lineAngle = -safe_atan(pointEndX - pointStartX, pointEndY - pointStartY);
+                ret = getBallLineCollision_angle_time_force_pointA_pointB(
+                        type_BallLineCollision, nullptr, moveBall_v,
+                        lineAngle, timeB2Line, ball_deltaXY,
+                        pointStartX, pointStartY, pointEndX, pointEndY);
+                hasCollision = true;
+            }
+
+            // ----------- 检查球碰角点 -----------
+            double timeB2Point = cc_getTimeB2Point(moveBall_v, pointStartX, pointStartY, remainTime);
+            if (timeB2Point < remainTime) {
+                remainTime = timeB2Point;
+                RLOGE("[ffcb]timeB2Point:%.15f", timeB2Point);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                ret = getBallPointCollision_point_time_force(
+                        type_BallPointCollision, nullptr, moveBall_v,
+                        pointStartX, pointStartY, timeB2Point, ball_deltaXY);
+                hasCollision = true;
+            }
+
+            ++i;
+        } while (i < shape_size);
+    }
+
+    return ret;
+}
+
+long long chetoGameFunc::cc_get_monotonic_time_ns() {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    // Return total nanoseconds: tv_sec * 1e9 + tv_nsec
+    return static_cast<long long>(ts.tv_nsec) + 1000000000LL * ts.tv_sec;
+}
+
+void chetoGameFunc::cc_adjustSpinZWithAngle(u_long ball, double angle) {
+    // 参考 36.4.1 arm64的代码
+    double cosAngle = cos(angle);
+    double sinAngle = sin(angle);
+    double velocityX = *(double *)(ball + mCGD->Ball_velocity_off);
+    double velocityY = *(double *)(ball + mCGD->Ball_velocity_off + 8);
+    double spinZ = *(double *)(ball + mCGD->Ball_spin_off + 0x10);
+    double radius = *(double *)(ball + mCGD->Ball_radius_off);
+
+    double proj1 = velocityY * -sinAngle + cosAngle * velocityX;
+    proj1 -= spinZ * radius;
+    double absProj1 = (proj1 <= 0.0) ? -proj1 : proj1;
+    double signProj1 = (proj1 <= 0.0) ? -1.0 : 1.0;
+
+    double proj2 = cosAngle * velocityY + sinAngle * velocityX;
+    double absProj2 = (proj2 < 0.0) ? -proj2 : proj2;
+
+    double twistAmount = absProj1 / 2.5;
+    double frictionAmount = absProj2 * 0.4;
+    double adjustValue = (twistAmount < frictionAmount) ? twistAmount : frictionAmount;
+
+    double newSpinZ = spinZ + adjustValue * signProj1 * 2.5 / radius;  // 更新 spin z
+    *(double *)(ball + mCGD->Ball_spin_off + 0x10) = newSpinZ;  // 存回 spin z
+}
+
+bool chetoGameFunc::cc_isKindOfClass(u_long obj, u_long clssObj) {
+    u_long cls;
+    for (cls = *(u_long *) obj;; cls = *(u_long *) (cls + sizeof(u_long))) {
+        if (cls == clssObj) {
+            return true;
+        }
+        if (**(u_long **) cls == cls) {
+            break;
+        }
+    }
+    return false;
+}
+
+void chetoGameFunc::cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB) {
+    //参考 36.4.1 arm64的代码
+    double deltaX = *(double *)(ballA + mCGD->Ball_position_off) - *(double *)(ballB + mCGD->Ball_position_off);
+    double deltaY = *(double *)(ballA + mCGD->Ball_position_off + 8) - *(double *)(ballB + mCGD->Ball_position_off + 8);
+    double sumRadius = *(double *)(ballA + mCGD->Ball_radius_off) + *(double *)(ballB + mCGD->Ball_radius_off);
+    double distance = sqrt(deltaY * deltaY + deltaX * deltaX);
+    double invMassA = 1.0 / *(double *)(ballA + mCGD->Ball_mass_off);
+    double invMassB = 1.0 / *(double *)(ballB + mCGD->Ball_mass_off);
+    double penetration = (sumRadius - distance) / distance;
+    double totalInvMass = invMassA + invMassB;
+    double collisionAngle = atan2(deltaY, deltaX);
+
+    if (*(int *)(ballA + mCGD->Ball_number_off)) {
+        cc_adjustSpinZWithAngle(ballA, -M_PI_2 - collisionAngle);
+    }
+
+    double massRatioA = invMassA / totalInvMass;
+    double impulseX = deltaX * penetration;
+    double impulseY = deltaY * penetration;
+    double massRatioB = invMassB / totalInvMass;
+
+    if (*(int *)(ballB + mCGD->Ball_number_off)) {
+        cc_adjustSpinZWithAngle(ballB, M_PI_2 - collisionAngle);
+    }
+
+    *(double *)(ballA + mCGD->Ball_position_off) = impulseX * massRatioA + *(double *)(ballA + mCGD->Ball_position_off);  // v18 = impulseY * massRatioA + velA.y, 但伪代码中是 posA.x = impulseX * massRatioA + posA.x
+    *(double *)(ballA + mCGD->Ball_position_off + 8) = impulseY * massRatioA + *(double *)(ballA + mCGD->Ball_position_off + 8);
+    *(double *)(ballB + mCGD->Ball_position_off) = *(double *)(ballB + mCGD->Ball_position_off) - impulseX * massRatioB;
+    *(double *)(ballB + mCGD->Ball_position_off + 8) = *(double *)(ballB + mCGD->Ball_position_off + 8) - impulseY * massRatioB;
+
+    double velMagA = sqrt(*(double *)(ballA + mCGD->Ball_velocity_off + 8) * *(double *)(ballA + mCGD->Ball_velocity_off + 8) + *(double *)(ballA + mCGD->Ball_velocity_off) * *(double *)(ballA + mCGD->Ball_velocity_off));
+    double velMagB = sqrt(*(double *)(ballB + mCGD->Ball_velocity_off + 8) * *(double *)(ballB + mCGD->Ball_velocity_off + 8) + *(double *)(ballB + mCGD->Ball_velocity_off) * *(double *)(ballB + mCGD->Ball_velocity_off));
+    double velAngleA = atan2(*(double *)(ballA + mCGD->Ball_velocity_off + 8), *(double *)(ballA + mCGD->Ball_velocity_off)) - collisionAngle;
+    double velAngleB = atan2(*(double *)(ballB + mCGD->Ball_velocity_off + 8), *(double *)(ballB + mCGD->Ball_velocity_off)) - collisionAngle;  // v26 = v23 - v13, v23 = atan2(velBy, velBx)
+
+    double uA = velMagA * cos(velAngleA);
+    double tangA = velMagA * sin(velAngleA);  // v27 = velMagA * sin(velAngleA)
+    double uB = velMagB * cos(velAngleB);
+    double tangB = velMagB * sin(velAngleB);
+
+    double massB = *(double *)(ballB + mCGD->Ball_mass_off);  // v30
+    double massA = *(double *)(ballA + mCGD->Ball_mass_off);  // v32
+
+    double newUA = (uB * (massB + massB) + (massA - massB) * uA) / (massA + massB);  // v33
+    double newUB = (uB * (massB - massA) + (massA + massA) * uA) / (massA + massB);  // v34
+
+    double cosCollision = cos(collisionAngle);  // v35/v40
+    double perpAngle = collisionAngle + M_PI_2;  // v36
+    double sinCollision = sin(collisionAngle);  // v38/v42
+
+    double newVelAX = tangA * cos(perpAngle) + cosCollision * newUA;  // v37
+    double newVelAY = tangA * sin(perpAngle) + sinCollision * newUA;  // v39
+    double newVelBX = tangB * cos(perpAngle) + cosCollision * newUB;  // v41
+    double newVelBY = tangB * sin(perpAngle) + sinCollision * newUB;  // v31 * sinPerp + sin * newUB, but v44 = sin(perpAngle)
+
+    *(double *)(ballA + mCGD->Ball_velocity_off) = newVelAX;
+    *(double *)(ballA + mCGD->Ball_velocity_off + 8) = newVelAY;
+    *(double *)(ballB + mCGD->Ball_velocity_off) = newVelBX;
+    *(double *)(ballB + mCGD->Ball_velocity_off + 8) = newVelBY;
+}
+
+void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor) {
+    //参考 36.4.1 arm64的代码
+    double cosAngle = cos(angle);  // v5
+    double sinAngle = sin(angle);  // v6
+    double negSinAngle = -sinAngle;  // v7
+    double velocityX = *(double *)(ball + mCGD->Ball_velocity_off);  // v8
+    double velocityY = *(double *)(ball + mCGD->Ball_velocity_off + 8);  // v9
+    double spinZ = *(double *)(ball + mCGD->Ball_spin_off + 0x10);  // v11
+    double radius = *(double *)(ball + mCGD->Ball_radius_off);  // v10
+    u_long settings = *(u_long *)(ball + mCGD->Ball_settings_off);  // v12
+    double projNormal = velocityY * negSinAngle + cosAngle * velocityX;  // v13
+    double projTangential = cosAngle * velocityY + sinAngle * velocityX;  // v14
+    double negProjTangential = -projTangential;  // v15
+    double adjustedProjNormal = projNormal - spinZ * radius;  // v16
+    double negAdjustedProjNormal = -(projNormal + -spinZ * radius);  // v17
+    double frictionFactor = projTangential * -0.54 / radius;  // v18
+    if (adjustedProjNormal >= 0.0) {
+        negAdjustedProjNormal = projNormal - spinZ * radius;
+    }
+    double signAdjusted = (adjustedProjNormal <= 0.0) ? -1.0 : 1.0;  // v19
+    double negSign = -signAdjusted;  // v20
+    double projTangentialAbs = (projTangential < 0.0) ? -projTangential : projTangential;  // v21 = abs(v14) * 0.4, 但先计算abs
+    double frictionAmount = projTangentialAbs * 0.4;  // v21 = abs(v14) * 0.4
+    double twistAmount = negAdjustedProjNormal / 2.5;  // v22 = abs(v16) / 2.5
+    if (twistAmount >= frictionAmount) {
+        twistAmount = frictionAmount;  // 修正：min(twistAmount, frictionAmount)
+    }
+    double adjustValue = twistAmount * negSign;  // v23
+    double spinX = *(double *)(ball + mCGD->Ball_spin_off);  // v25
+    double spinY = *(double *)(ball + mCGD->Ball_spin_off + 8);  // v24
+    double newSpinX = spinY * negSinAngle + cosAngle * spinX;  // v26
+    double newSpinY = cosAngle * spinY + sinAngle * spinX;  // v27
+    double finalSpinX = newSpinX + frictionFactor;  // v28
+    double finalSpinY = projNormal + adjustValue / 2.5;  // v29
+    double ballRestitution;  // v31
+    if (settings) {
+        double tempNewSpinX = newSpinX + frictionFactor;  // v33
+        double tempSpinZOld = *(double *)(ball + mCGD->Ball_spin_off + 0x10);  // v34
+        ballRestitution = restitution(settings);  // v31 = restitution(baseSoccerBallSettings_v)
+        finalSpinX = tempNewSpinX;
+        spinZ = tempSpinZOld;
+    } else {
+        ballRestitution = 0.0;
+    }
+    double bounciness = ballRestitution * negProjTangential * edgeRestitutionFactor;  // v32
+    *(double *)(ball + mCGD->Ball_spin_off) = sinAngle * newSpinY + cosAngle * finalSpinX;  // v6 * v27 + v5 * v28
+    *(double *)(ball + mCGD->Ball_spin_off + 8) = cosAngle * newSpinY + negSinAngle * finalSpinX;  // v5 * v27 + v7 * v28
+    *(double *)(ball + mCGD->Ball_velocity_off) = sinAngle * bounciness + cosAngle * finalSpinY;  // v6 * v32 + v5 * v29
+    *(double *)(ball + mCGD->Ball_velocity_off + 8) = cosAngle * bounciness + negSinAngle * finalSpinY;  // v5 * v32 + v7 * v29
+    *(double *)(ball + mCGD->Ball_spin_off + 0x10) = spinZ + adjustValue * -2.5 / radius;  // v11 + v23 * -2.5 / v10
+}
+
+void chetoGameFunc::cc_checkGoal_all(u_long table_v) {
+    int  shotGoalState = *(int *)(table_v + mCGD->Table_shotGoalState_off);
+    if (!shotGoalState) {
+        u_long ball_zero = getBallByNumber(table_v, 0);
+        int goalState = cc_checkGoal(table_v, ball_zero);
+        if (goalState) {
+            *(int *)(table_v + mCGD->Table_shotGoalState_off) = goalState;
+            RLOGE("[cc_checkGoal_all] ball 0 scored goal: %d", goalState);
+            // mGoalCallback 先不管了
+        }
+    }
+}
+
+/*
+ * 1.只计算小球，大球就算进了球门，也是0
+ * 2.返回1，表示进了左边球门，返回2表示进了右边球门，返回0表示没有进球，
+ * 3.lucky shot也是一样，它只有右边门，进球返回2，进的是右边球门，
+ * 结论，如果要判断，只有返回2的情况才是我方进了正确球门，
+ * */
+int chetoGameFunc::cc_checkGoal(u_long table_v, u_long ball_v) {
+    //参考 36.4.1 arm64的代码
+    u_long soccerTableSettings_v = soccerTableSettings();  // v4
+    double halfScoreHeight = 0.0;  // v7
+    if (isValidPtr(soccerTableSettings_v)) {
+        halfScoreHeight = scoreHeight() * 0.5;
+    }
+
+    double ballY = *(double *)(ball_v + mCGD->Ball_position_off + 8);  // v8 = ball y (0x10)
+    if (ballY <= -halfScoreHeight || ballY >= halfScoreHeight) {
+        return 0;
+    }
+
+    double ballRadius = *(double *)(ball_v + mCGD->Ball_radius_off);  // ball radius (0x40)
+    double effectiveRadius = (ballRadius <= 3.9000001) ? ballRadius : 0.0;  // v13， 小球半径是 3.900000
+
+    double ballXPlusRadius = *(double *)(ball_v + mCGD->Ball_position_off) + effectiveRadius;  // v14 = ball x + effectiveRadius (0x08)
+    double scoreLineValue = scoreLine();  // v11
+
+    if (ballXPlusRadius >= -scoreLineValue) {
+        double ballXMinusRadius = *(double *)(ball_v + mCGD->Ball_position_off) - effectiveRadius;  // v18 = ball x - effectiveRadius
+        if (ballXMinusRadius <= scoreLineValue) {
+            return 0;
+        }
+        if (*(bool *)(table_v + mCGD->Table_mFlipped_off)) {  // v20 > scoreLine, check flipped (0x44A)
+            return 1;
+        } else {
+            return 2;
+        }
+    } else {
+        if (*(bool *)(table_v + mCGD->Table_mFlipped_off)) {
+            return 2;
+        } else {
+            return 1;
+        }
+    }
+}
+
+void chetoGameFunc::cc_handleCollision(u_long table_v,  u_long collision_v) {
+    double collisionTime = 0.0;  // v6
+    if (collision_v) {
+        collisionTime = cc_time(collision_v);
+    }
+
+    double currentTime = collisionTime + (double)(cc_get_monotonic_time_ns() / 1000000ULL);
+    cc_setTime(collision_v, currentTime);
+
+    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+    u_long (*class_fun)(u_long cls, char** a2);
+    *(u_long *) (&class_fun) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x259A948); // 这是个空函数，理论上直接返回 type_BallBallCollision
+
+    u_long (*isKindOfClass_fun)(u_long obj, char **a2, u_long type_clz);
+    *(u_long *) (&isKindOfClass_fun) = getClassFunc(collision_v, mCGD->sobase + 0x259AF08); // of_isKindOfClass
+    RLOGE("[cc_handleCollision] class_fun:%p, isKindOfClass_fun:%p", (u_long)class_fun - mCGD->sobase, (u_long)isKindOfClass_fun - mCGD->sobase);
+
+    u_long ballBallClsId = class_fun(type_BallBallCollision, nullptr);
+    if (isKindOfClass_fun(collision_v, nullptr, ballBallClsId)) {
+        // BallBallCollision 结构体
+        u_long ballA_v = *(u_long *)(collision_v + mCGD->BallBallCollision_mBallA_off);
+        u_long ballB_v =  *(u_long *)(collision_v + mCGD->BallBallCollision_mBallB_off);
+        cc_updateVelocity_ballA_ballB(ballA_v, ballB_v);
+
+        // 发送mBallBallCollisionEvent
+        u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
+        u_long (*collisions_fun)(u_long obj, char **a2);
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x259A968); // of_collisions
+        RLOGE("[cc_handleCollision] mBallBallCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+
+        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x259ADA8); // of_addObject_
+        RLOGE("[cc_handleCollision] mBallBallCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+    u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
+    u_long ballLineClsId = class_fun(type_BallLineCollision, nullptr);
+    if (isKindOfClass_fun(collision_v, nullptr, ballLineClsId)) {
+        // BallLineCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double lineAngle = 0.0;  // lineAngle
+        if (collision_v) {
+            lineAngle = *(double *)(collision_v + mCGD->BallLineCollision_mAngle_off);
+        }
+        double edgeRestitution = 0.0;  // v23
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, lineAngle, edgeRestitution);
+
+        double velMag = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+        if (velMag > 500.0) {
+            double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+            double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+            double invMag = 1.0 / velMag;
+            *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMag * 150.0;
+            *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMag * 150.0;
+        }
+
+        if (*(int *)(ball_v + mCGD->Ball_number_off) == 0) { // 只处理小球，编号为0
+            int goalState = cc_checkGoal(table_v, ball_v);
+            if (goalState != 0) {
+                double velMagAfter = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+                double capSpeed = 50.0;
+                if (isOnGoldenShotGame()) {
+                    capSpeed = 45.0;
+                }
+                if (velMagAfter > capSpeed) {
+                    double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+                    double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+                    double invMagAfter = 1.0 / velMagAfter;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMagAfter * capSpeed;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMagAfter * capSpeed;
+                }
+                *(double *)(ball_v + mCGD->Ball_spin_off) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 8) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) *= 0.25;
+            }
+        }
+
+        // 发送mBallCushionCollisionEvent
+        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+        u_long (*collisions_fun)(u_long obj, char **a2);
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x259A968); // of_collisions
+        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+
+        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x259ADA8); // of_addObject_
+        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+    u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
+    u_long ballPointClsId = class_fun(type_BallPointCollision, nullptr);
+    if (isKindOfClass_fun(collision_v, nullptr, ballPointClsId)) {
+        // BallPointCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double pointX = 0.0;  // v50
+        double pointY = 0.0;  // v51
+        if (collision_v) {
+            pointX = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off);
+            pointY = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off + 8);
+        }
+        double angle = -safe_atan(pointY - *(double *)(ball_v + mCGD->Ball_position_off + 8), -(pointX - *(double *)(ball_v + mCGD->Ball_position_off)));
+        double edgeRestitution = 0.0;  // v50
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, angle, edgeRestitution);
+
+        // 发送mBallCushionCollisionEvent
+        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+        u_long (*collisions_fun)(u_long obj, char **a2);
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x259A968); // of_collisions
+        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+
+        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x259ADA8); // of_addObject_
+        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+}
+
+void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) {
+    double collisionTime = 0.0;  // v6
+    if (collision_v) {
+        collisionTime = cc_time(collision_v);
+    }
+
+    // 不需要时间戳也不影响
+//    double currentTime = collisionTime +  (double)(cc_get_monotonic_time_ns() / 1000000ULL);
+//    cc_setTime(collision_v, currentTime);
+
+    u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
+    u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
+    u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
+
+    if (cc_isKindOfClass(collision_v, type_BallBallCollision)) {
+        // BallBallCollision 结构体
+        u_long ballA_v = *(u_long *)(collision_v + mCGD->BallBallCollision_mBallA_off);
+        u_long ballB_v =  *(u_long *)(collision_v + mCGD->BallBallCollision_mBallB_off);
+        cc_updateVelocity_ballA_ballB(ballA_v, ballB_v);
+
+//        // 发送mBallBallCollisionEvent, 屏蔽只是没有碰撞声音
+//        u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallBallCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallBallCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+    if (cc_isKindOfClass(collision_v, type_BallLineCollision)) {
+        // BallLineCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double lineAngle = 0.0;  // lineAngle
+        if (collision_v) {
+            lineAngle = *(double *)(collision_v + mCGD->BallLineCollision_mAngle_off);
+        }
+        double edgeRestitution = 0.0;  // v23
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, lineAngle, edgeRestitution);
+
+        double velMag = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+        if (velMag > 500.0) {
+            double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+            double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+            double invMag = 1.0 / velMag;
+            *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMag * 150.0;
+            *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMag * 150.0;
+        }
+
+        if (*(int *)(ball_v + mCGD->Ball_number_off) == 0) { // 只处理小球，编号为0
+            int goalState = cc_checkGoal(table_v, ball_v);
+            if (goalState != 0) {
+                double velMagAfter = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
+                double capSpeed = 50.0;
+                if (isOnGoldenShotGame()) {
+                    capSpeed = 45.0;
+                }
+                if (velMagAfter > capSpeed) {
+                    double velX = *(double *)(ball_v + mCGD->Ball_velocity_off);
+                    double velY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);
+                    double invMagAfter = 1.0 / velMagAfter;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off) = velX * invMagAfter * capSpeed;
+                    *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velY * invMagAfter * capSpeed;
+                }
+                *(double *)(ball_v + mCGD->Ball_spin_off) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 8) *= 0.25;
+                *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) *= 0.25;
+            }
+        }
+
+//        // 发送mBallCushionCollisionEvent
+//        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+
+
+    if (cc_isKindOfClass(collision_v, type_BallPointCollision)) {
+        // BallPointCollision 结构体
+        u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
+        double pointX = 0.0;  // v50
+        double pointY = 0.0;  // v51
+        if (collision_v) {
+            pointX = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off);
+            pointY = *(double *)(collision_v + mCGD->BallPointCollision_mPoint_off + 8);
+        }
+        double angle = -safe_atan(pointY - *(double *)(ball_v + mCGD->Ball_position_off + 8), -(pointX - *(double *)(ball_v + mCGD->Ball_position_off)));
+        double edgeRestitution = 0.0;  // v50
+        u_long tableSettings_v = *(u_long *)(table_v + mCGD->Table_mTableSettings_off);
+        if (tableSettings_v) {
+            edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+        }
+        cc_updateVelocitySpin_BallLine(ball_v, angle, edgeRestitution);
+
+//        // 发送mBallCushionCollisionEvent
+//        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
+//        u_long (*collisions_fun)(u_long obj, char **a2);
+//        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
+//        u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
+//
+//        u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
+//        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+//        RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
+//        addObject_fun(collisionsArray_v, nullptr, collision_v);
+        return;
+    }
+}
+
+void chetoGameFunc::cc_handleRotate(u_long ball_v, double oneLoopTime, double frictionFactor) {
+    if (cc_isMovingOrSpinning(ball_v)) {
+        double velocityY = *(double *)(ball_v + mCGD->Ball_velocity_off + 8);  // v7 = velocity y (0x20)
+        double spinX = *(double *)(ball_v + mCGD->Ball_spin_off);  // v8 = spin x (0x28)
+        double radius = *(double *)(ball_v + mCGD->Ball_radius_off);  // v9 = radius (0x40)
+        double spinY = *(double *)(ball_v + mCGD->Ball_spin_off + 8);  // v10 = spin y (0x30)
+        double velocityX = *(double *)(ball_v + mCGD->Ball_velocity_off);  // v11 = velocity x (0x18)
+        double spinZ = *(double *)(ball_v + mCGD->Ball_spin_off + 0x10);  // v30 = spin z (0x38)
+
+        double deltaTangential = -(velocityY - spinX * radius);  // v12 = -(vy - spinX * r)
+        double deltaNormal = -(velocityX + spinY * radius);  // v13 = -(vx + spinY * r)
+        double deltaMag = sqrt(deltaTangential * deltaTangential + deltaNormal * deltaNormal);  // v14
+        double scaledMag = deltaMag * 0.00145772595;  // v15 = deltaMag * 0.00145772595
+
+        if (scaledMag > 1.0e-11) {
+            double applyTime = (scaledMag >= oneLoopTime) ? oneLoopTime : scaledMag;  // v16 = min(scaledMag, oneLoopTime)
+            double adjustFactor = applyTime * 196.0 / deltaMag;  // v17 = applyTime * 196.0 / deltaMag
+            double adjustTangential = deltaTangential * adjustFactor;  // v18 = deltaTangential * adjustFactor
+            double adjustNormal = deltaNormal * adjustFactor;  // v19 = deltaNormal * adjustFactor
+            velocityX += adjustNormal;  // vx += adjustNormal
+            velocityY += adjustTangential;  // vy += adjustTangential
+            spinX -= adjustTangential * 2.5 / radius;  // spinX -= adjustTangential * 2.5 / r
+            spinY += adjustNormal * 2.5 / radius;  // spinY += adjustNormal * 2.5 / r
+        }
+
+        if (scaledMag < oneLoopTime) {
+            double remainingTime = oneLoopTime - scaledMag;  // v20 = oneLoopTime - scaledMag
+            double ballFriction = 0.0;  // v21
+            u_long ballSettings_v = *(u_long *)(ball_v + mCGD->Ball_settings_off);  // 0x68
+            if (ballSettings_v) {
+                ballFriction = friction(ballSettings_v);
+            }
+            double deceleration = remainingTime * (ballFriction * frictionFactor * -980.0) / sqrt(velocityY * velocityY + velocityX * velocityX);  // v24
+            double frictionScale = fmax(deceleration + 1.0, 0.0);  // v24 = max(deceleration + 1.0, 0.0)
+            velocityY *= frictionScale;  // vy *= frictionScale
+            double negVelocityX = -(velocityX * frictionScale);  // v25 = -(vx * frictionScale)
+            velocityX *= frictionScale;  // vx *= frictionScale
+            spinX = velocityY / radius;  // spinX = vy / r
+            spinY = negVelocityX / radius;  // spinY = negVx / r
+        }
+
+        *(double *)(ball_v + mCGD->Ball_velocity_off) = velocityX;
+        *(double *)(ball_v + mCGD->Ball_velocity_off + 8) = velocityY;
+        *(double *)(ball_v + mCGD->Ball_spin_off) = spinX;
+        *(double *)(ball_v + mCGD->Ball_spin_off + 8) = spinY;
+
+        double spinZDelta = oneLoopTime * 9.8;  // v26 = oneLoopTime * 9.8
+        if (*(int *)(ball_v + mCGD->Ball_number_off)) {  // if number != 0
+            spinZDelta = oneLoopTime * 9.8 * 0.5;  // v26 *= 0.5
+        }
+        double spinZMin = fmin(spinZ + spinZDelta, 0.0);  // v27 = min(spinZ + delta, 0.0)
+        double spinZMax = fmax(spinZ - spinZDelta, 0.0);  // v28 = max(spinZ - delta, 0.0)
+        double newSpinZ = (spinZ <= 0.0) ? spinZMin : spinZMax;  // v28 = (spinZ <= 0) ? min : max
+        *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) = newSpinZ;
+    }
+}
+
+bool chetoGameFunc::cc_rotateBalls_visualRequired(u_long table_v, double oneLoopTime, bool isSpin) {
+    // 这里游戏可能使用了临时table，所以不能使用 balls();
+    safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off);
+    u_long v20[16] = {0};
+    u_long count = countByEnumeratingWithState(balls_v, v20);
+    if (count == 0) {
+        return false;
+    }
+
+    bool ret = false;  // ret
+    do {
+        for (int i = 0; i < count; ++i) {
+            safe_read(u_long, ball_v, v20[1], sizeof(u_long) * i);
+            if (onTable(ball_v)) {
+                if (isSpin
+                    && (*(double *)(ball_v + mCGD->Ball_spin_off) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 8) != 0.0 || *(double *)(ball_v + mCGD->Ball_spin_off + 0x10) != 0.0)) {
+                    // applyVisualRotation 是一个旋转的视觉特效，不加就没特效而已
+                    ret = true;
+                }
+                double friction = frictionFactor();  // from tableSettings
+                cc_handleRotate(ball_v, oneLoopTime, friction);
+            }
+        }
+        count = countByEnumeratingWithState(balls_v, v20);
+    } while (count);
+    return ret;
+}
+
+bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTime, bool isSpin) {
+    bool isMove = false;  // isMove
+    double remainTime = oneLoopTime;  // remainTime
+    if (oneLoopTime <= 1.0e-11) {
+        return false;
+    }
+
+    do {
+        u_long collision_v = cc_findFirstCollision(remainTime);  // collision_cur
+        double moveTime = remainTime;  // moveTime
+        if (collision_v) {
+            moveTime = cc_time(collision_v);
+        }
+
+        safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off);
+        u_long v20[16] = {0};  // var70
+        u_long count = countByEnumeratingWithState(balls_v, v20);  // count
+        if (count != 0) {
+            do {
+                for (u_long i = 0; i < count; ++i) {
+                    safe_read(u_long, ball_v, v20[1], sizeof(u_long) * i);
+
+                    int ballState = *(int *)(ball_v + mCGD->Ball_state_off);  // v20 = 0x5C
+                    bool isRotating;
+                    if (isSpin) {
+                        isRotating = cc_isMovingOrSpinning(ball_v);
+                    } else {
+                        isRotating = cc_isMoving(ball_v);
+                    }
+                    if (isRotating && ballState == 1) {
+                        cc_move(ball_v, moveTime);  // of_move_
+                        isMove = true;
+                    } else {
+                        cc_stop(ball_v);  // of_stop
+                    }
+                }
+                count = countByEnumeratingWithState(balls_v, v20);
+            } while (count);
+        }
+
+        if (collision_v) {
+            cc_handleCollision_easy(table_v, collision_v);
+        }
+       //cc_checkGoal_all(table_v);
+        void (*checkGoal_fun)(u_long table, char** a2);
+        *(u_long *) (&checkGoal_fun) = getClassFunc(table_v, mCGD->sobase + 0x259A928); // of_checkGoal
+        checkGoal_fun(table_v, nullptr);
+
+        remainTime = remainTime - moveTime;
+    } while (remainTime > 1.0e-11);
+
+    bool hasVisual = cc_rotateBalls_visualRequired(table_v, oneLoopTime, isSpin);
+    return (hasVisual || isMove);
+}
+
+
+说明：
+上面chetoGameFunc中实现了soccer stars的碰撞逻辑（cc_process_visualsRequired是入口），我现在需要一步步把 它内部的逻辑用我的自实现类chetoBkBallPtr替换
+我在初始时，通过chetoCalcBackUp的 copyBalls 把所有的球的需要用到的初始属性转换成 chetoBkBallPtr，并保存在 
+std::map<int, chetoBkBallPtr> mCopyBallMap;
+int mCopyCount;
+
+
+需求1：
+
+
+
+
+
+
+
+
+
+
+
+帮我基于 cc_findFirstCollisionBall_timeSliceFraction自实现 findFirstCollisionBall_timeSliceFraction_my， 把 原来的 u_long moveBall_v 换成 chetoBkBallPtr moveBall_v
+同时最后返回 chetoCollision对象， 比如  ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
+                                                                moveBall_v, ball_v, timeB2Ball, ball_deltaXY);就可以用 chetoBallBallCollision对象替换了，其中ball_deltaXY因为在整个 没有用到，就不需要了
+中文回答我
+
+我补充一点资料，
+我希望 所有的 u_long ball都用 chetoBkBallPtr 替换
+在新函数中不要出现 u_long ball
+我在起始时用copyBalls复制了一份原始ball的列表，
+
+
+
+
+不，你理解错了，我希望在 findFirstCollisionBall_timeSliceFraction_my中，所有的 u_long ball都用 chetoBkBallPtr 替换，比如 
+
+
+
+
+

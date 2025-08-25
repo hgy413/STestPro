@@ -182,6 +182,17 @@ void chetoBkBall::setBallPosition(double * position) {
     mPosition[1] = position[1];
 }
 
+void chetoBkBall::setBallVelocity(double * velocity) {
+    mVelocity[0] = velocity[0];
+    mVelocity[1] = velocity[1];
+}
+
+void chetoBkBall::setBallSpin(double * spin) {
+    mSpin[0] = spin[0];
+    mSpin[1] = spin[1];
+    mSpin[2] = spin[2];
+}
+
 bool chetoBkBall::onTable() {
     return mState == 1; // 1在桌上
 }

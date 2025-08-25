@@ -19,7 +19,9 @@ public:
 public:
     // 通用打印
     void printCmpTable(std::string strTAG, u_long tableA, u_long tableB);
+    void printCmpOsTable(std::string strTAG, u_long table, chetoCalcBackUp* BK);
 
+    std::string printCmpOsBall_s(std::string strTAG, u_long ball, chetoBkBallPtr ptr);
     std::string printCmpBall_s(std::string strTAG, u_long ballA, u_long ballB);
     std::string printOwnBall_s(std::string strTAG, chetoBkBallPtr ptr);
     std::string printSysBall_s(std::string strTAG, u_long ball);

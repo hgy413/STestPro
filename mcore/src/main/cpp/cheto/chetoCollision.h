@@ -1,5 +1,7 @@
-#pragma once
+#ifndef CHETO_COLLISION_H
+#define CHETO_COLLISION_H
 
+#include <sys/types.h>
 #include "chetoCalcBackUp.h"
 
 enum CollisionType {
@@ -9,28 +11,40 @@ enum CollisionType {
     Collision_BallPoint = 3
 };
 
-// .data:016CC774 D8 43 73 00                                   DCD aCollision          ; "Collision"
 class chetoCollision {
-public:
-    chetoCollision();
-
-    void reset();
+protected:
+    chetoCollision(CollisionType type) : mType(type), mTime(DBL_MAX) {}
 
 public:
-    CollisionType mType = Collision_NULL;
-    double mTime;
-    double mForce;
+    CollisionType mType;
+    double        mTime;
 };
 
-//.data:016CC8F8 ED 47 68 00                                   DCD aBallballcollis     ; "BallBallCollision"
 class chetoBallBallCollision : public chetoCollision {
 public:
-    chetoBallBallCollision();
-
-    void reset();
+    chetoBallBallCollision() ;
 
 public:
-    chetoBkBallPtr mBallA; // 不持有对象，只保留引用
-    chetoBkBallPtr mBallB; // 不持有对象，只保留引用
-    double mInitialMomentum = 0.0;
+    chetoBkBallPtr mBallA;  // 球A指针（拷贝数据）
+    chetoBkBallPtr mBallB;  // 球B指针（拷贝数据）
 };
+
+class chetoBallLineCollision : public chetoCollision {
+public:
+    chetoBallLineCollision() ;
+
+public:
+    chetoBkBallPtr mBall;  // 碰撞球指针（拷贝数据）
+    double mAngle;         // 线碰撞角度
+};
+
+class chetoBallPointCollision : public chetoCollision {
+public:
+    chetoBallPointCollision() ;
+
+public:
+    chetoBkBallPtr mBall;  // 碰撞球指针（拷贝数据）
+    double mPoint[2];     // 点碰撞位置
+};
+
+#endif

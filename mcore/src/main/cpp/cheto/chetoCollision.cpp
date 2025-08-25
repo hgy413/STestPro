@@ -1,25 +1,13 @@
 #include "chetoCollision.h"
 
-chetoCollision::chetoCollision() {
-    reset();
+chetoBallBallCollision::chetoBallBallCollision()
+        : chetoCollision(Collision_BallBall), mBallA(nullptr), mBallB(nullptr) {
 }
 
-void chetoCollision::reset() {
-    mType = Collision_NULL;
-    mTime = 0.0;
-    mForce = 0.0;
+chetoBallLineCollision::chetoBallLineCollision()
+        : chetoCollision(Collision_BallLine), mBall(nullptr), mAngle(0.0) {
 }
 
-chetoBallBallCollision::chetoBallBallCollision() {
-    reset();
-}
-
-void chetoBallBallCollision::reset() {
-    // 先调用基类的reset()
-    chetoCollision::reset();
-
-    //
-    mBallA = 0;
-    mBallB = 0;
-    mInitialMomentum = 0.0;
+chetoBallPointCollision::chetoBallPointCollision()
+        : chetoCollision(Collision_BallPoint), mBall(nullptr), mPoint{0.0, 0.0} {
 }

@@ -57,6 +57,8 @@ public:
     int getBallState();
 
     void setBallPosition(double * position);
+    void setBallVelocity(double * velocity);
+    void setBallSpin(double * spin);
 
     bool onTable();
     bool isMovingOrSpinning();

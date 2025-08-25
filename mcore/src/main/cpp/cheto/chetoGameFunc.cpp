@@ -1443,8 +1443,9 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         collisionTime = cc_time(collision_v);
     }
 
-    double currentTime = collisionTime +  (double)(cc_get_monotonic_time_ns() / 1000000ULL);
-    cc_setTime(collision_v, currentTime);
+    // 不需要时间戳也不影响
+//    double currentTime = collisionTime +  (double)(cc_get_monotonic_time_ns() / 1000000ULL);
+//    cc_setTime(collision_v, currentTime);
 
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
     u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
@@ -1687,7 +1688,7 @@ bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTim
         }
 
         if (collision_v) {
-            cc_handleCollision(table_v, collision_v);
+            cc_handleCollision_easy(table_v, collision_v);
         }
        //cc_checkGoal_all(table_v);
         void (*checkGoal_fun)(u_long table, char** a2);

@@ -137,6 +137,24 @@ std::string chetoDebug::printCmpBall_s(std::string strTAG, u_long ballA, u_long 
     return "";
 }
 
+std::string chetoDebug::printOwnBall_s(std::string strTAG, chetoBkBallPtr ptr) {
+    if (ptr == nullptr) {
+        return "";
+    }
+
+    int number = ptr->getBallNumber();
+    double *position = ptr->getBallPosition();
+    double *velocity = ptr->getBallVelocity();
+    double *spin = ptr->getBallSpin();
+    int state = ptr->getBallState();
+    double mass = ptr->getBallMass();
+    bool modified = ptr->mModified;
+    bool movable = ptr->mMovable;
+    double friction = ptr->mBallSettings.friction();
+    double restitution = ptr->mBallSettings.restitution();
+    return printBallInfo_s(strTAG, number, position, velocity, spin, mass, state, modified, movable, friction, restitution);
+}
+
 std::string chetoDebug::printSysBall_s(std::string strTAG, u_long ball) {
     if (!isValidPtr(ball)) {
         return "";
@@ -148,12 +166,19 @@ std::string chetoDebug::printSysBall_s(std::string strTAG, u_long ball) {
     double *velocity = (double *)(ball + mCGD->Ball_velocity_off);
     double *spin = (double *)(ball + mCGD->Ball_spin_off);
     int state = *(int *)(ball + mCGD->Ball_state_off);
+    double mass = *(double *)(ball + mCGD->Ball_mass_off);
+    bool modified = *(bool *)(ball + mCGD->Ball_modified_off);
+    bool movable = *(bool *)(ball + mCGD->Ball_movable_off);
+    safe_read(u_long, ballSettings, ball, mCGD->Ball_settings_off);
+    safe_read(double, friction, ballSettings, mCGD->BaseSoccerBallSettings_mFriction_off);
+    safe_read(double, restitution, ballSettings, mCGD->BaseSoccerBallSettings_mRestitution_off);
 
-    return printBallInfo_s(strTAG, number, position, velocity, spin, state);
+    return printBallInfo_s(strTAG, number, position, velocity, spin, mass, state, modified, movable, friction, restitution);
 }
 
 std::string chetoDebug::printBallInfo_s(std::string strTAG, int number, double *position,
-                                        double *velocity, double *spin, int state) {
+                                        double *velocity, double *spin,  double mass,  int state, bool modified, bool movable,
+                                        double friction, double restitution) {
     // 安全检查
     if (!position || !velocity || !spin) {
         return "";
@@ -169,26 +194,26 @@ std::string chetoDebug::printBallInfo_s(std::string strTAG, int number, double *
     if (!isVelocityZero && !isSpinZero) {
         // velocity和spin都不为0
         snprintf(buff, sizeof(buff),
-                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f},st:%d\n",
+                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f}, mass:%.15f, st:%d, md:%d, mv:%d, f:%.15f, r:%.15f\n",
                  strTAG.c_str(), number, position[0], position[1], velocity[0], velocity[1],
-                 spin[0], spin[1], spin[2], state);
+                 spin[0], spin[1], spin[2], mass, state, modified, movable, friction, restitution);
     } else if (isVelocityZero && !isSpinZero) {
         // 只有velocity为0
         snprintf(buff, sizeof(buff),
-                 "%s n[%d]:p:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f},st:%d\n",
+                 "%s n[%d]:p:{%0.15f-%0.15f},s:{%0.15f-%0.15f-%0.15f}, mass:%.15f, st:%d, md:%d, mv:%d, f:%.15f, r:%.15f\n",
                  strTAG.c_str(), number, position[0], position[1],
-                 spin[0], spin[1], spin[2], state);
+                 spin[0], spin[1], spin[2], mass, state, modified, movable, friction, restitution);
     } else if (!isVelocityZero && isSpinZero) {
         // 只有spin为0
         snprintf(buff, sizeof(buff),
-                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f},st:%d\n",
+                 "%s n[%d]:p:{%0.15f-%0.15f},v:{%0.15f-%0.15f}, mass:%.15f, st:%d, md:%d, mv:%d, f:%.15f, r:%.15f\n",
                  strTAG.c_str(), number, position[0], position[1],
-                 velocity[0], velocity[1], state);
+                 velocity[0], velocity[1], mass, state, modified, movable, friction, restitution);
     } else {
         // velocity和spin都为0
         snprintf(buff, sizeof(buff),
-                 "%s n[%d]:p:{%0.15f-%0.15f},st:%d\n",
-                 strTAG.c_str(), number, position[0], position[1], state);
+                 "%s n[%d]:p:{%0.15f-%0.15f}, mass:%.15f, st:%d, md:%d, mv:%d, f:%.15f, r:%.15f\n",
+                 strTAG.c_str(), number, position[0], position[1], mass, state, modified, movable, friction, restitution);
     }
 
     return std::string(buff);

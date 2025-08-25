@@ -117,6 +117,14 @@ if (curTable != table) {
   #05 pc 015ae8cb  /data/app/~~mqOTW8TTlDb6DmHgB4qkpA==/com.miniclip.soccerstars-gkS9TW2gZKO7KDSg4G7B1A==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgame-SSM-GooglePlay-Gold-Release-Module-961.so
   
 
+最后再看下ball的 setState在哪里调用的
+我们在 process_visualsRequired 返回0时，打印所有的ball
+if (ret == false) {
+	cheto->mDebug->printCmpTable("process_visualsRequired end", table, table);
+}
+
+打印看到在 Penalty 和 2v2 比赛中就算进球了，所有球的state还是1
+
 
 
 总结：

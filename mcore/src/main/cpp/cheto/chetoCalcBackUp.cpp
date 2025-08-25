@@ -64,23 +64,45 @@ double chetoBkTeamProperties::getTimeLevel() {
     return mLevels[2];
 }
 
+//--------------------------------------------------------------------------------------------------------------------
+chetoBkBallSettings::chetoBkBallSettings() {
+    reset();
+}
+
+void chetoBkBallSettings::reset() {
+    mFriction = 0.070000000298023;
+    mRestitution = 0.730000019073486;
+}
+
+double chetoBkBallSettings::friction() {
+    return mFriction;
+}
+
+double chetoBkBallSettings::restitution() {
+    return mRestitution;
+}
+
+//--------------------------------------------------------------------------------------------------------------------
 chetoBkBall::chetoBkBall() {
     reset();
 }
 
 void chetoBkBall::reset() {
-    mIndex = -1;
-    mNumber = -1;
     mPosition[0] = mPosition[1] = 0.0;
     mVelocity[0] = mVelocity[1] = 0.0;
     mSpin[0] = mSpin[1] = mSpin[2] = 0.0;
-    mRadius = 0.0;
+    mRadius = 7.840000;
+    mMass   = 4.130000114440918;
+    mNumber = -1;
+    mState = 0;
+    mModified = false;
+    mMovable = false;
+    mBallSettings.reset();
+
+    //
+    mIndex = -1;
     mTeamType = -1; // 默认没有队伍
     mIsSelected = false;
-}
-
-int chetoBkBall::getBallNumber() {
-    return mNumber;
 }
 
 double* chetoBkBall::getBallPosition() {
@@ -99,6 +121,23 @@ double chetoBkBall::getBallRadius() {
     return mRadius;
 }
 
+double chetoBkBall::getBallMass() {
+    return mMass;
+}
+
+int chetoBkBall::getBallNumber() {
+    return mNumber;
+}
+
+int chetoBkBall::getBallState() {
+    return mState;
+}
+
+void chetoBkBall::setBallPosition(double * position) {
+    mPosition[0] = position[0];
+    mPosition[1] = position[1];
+}
+
 bool chetoBkBall::isMovingOrSpinning() {
     double *velocity = getBallVelocity();
     double *spin = getBallSpin(); // velocity和spin同时为0时，不运动也不转动
@@ -113,6 +152,25 @@ bool chetoBkBall::isMoving() {
     return mVelocity[0] != 0.0 || mVelocity[1] != 0.0;
 }
 
+void chetoBkBall::stop() {
+    mVelocity[0] = mVelocity[1] = 0;
+    mSpin[0] = mSpin[1] = mSpin[2] = 0;
+}
+
+void chetoBkBall::move(double movingTime) {
+    double *velocity = getBallVelocity();
+    if (velocity[0] != 0.0f) {
+        double *position = getBallPosition();
+        double endPosition[2] = {
+                position[0] + velocity[0] * movingTime,
+                position[1] + velocity[1] * movingTime
+        };
+        setBallPosition(endPosition);
+        mModified = true;
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------------------
 chetoCalcBackUp::chetoCalcBackUp() {
     initCopy();
 }
@@ -143,6 +201,8 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
                 chetoBkBallPtr ptr = mCopyBallMap[i];
                 ptr->mIndex = i; // 快速记录
                 copy2ChetoBkBall(CALC, ptr, ball);
+                safe_read(u_long, ballSettings, ball, CGF->mCGD->Ball_settings_off);
+                copy2ChetoBkBallSettings(CALC, &ptr->mBallSettings, ballSettings);
                 // 记录是否被选中,mSelectedBall可能为0，但isValidPtr(ball) 排除了 ball为0的情况
                 ptr->mIsSelected = (ball == mSelectedBall);
                 mCopyCount++;
@@ -161,10 +221,7 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
 //              mCopyCount, mTeam1, mTeam2, mFlipped);
 //        for (int i = 0; i < mCopyCount; ++i) {
 //            chetoBkBallPtr ptr = mCopyBallMap[i];
-//            RLOGE("ccb--copyBalls ball[%d][%d][%d]:{%f--%f},{%f--%f},{%f--%f--%f},radius:%f",
-//                  ptr->mNumber, ptr->mTeamType, ptr->mIsSelected, ptr->mPosition[0], ptr->mPosition[1],
-//                  ptr->mVelocity[0], ptr->mVelocity[1],
-//                  ptr->mSpin[0], ptr->mSpin[1], ptr->mSpin[2], ptr->mRadius);
+//            RLOGE("%s", CALC->mDebug->printOwnBall_s("ccb--copyBalls", ptr).c_str());
 //        }
     }
     return mCopyCount > 0; // 返回是否有球数据
@@ -182,6 +239,10 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
     ptr->mSpin[1] = *(double *) (ball + CGD->Ball_spin_off + 8);// spin[1]
     ptr->mSpin[2] = *(double *) (ball + CGD->Ball_spin_off + 16);// spin[2]
     ptr->mRadius = *(double *) (ball + CGD->Ball_radius_off);
+    ptr->mMass   = *(double *) (ball + CGD->Ball_mass_off);
+    ptr->mState = *(int *) (ball + CGD->Ball_state_off);// state
+    ptr->mModified = *(bool *) (ball + CGD->Ball_modified_off);
+    ptr->mMovable = *(bool *) (ball + CGD->Ball_movable_off);
     u_long ballTeamId = *(u_long *) (ball + CGD->Ball_team_off); // 球的队伍类型
     // 如果是小足球
     if (ballTeamId == 0) {
@@ -202,6 +263,15 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
             ptr->mTeamType = 1; // 对手球
         }
     }
+}
+
+void chetoCalcBackUp::copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v) {
+    if (!isValidPtr(BallSettings_v) || ptr == nullptr) {
+        return;
+    }
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+    safe_readex(double, ptr->mFriction, BallSettings_v, CGD->BaseSoccerBallSettings_mFriction_off);
+    safe_readex(double, ptr->mRestitution, BallSettings_v, CGD->BaseSoccerBallSettings_mRestitution_off);
 }
 
 chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {

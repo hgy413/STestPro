@@ -1,6 +1,7 @@
 #ifndef CHETO_DEBUG_H
 #define CHETO_DEBUG_H
 #include "sk_jni.h"
+#include "chetoCalcBackUp.h"
 #include "chetoDebugProcessVisualsRequired.h"
 #include "chetoDebugAngle.h"
 #include "chetoDebugAds.h"
@@ -20,9 +21,11 @@ public:
     void printCmpTable(std::string strTAG, u_long tableA, u_long tableB);
 
     std::string printCmpBall_s(std::string strTAG, u_long ballA, u_long ballB);
+    std::string printOwnBall_s(std::string strTAG, chetoBkBallPtr ptr);
     std::string printSysBall_s(std::string strTAG, u_long ball);
     std::string printBallInfo_s(std::string strTAG, int number, double *position,
-                                double *velocity, double *spin, int state);
+                                double *velocity, double *spin,  double mass, int state, bool modified, bool movable,
+                                double friction, double restitution);
     bool isSimilar(double a1, double a2);       // 相似但不相等，两者相差小于1.0E-4，但大于 1.0E-11
     bool isEqual(double a1, double a2);
 

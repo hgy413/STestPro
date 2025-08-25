@@ -44,7 +44,9 @@ typedef chetoBkBallSettings* chetoBkBallSettingsPtr;
 class chetoBkBall {
 public:
     chetoBkBall();
+    chetoBkBall(chetoCalc* CALC, u_long ball);
     void reset();
+    void updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity = false);
 
     double* getBallPosition();
     double* getBallVelocity();
@@ -56,6 +58,7 @@ public:
 
     void setBallPosition(double * position);
 
+    bool onTable();
     bool isMovingOrSpinning();
     bool isMoving();
     void stop();

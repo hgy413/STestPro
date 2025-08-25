@@ -87,6 +87,13 @@ chetoBkBall::chetoBkBall() {
     reset();
 }
 
+chetoBkBall::chetoBkBall(chetoCalc *CALC, u_long ball) {
+    reset();  // 先重置
+    if (CALC && ball) {
+        CALC->mBK->copy2ChetoBkBall(CALC, this, ball);  // 复用拷贝函数
+    }
+}
+
 void chetoBkBall::reset() {
     mPosition[0] = mPosition[1] = 0.0;
     mVelocity[0] = mVelocity[1] = 0.0;
@@ -103,6 +110,43 @@ void chetoBkBall::reset() {
     mIndex = -1;
     mTeamType = -1; // 默认没有队伍
     mIsSelected = false;
+}
+
+// 默认只写“运动学字段”；需要时把 writeIdentity=true 再写身份字段和 settings
+bool chetoBkBall::updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity /*=false*/) {
+    if (!CALC || !isValidPtr(ball)) {
+        RLOGE("updateToBall: CALC or ball invalid");
+        return false;
+    }
+
+    chetoGameData* CGD = CALC->mCGF->mCGD;
+
+    // 运动学字段
+    *(double*)(ball + CGD->Ball_position_off)        = mPosition[0];
+    *(double*)(ball + CGD->Ball_position_off + 8)    = mPosition[1];
+    *(double*)(ball + CGD->Ball_velocity_off)        = mVelocity[0];
+    *(double*)(ball + CGD->Ball_velocity_off + 8)    = mVelocity[1];
+    *(double*)(ball + CGD->Ball_spin_off)            = mSpin[0];
+    *(double*)(ball + CGD->Ball_spin_off + 8)        = mSpin[1];
+    *(double*)(ball + CGD->Ball_spin_off + 16)       = mSpin[2];
+    *(bool  *)(ball + CGD->Ball_modified_off)        = mModified;
+    *(int   *)(ball + CGD->Ball_state_off)           = mState;
+
+    if (writeIdentity) {
+        // 身份字段（可选）
+        *(double*)(ball + CGD->Ball_radius_off)      = mRadius;
+        *(double*)(ball + CGD->Ball_mass_off)        = mMass;
+        *(int   *)(ball + CGD->Ball_number_off)      = mNumber;
+
+        // BallSettings（可选）
+        u_long ballSettings_v = *(u_long*)(ball + CGD->Ball_settings_off);
+        if (isValidPtr(ballSettings_v)) {
+            *(double*)(ballSettings_v + CGD->BaseSoccerBallSettings_mFriction_off)    = mBallSettings.mFriction;
+            *(double*)(ballSettings_v + CGD->BaseSoccerBallSettings_mRestitution_off) = mBallSettings.mRestitution;
+        }
+    }
+
+    return true;
 }
 
 double* chetoBkBall::getBallPosition() {
@@ -136,6 +180,10 @@ int chetoBkBall::getBallState() {
 void chetoBkBall::setBallPosition(double * position) {
     mPosition[0] = position[0];
     mPosition[1] = position[1];
+}
+
+bool chetoBkBall::onTable() {
+    return mState == 1; // 1在桌上
 }
 
 bool chetoBkBall::isMovingOrSpinning() {

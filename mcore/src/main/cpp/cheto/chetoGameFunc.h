@@ -71,7 +71,6 @@ public:
     double calculateFinalPower_forBall(int number, double power);
     double safe_atan(double dx, double dy);
 
-
     u_long getGlobalClass(char* clzName);
     u_long getClassFunc(u_long a1, u_long funNameOffset);
 

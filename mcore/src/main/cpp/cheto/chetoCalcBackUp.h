@@ -46,7 +46,7 @@ public:
     chetoBkBall();
     chetoBkBall(chetoCalc* CALC, u_long ball);
     void reset();
-    void updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity = false);
+    bool updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity = false);
 
     double* getBallPosition();
     double* getBallVelocity();

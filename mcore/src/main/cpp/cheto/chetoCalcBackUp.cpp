@@ -70,8 +70,8 @@ chetoBkBallSettings::chetoBkBallSettings() {
 }
 
 void chetoBkBallSettings::reset() {
-    mFriction = 0.070000000298023;
-    mRestitution = 0.730000019073486;
+    mFriction = 0.0;
+    mRestitution = 0.0;
 }
 
 double chetoBkBallSettings::friction() {
@@ -91,6 +91,8 @@ chetoBkBall::chetoBkBall(chetoCalc *CALC, u_long ball) {
     reset();  // 先重置
     if (CALC && ball) {
         CALC->mBK->copy2ChetoBkBall(CALC, this, ball);  // 复用拷贝函数
+        safe_read(u_long, ballSettings, ball, CALC->mCGF->mCGD->Ball_settings_off);
+        CALC->mBK->copy2ChetoBkBallSettings(CALC, &mBallSettings, ballSettings);
     }
 }
 
@@ -392,7 +394,9 @@ void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_lo
 }
 
 void chetoCalcBackUp::copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v) {
-    if (!isValidPtr(BallSettings_v) || ptr == nullptr) {
+    if (!isValidPtr(BallSettings_v)) {
+        ptr->mFriction = 0.0;
+        ptr->mRestitution = 0.0;
         return;
     }
     chetoGameData* CGD = CALC->mCGF->mCGD;

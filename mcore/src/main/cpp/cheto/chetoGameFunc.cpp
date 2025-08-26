@@ -753,6 +753,167 @@ double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX
     return result;
 }
 
+void chetoGameFunc::adjustSpinZWithAngle_my(chetoBkBallPtr ball, double angle) {
+    //参考 36.4.1 arm64的代码
+    if (!ball) {
+        return;
+    }
+
+    double cosAngle = cos(angle);
+    double sinAngle = sin(angle);
+    double velocityX = ball->mVelocity[0];
+    double velocityY = ball->mVelocity[1];
+    double spinZ = ball->mSpin[2];
+    double radius = ball->mRadius;
+
+    double proj1 = velocityY * -sinAngle + cosAngle * velocityX;
+    proj1 -= spinZ * radius;
+    double absProj1 = (proj1 <= 0.0) ? -proj1 : proj1;
+    double signProj1 = (proj1 <= 0.0) ? -1.0 : 1.0;
+
+    double proj2 = cosAngle * velocityY + sinAngle * velocityX;
+    double absProj2 = (proj2 < 0.0) ? -proj2 : proj2;
+
+    double twistAmount = absProj1 / 2.5;
+    double frictionAmount = absProj2 * 0.4;
+    double adjustValue = (twistAmount < frictionAmount) ? twistAmount : frictionAmount;
+
+    double newSpinZ = spinZ + adjustValue * signProj1 * 2.5 / radius;  // 更新 spin z
+    ball->mSpin[2] = newSpinZ; // 存回 spin z
+}
+
+void chetoGameFunc::updateVelocity_ballA_ballB_my(chetoBkBallPtr ballA, chetoBkBallPtr ballB) {
+    //参考 36.4.1 arm64的代码
+    if (!ballA || !ballB) {
+        return;
+    }
+
+    // 计算位置差和距离
+    double deltaX = ballA->mPosition[0] - ballB->mPosition[0];
+    double deltaY = ballA->mPosition[1] - ballB->mPosition[1];
+    double sumRadius = ballA->mRadius + ballB->mRadius;
+    double distance = sqrt(deltaY * deltaY + deltaX * deltaX);
+    double invMassA = 1.0 / ballA->mMass;
+    double invMassB = 1.0 / ballB->mMass;
+    double penetration = (sumRadius - distance) / distance;
+    double totalInvMass = invMassA + invMassB;
+    double collisionAngle = atan2(deltaY, deltaX);
+
+    // 调整球A的旋转
+    if (ballA->mNumber != 0) {
+        adjustSpinZWithAngle_my(ballA, -M_PI_2 - collisionAngle);
+    }
+
+    double massRatioA = invMassA / totalInvMass;
+    double impulseX = deltaX * penetration;
+    double impulseY = deltaY * penetration;
+    double massRatioB = invMassB / totalInvMass;
+
+    // 调整球B的旋转
+    if (ballB->mNumber != 0) {
+        adjustSpinZWithAngle_my(ballB, M_PI_2 - collisionAngle);
+    }
+
+    // 调整位置以消除穿透
+    ballA->mPosition[0] = impulseX * massRatioA + ballA->mPosition[0];
+    ballA->mPosition[1] = impulseY * massRatioA + ballA->mPosition[1];
+    ballB->mPosition[0] = ballB->mPosition[0] - impulseX * massRatioB;
+    ballB->mPosition[1] = ballB->mPosition[1] - impulseY * massRatioB;
+
+    // 计算速度大小和角度
+    double velMagA = sqrt(ballA->mVelocity[1] * ballA->mVelocity[1] + ballA->mVelocity[0] * ballA->mVelocity[0]);
+    double velMagB = sqrt(ballB->mVelocity[1] * ballB->mVelocity[1] + ballB->mVelocity[0] * ballB->mVelocity[0]);
+    double velAngleA = atan2(ballA->mVelocity[1], ballA->mVelocity[0]) - collisionAngle;
+    double velAngleB = atan2(ballB->mVelocity[1], ballB->mVelocity[0]) - collisionAngle;
+
+    // 分解速度到法向和切向分量
+    double uA = velMagA * cos(velAngleA);
+    double tangA = velMagA * sin(velAngleA);
+    double uB = velMagB * cos(velAngleB);
+    double tangB = velMagB * sin(velAngleB);
+
+    double massB = ballB->mMass;
+    double massA = ballA->mMass;
+
+    // 计算碰撞后的法向速度分量
+    double newUA = (uB * (massB + massB) + (massA - massB) * uA) / (massA + massB);
+    double newUB = (uB * (massB - massA) + (massA + massA) * uA) / (massA + massB);
+
+    // 重新组合速度向量
+    double cosCollision = cos(collisionAngle);
+    double perpAngle = collisionAngle + M_PI_2;
+    double sinCollision = sin(collisionAngle);
+
+    double newVelAX = tangA * cos(perpAngle) + cosCollision * newUA;
+    double newVelAY = tangA * sin(perpAngle) + sinCollision * newUA;
+    double newVelBX = tangB * cos(perpAngle) + cosCollision * newUB;
+    double newVelBY = tangB * sin(perpAngle) + sinCollision * newUB;
+
+    // 设置新的速度
+    ballA->mVelocity[0] = newVelAX;
+    ballA->mVelocity[1] = newVelAY;
+    ballB->mVelocity[0] = newVelBX;
+    ballB->mVelocity[1] = newVelBY;
+}
+
+void chetoGameFunc::updateVelocitySpin_BallLine_my(chetoBkBallPtr ball, double angle, double edgeRestitutionFactor) {
+    //参考 36.4.1 arm64的代码
+    if (!ball) {
+        return;
+    }
+
+    double cosAngle = cos(angle);
+    double sinAngle = sin(angle);
+    double negSinAngle = -sinAngle;
+    double velocityX = ball->mVelocity[0];
+    double velocityY = ball->mVelocity[1];
+    double spinZ = ball->mSpin[2];
+    double radius = ball->mRadius;
+
+    // 获取球的弹性系数
+    double ballRestitution = ball->mBallSettings.mRestitution;
+
+    double projNormal = velocityY * negSinAngle + cosAngle * velocityX;
+    double projTangential = cosAngle * velocityY + sinAngle * velocityX;
+    double negProjTangential = -projTangential;
+    double adjustedProjNormal = projNormal - spinZ * radius;
+    double negAdjustedProjNormal = -(projNormal + -spinZ * radius);
+    double frictionFactor = projTangential * -0.54 / radius;
+
+    if (adjustedProjNormal >= 0.0) {
+        negAdjustedProjNormal = projNormal - spinZ * radius;
+    }
+
+    double signAdjusted = (adjustedProjNormal <= 0.0) ? -1.0 : 1.0;
+    double negSign = -signAdjusted;
+    double projTangentialAbs = (projTangential < 0.0) ? -projTangential : projTangential;
+    double frictionAmount = projTangentialAbs * 0.4;
+    double twistAmount = negAdjustedProjNormal / 2.5;
+
+    if (twistAmount >= frictionAmount) {
+        twistAmount = frictionAmount;
+    }
+
+    double adjustValue = twistAmount * negSign;
+    double spinX = ball->mSpin[0];
+    double spinY = ball->mSpin[1];
+    double newSpinX = spinY * negSinAngle + cosAngle * spinX;
+    double newSpinY = cosAngle * spinY + sinAngle * spinX;
+    double finalSpinX = newSpinX + frictionFactor;
+    double finalSpinY = projNormal + adjustValue / 2.5;
+
+    double bounciness = ballRestitution * negProjTangential * edgeRestitutionFactor;
+
+    // 设置新的旋转值
+    ball->mSpin[0] = sinAngle * newSpinY + cosAngle * finalSpinX;
+    ball->mSpin[1] = cosAngle * newSpinY + negSinAngle * finalSpinX;
+    ball->mSpin[2] = spinZ + adjustValue * -2.5 / radius;
+
+    // 设置新的速度值
+    ball->mVelocity[0] = sinAngle * bounciness + cosAngle * finalSpinY;
+    ball->mVelocity[1] = cosAngle * bounciness + negSinAngle * finalSpinY;
+}
+
 chetoCollisionPtr chetoGameFunc::findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime) {
     // 检查输入参数
     if (!BK) {
@@ -1628,7 +1789,14 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         // BallBallCollision 结构体
         u_long ballA_v = *(u_long *)(collision_v + mCGD->BallBallCollision_mBallA_off);
         u_long ballB_v =  *(u_long *)(collision_v + mCGD->BallBallCollision_mBallB_off);
+//        chetoBkBallPtr chetoBallA_v = new chetoBkBall(mCalc, ballA_v);
+//        chetoBkBallPtr chetoBallB_v = new chetoBkBall(mCalc, ballB_v);
+//        updateVelocity_ballA_ballB_my(chetoBallA_v, chetoBallB_v);
         cc_updateVelocity_ballA_ballB(ballA_v, ballB_v);
+//        RLOGE("%s", mCalc->mDebug->printCmpOsBall_s("cc_handleCollision_easy BallA", ballA_v, chetoBallA_v).c_str());
+//        RLOGE("%s", mCalc->mDebug->printCmpOsBall_s("cc_handleCollision_easy BallB", ballB_v, chetoBallB_v).c_str());
+//        delete chetoBallA_v;
+//        delete chetoBallB_v;
 
 //        // 发送mBallBallCollisionEvent, 屏蔽只是没有碰撞声音
 //        u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
@@ -1656,7 +1824,12 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         if (tableSettings_v) {
             edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
         }
+
+//        chetoBkBallPtr chetoBall_v = new chetoBkBall(mCalc, ball_v);
+//        updateVelocitySpin_BallLine_my(chetoBall_v, lineAngle, edgeRestitution);
         cc_updateVelocitySpin_BallLine(ball_v, lineAngle, edgeRestitution);
+//        RLOGE("%s", mCalc->mDebug->printCmpOsBall_s("cc_handleCollision_easy BallLine", ball_v, chetoBall_v).c_str());
+//        delete chetoBall_v;
 
         double velMag = sqrt(*(double *)(ball_v + mCGD->Ball_velocity_off + 8) * *(double *)(ball_v + mCGD->Ball_velocity_off + 8) + *(double *)(ball_v + mCGD->Ball_velocity_off) * *(double *)(ball_v + mCGD->Ball_velocity_off));
         if (velMag > 500.0) {
@@ -1718,7 +1891,12 @@ void chetoGameFunc::cc_handleCollision_easy(u_long table_v, u_long collision_v) 
         if (tableSettings_v) {
             edgeRestitution = *(double *)(tableSettings_v + mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
         }
+
+//        chetoBkBallPtr chetoBall_v = new chetoBkBall(mCalc, ball_v);
+//        updateVelocitySpin_BallLine_my(chetoBall_v, angle, edgeRestitution);
         cc_updateVelocitySpin_BallLine(ball_v, angle, edgeRestitution);
+//        RLOGE("%s", mCalc->mDebug->printCmpOsBall_s("cc_handleCollision_easy BallPoint", ball_v, chetoBall_v).c_str());
+//        delete chetoBall_v;
 
 //        // 发送mBallCushionCollisionEvent
 //        u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428

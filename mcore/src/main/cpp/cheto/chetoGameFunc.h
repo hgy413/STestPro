@@ -95,6 +95,9 @@ public:
                             double pointEndY,
                             double movingTime_v);
     double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
+    void adjustSpinZWithAngle_my(chetoBkBallPtr ball, double angle);
+    void updateVelocity_ballA_ballB_my(chetoBkBallPtr ballA, chetoBkBallPtr ballB);
+    void updateVelocitySpin_BallLine_my(chetoBkBallPtr ball, double angle, double edgeRestitutionFactor);
 
     chetoCollisionPtr findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime);
     chetoCollisionPtr findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime);

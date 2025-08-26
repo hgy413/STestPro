@@ -4,6 +4,7 @@
 #include "chetoGameData.h"
 #include "chetoGameFixFunc.h"
 #include "chetoCalcBackUp.h"
+#include "chetoCollision.h"
 
 class chetoCalc;
 class chetoGameFunc : public chetoGameFixFunc {
@@ -91,6 +92,12 @@ public:
     void Table_Positon_2_GL_Position(Gl_type *GL_x, Gl_type *GL_y, double Node_x, double Node_y);
     void GL_Positon_2_Screen_Position(Gl_type *Screen_x, Gl_type *Screen_y, Gl_type Gl_X, Gl_type Gl_Y,
                                       double Screen_width, double Screen_height);
+
+    //基于chetoBkBall的实现
+    //   注意：返回的 chetoCollisionPtr 对象需要调用者负责释放内存
+    chetoCollisionPtr findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime);
+    chetoCollisionPtr findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime);
+
 
     // 自实现
     double cc_time(u_long collision);

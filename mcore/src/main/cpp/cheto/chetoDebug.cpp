@@ -180,8 +180,8 @@ std::string chetoDebug::printCmpOsBall_s(std::string strTAG, u_long ball, chetoB
         || false == isEqual(sysBall_spin[1], ownBall_spin[1])
         || false == isEqual(sysBall_spin[2], ownBall_spin[2])
             ) {
-        std::string strSysBall = printSysBall_s(strTAG + "[sysBall cmp]", ball);
-        std::string strOwnBall = printOwnBall_s(strTAG + "[ownBall cmp]", ptr);
+        std::string strSysBall = printSysBall_s(strTAG + "[sysBall cmp not same]", ball);
+        std::string strOwnBall = printOwnBall_s(strTAG + "[ownBall cmp not same]", ptr);
         if (!strSysBall.empty()) {
             RLOGE("%s", strSysBall.c_str());
         }
@@ -218,8 +218,8 @@ std::string chetoDebug::printCmpBall_s(std::string strTAG, u_long ballA, u_long 
             || false ==isEqual(ballA_spin[1], ballB_spin[1])
             || false ==isEqual(ballA_spin[2], ballB_spin[2])
                 ) {
-            std::string strBallA = printSysBall_s(strTAG + "[ballA cmp]", ballA);
-            std::string strBallB = printSysBall_s(strTAG + "[ballB cmp]", ballB);
+            std::string strBallA = printSysBall_s(strTAG + "[ballA cmp not same]", ballA);
+            std::string strBallB = printSysBall_s(strTAG + "[ballB cmp not same]", ballB);
             if (!strBallA.empty()) {
                 RLOGE("%s", strBallA.c_str());
             }

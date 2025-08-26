@@ -46,11 +46,14 @@ u_long chetoCueProperty::getGameState(chetoCalc* CALC, chetoGameFunc* CGF) {
     CGF->setIsPayingCustomer(true); // 设置为付费用户，避免广告
     mGP->initParam(menuStateId);
     if (!mGP->mIsInGame) {
+        mIsMyPlayTurn = false;
         return 2;
     }
 
     u_long selectedBall = CGF->selectedBall();
-    if (0 != CGF->getTeamType(selectedBall)) {
+    int teamType = CGF->getTeamType(selectedBall);
+    mIsMyPlayTurn = (0 == teamType); // teamType为0表示我方球
+    if (0 != teamType) {
         return 5;// 没有选中球，或对手在选中球
     }
 
@@ -68,4 +71,5 @@ void chetoCueProperty::reset() {
     mStartSpin[0] = mStartSpin[1] = mStartSpin[2] = 0.0f;
 
     mIsCalcFinished = false;
+    mIsMyPlayTurn = false;
 }

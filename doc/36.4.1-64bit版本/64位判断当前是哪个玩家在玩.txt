@@ -11,6 +11,9 @@ setTurnId:a1:0x77935749d8[setTurnID:], turnId:2
 看起来turnId是一个累加数，每个人算一次turn
 
 2.startProgressTurnLeftWithCurrent:total 有点像
-
+内部用了
+.data:0000000002289548                 DCQ aProgresstimerl     ; "_progressTimerLeft"
+.data:0000000002289550                 DCQ aCcprogresstime_0   ; "@\"CCProgressTimer\""
+.data:0000000002289558                 DCQ 0x168
 
 

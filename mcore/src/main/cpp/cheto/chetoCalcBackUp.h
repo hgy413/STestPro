@@ -91,8 +91,10 @@ public:
     ~chetoCalcBackUp();
 
     bool copyBalls(chetoCalc* CALC);
+    bool copyBallsToTable(chetoCalc* CALC, u_long table_v, bool writeIdentity = false);
     void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
     void copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v);
+    chetoBkBallPtr objectAtIndex(int index);
     chetoBkBallPtr objectAtNumber(int number);
 
 public:

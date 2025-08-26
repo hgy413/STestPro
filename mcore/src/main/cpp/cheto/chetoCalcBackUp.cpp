@@ -130,6 +130,7 @@ bool chetoBkBall::updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity 
     *(double*)(ball + CGD->Ball_spin_off + 8)        = mSpin[1];
     *(double*)(ball + CGD->Ball_spin_off + 16)       = mSpin[2];
     *(bool  *)(ball + CGD->Ball_modified_off)        = mModified;
+    *(bool  *)(ball + CGD->Ball_movable_off)         = mMovable;
     *(int   *)(ball + CGD->Ball_state_off)           = mState;
 
     if (writeIdentity) {
@@ -286,6 +287,72 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
     return mCopyCount > 0; // 返回是否有球数据
 }
 
+bool chetoCalcBackUp::copyBallsToTable(chetoCalc* CALC, u_long table_v, bool writeIdentity /*=false*/) {
+    if (!CALC || !isValidPtr(table_v)) {
+        RLOGE("copyBallsToTable: CALC or table_v invalid");
+        return false;
+    }
+
+    chetoGameFunc* CGF = CALC->mCGF;
+    chetoGameData* CGD = CGF->mCGD;
+
+    // 获取table中的balls
+    safe_read(u_long, balls_v, table_v, CGD->Table_mBalls_off);
+    if (!isValidPtr(balls_v)) {
+        RLOGE("copyBallsToTable: table balls is null");
+        return false;
+    }
+
+    // 遍历系统table的balls
+    u_long v20[16] = {0};
+    u_long sysCount = CGF->countByEnumeratingWithState(balls_v, v20);
+
+    if (sysCount <= 0 || mCopyCount <= 0) {
+        RLOGE("copyBallsToTable: no balls to copy, sysCount=%d, mCopyCount=%d", sysCount, mCopyCount);
+        return false;
+    }
+
+    if (sysCount != mCopyCount) {
+        RLOGE("copyBallsToTable: ball count mismatch, sysCount=%d, mCopyCount=%d", sysCount, mCopyCount);
+        return false;
+    }
+
+    int updatedCount = 0;
+    if (sysCount > 0) {
+        do {
+            for (int i = 0; i < sysCount; ++i) {
+                safe_read(u_long, sysBall, v20[1], sizeof(u_long) * i);
+
+                if (isValidPtr(sysBall)) {
+                    // 获取系统球的number
+                    int sysBallNumber = *(int *)(sysBall + CGD->Ball_number_off);
+
+                    // 使用objectAtNumber通过ball number获取对应的备份球
+                    chetoBkBallPtr backupBall = objectAtNumber(sysBallNumber);
+
+                    if (backupBall != nullptr) {
+                        // 使用updateToBall将备份球数据写入系统球
+                        if (backupBall->updateToBall(CALC, sysBall, writeIdentity)) {
+                            updatedCount++;
+                        } else {
+                            RLOGE("copyBallsToTable: failed to update ball number[%d]", sysBallNumber);
+                        }
+                    } else {
+                        RLOGE("copyBallsToTable: backup ball number[%d] not found", sysBallNumber);
+                    }
+                }
+            }
+            sysCount = CGF->countByEnumeratingWithState(balls_v, v20);
+        } while (sysCount > 0);
+    }
+
+    if (cheto->mDebug->mIsEnableDebug)  {
+        RLOGE("copyBallsToTable finish, updatedCount:%d", updatedCount);
+    }
+
+    return updatedCount > 0;
+}
+
 void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball) {
     chetoGameData* CGD = CALC->mCGF->mCGD;
     // 没有ptr->index
@@ -331,6 +398,14 @@ void chetoCalcBackUp::copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSetti
     chetoGameData* CGD = CALC->mCGF->mCGD;
     safe_readex(double, ptr->mFriction, BallSettings_v, CGD->BaseSoccerBallSettings_mFriction_off);
     safe_readex(double, ptr->mRestitution, BallSettings_v, CGD->BaseSoccerBallSettings_mRestitution_off);
+}
+
+chetoBkBallPtr chetoCalcBackUp::objectAtIndex(int index) {
+    if (index >= 0 && index < mCopyCount) {
+        return mCopyBallMap[index];
+    }
+    RLOGE("ccc---objectAtIndex failed:%d", index);
+    return nullptr;
 }
 
 chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {

@@ -89,6 +89,7 @@ public:
 
     //collision
     u_long Collision_mTime_off = 0;
+    u_long Collision_mForce_off = 0;
 
     //BallCollision
     u_long BallCollision_mBall_off = 0;
@@ -99,6 +100,8 @@ public:
 
     // BallLineCollision
     u_long BallLineCollision_mAngle_off = 0;
+    u_long BallLineCollision_mPointA_off = 0;
+    u_long BallLineCollision_mPointB_off = 0;
 
     // BallPointCollision
     u_long BallPointCollision_mPoint_off = 0;

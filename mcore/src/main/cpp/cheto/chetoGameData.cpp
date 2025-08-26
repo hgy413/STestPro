@@ -144,6 +144,7 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:016F3C34 08 00 00 00                                   DCD 8
      * */
     Collision_mTime_off = 0x8;
+    Collision_mForce_off = 0x10;
 
     //BallCollision
     /*
@@ -169,6 +170,8 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
 .data:016F4050 20 00 00 00                                   DCD 0x20
      */
     BallLineCollision_mAngle_off = 0x20;
+    BallLineCollision_mPointA_off = 0x28;
+    BallLineCollision_mPointB_off = 0x38;
 
     // BallPointCollision
     /*

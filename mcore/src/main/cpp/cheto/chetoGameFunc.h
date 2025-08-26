@@ -48,14 +48,6 @@ public:
     double restitution(u_long baseSoccerBallSettings_v);
 
     // ball
-    double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
-    double getTimeB2Line_my(chetoBkBallPtr moveBall_v,
-                            double pointStartX,
-                            double pointStartY,
-                            double pointEndX,
-                            double pointEndY,
-                            double movingTime_v);
-    double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
     bool onTable(u_long ball); // 是否在桌子上
     u_long getBallByNumber(u_long table_v, int index);
 
@@ -95,8 +87,19 @@ public:
 
     //基于chetoBkBall的实现
     //   注意：返回的 chetoCollisionPtr 对象需要调用者负责释放内存
+    double getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time);
+    double getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                            double pointStartX,
+                            double pointStartY,
+                            double pointEndX,
+                            double pointEndY,
+                            double movingTime_v);
+    double getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v);
+
     chetoCollisionPtr findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime);
     chetoCollisionPtr findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime);
+
+
 
 
     // 自实现

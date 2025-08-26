@@ -203,106 +203,6 @@ double chetoGameFunc::restitution(u_long baseSoccerBallSettings_v) {
     return 0.0; // 默认返回0.0
 }
 
-// 直接copy carrom的逻辑改写
-double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
-    double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];
-    double dy = ball_v->mPosition[1] - moveBall_v->mPosition[1];
-    double vx = ball_v->mVelocity[0] - moveBall_v->mVelocity[0];
-    double vy = ball_v->mVelocity[1] - moveBall_v->mVelocity[1];
-
-    double dot2 = 2.0 * (dx * vx + dy * vy);
-    if (dot2 >= 0.0) {
-        return std::numeric_limits<double>::max(); // 两球在远离
-    }
-
-    double v2 = vx * vx + vy * vy;
-    double rSum = moveBall_v->mRadius + ball_v->mRadius;
-    double d2 = dx * dx + dy * dy - rSum * rSum;
-    double discr = 4.0 * v2 * d2;
-
-    if (dot2 * dot2 < discr) {
-        return std::numeric_limits<double>::max(); //DBL_MAX 无实根，无碰撞
-    }
-
-    double t = (-dot2 - sqrt(dot2 * dot2 - discr)) / (2.0 * v2);
-    if (t < 0.0 || t > time + 1.0e-11) {
-        return std::numeric_limits<double>::max(); //DBL_MAX 时间非法
-    }
-
-    return t;
-}
-
-// 直接copy 8 ball的逻辑改写
-double chetoGameFunc::getTimeB2Line_my(chetoBkBallPtr moveBall_v,
-                        double pointStartX,
-                        double pointStartY,
-                        double pointEndX,
-                        double pointEndY,
-                        double movingTime_v) {
-    double result = std::numeric_limits<double>::max();
-    if (!moveBall_v->isMoving()) {
-        return result;
-    }
-
-    double dx = pointEndX - pointStartX;
-    double dy = pointEndY - pointStartY;
-    double len = sqrt(dx * dx + dy * dy);
-    double vx = moveBall_v->mVelocity[0];
-    double vy = moveBall_v->mVelocity[1];
-    double ds = dy * vx - dx * vy;
-
-    if (ds == 0.0) {
-        return result;
-    }
-
-    double invLen = 1.0 / len;
-    double r = moveBall_v->mRadius;
-    double ry = moveBall_v->mPosition[1] - pointStartY + r * (dx * invLen);
-    double rx = moveBall_v->mPosition[0] - pointStartX - r * (dy * invLen);
-    double s = (vx * ry - vy * rx) / ds;
-
-    if (s <= 0.0 || s >= 1.0) {
-        return result;
-    }
-
-    double t = (dx * ry - dy * rx) / ds;
-    if (t <= 0.0 || t > movingTime_v + 1.0e-11) {
-        return result;
-    }
-
-    if (dy * invLen * vx - dx * invLen * vy > 0.0) {
-        return result;
-    }
-
-    return t;
-}
-
-// 直接copy carrom的逻辑改写
-double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v) {
-    double vx = movingBall->mVelocity[0];
-    double vy = movingBall->mVelocity[1];
-    double dx = pointX - movingBall->mPosition[0];
-    double dy = pointY - movingBall->mPosition[1];
-
-    double b = -2.0 * (dx * vx + dy * vy); // Quadratic coefficient b
-    double result = std::numeric_limits<double>::max();
-
-    if (b < 0.0) {
-        double v2 = vx * vx + vy * vy; // Velocity squared
-        double d2 = dx * dx + dy * dy; // Distance squared
-        double r2 = movingBall->mRadius * movingBall->mRadius; // Radius squared
-
-        if (d2 - b * b / (4.0 * v2) < r2) {
-            double t = (-b - sqrt(b * b - 4.0 * v2 * (d2 - r2))) / (2.0 * v2);
-            if (t >= 0.0 && t <= movingTime_v + 1.0e-11) {
-                return t;
-            }
-        }
-    }
-
-    return result;
-}
-
 bool chetoGameFunc::onTable(u_long ball) {
     return *(int*)(ball + mCGD->Ball_state_off)  == 1;
 }
@@ -753,6 +653,106 @@ OpenGL中Y轴通常向上为正
 }
 
 //基于chetoBkBall的实现 -------------------------------------------------------------------------------------------------
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Ball_my(chetoBkBallPtr moveBall_v, chetoBkBallPtr ball_v, double time) {
+    double dx = ball_v->mPosition[0] - moveBall_v->mPosition[0];
+    double dy = ball_v->mPosition[1] - moveBall_v->mPosition[1];
+    double vx = ball_v->mVelocity[0] - moveBall_v->mVelocity[0];
+    double vy = ball_v->mVelocity[1] - moveBall_v->mVelocity[1];
+
+    double dot2 = 2.0 * (dx * vx + dy * vy);
+    if (dot2 >= 0.0) {
+        return std::numeric_limits<double>::max(); // 两球在远离
+    }
+
+    double v2 = vx * vx + vy * vy;
+    double rSum = moveBall_v->mRadius + ball_v->mRadius;
+    double d2 = dx * dx + dy * dy - rSum * rSum;
+    double discr = 4.0 * v2 * d2;
+
+    if (dot2 * dot2 < discr) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 无实根，无碰撞
+    }
+
+    double t = (-dot2 - sqrt(dot2 * dot2 - discr)) / (2.0 * v2);
+    if (t < 0.0 || t > time + 1.0e-11) {
+        return std::numeric_limits<double>::max(); //DBL_MAX 时间非法
+    }
+
+    return t;
+}
+
+// 直接copy 8 ball的逻辑改写
+double chetoGameFunc::getTimeB2Line_my(chetoBkBallPtr moveBall_v,
+                                       double pointStartX,
+                                       double pointStartY,
+                                       double pointEndX,
+                                       double pointEndY,
+                                       double movingTime_v) {
+    double result = std::numeric_limits<double>::max();
+    if (!moveBall_v->isMoving()) {
+        return result;
+    }
+
+    double dx = pointEndX - pointStartX;
+    double dy = pointEndY - pointStartY;
+    double len = sqrt(dx * dx + dy * dy);
+    double vx = moveBall_v->mVelocity[0];
+    double vy = moveBall_v->mVelocity[1];
+    double ds = dy * vx - dx * vy;
+
+    if (ds == 0.0) {
+        return result;
+    }
+
+    double invLen = 1.0 / len;
+    double r = moveBall_v->mRadius;
+    double ry = moveBall_v->mPosition[1] - pointStartY + r * (dx * invLen);
+    double rx = moveBall_v->mPosition[0] - pointStartX - r * (dy * invLen);
+    double s = (vx * ry - vy * rx) / ds;
+
+    if (s <= 0.0 || s >= 1.0) {
+        return result;
+    }
+
+    double t = (dx * ry - dy * rx) / ds;
+    if (t <= 0.0 || t > movingTime_v + 1.0e-11) {
+        return result;
+    }
+
+    if (dy * invLen * vx - dx * invLen * vy > 0.0) {
+        return result;
+    }
+
+    return t;
+}
+
+// 直接copy carrom的逻辑改写
+double chetoGameFunc::getTimeB2Point_my(chetoBkBallPtr movingBall, double pointX, double pointY, double movingTime_v) {
+    double vx = movingBall->mVelocity[0];
+    double vy = movingBall->mVelocity[1];
+    double dx = pointX - movingBall->mPosition[0];
+    double dy = pointY - movingBall->mPosition[1];
+
+    double b = -2.0 * (dx * vx + dy * vy); // Quadratic coefficient b
+    double result = std::numeric_limits<double>::max();
+
+    if (b < 0.0) {
+        double v2 = vx * vx + vy * vy; // Velocity squared
+        double d2 = dx * dx + dy * dy; // Distance squared
+        double r2 = movingBall->mRadius * movingBall->mRadius; // Radius squared
+
+        if (d2 - b * b / (4.0 * v2) < r2) {
+            double t = (-b - sqrt(b * b - 4.0 * v2 * (d2 - r2))) / (2.0 * v2);
+            if (t >= 0.0 && t <= movingTime_v + 1.0e-11) {
+                return t;
+            }
+        }
+    }
+
+    return result;
+}
+
 chetoCollisionPtr chetoGameFunc::findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime) {
     // 检查输入参数
     if (!BK) {

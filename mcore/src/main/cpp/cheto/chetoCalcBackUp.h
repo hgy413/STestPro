@@ -105,6 +105,7 @@ public:
 public:
     std::map<int, chetoBkBallPtr> mCopyBallMap;
     int mCopyCount;
+    int mShotGoalState; // 0无进球 1我方进球 2对手进球
 
     chetoBkTeamProperties mTeam1Properties; // team1球杆属性
     chetoBkTeamProperties mTeam2Properties; // team2球杆属性

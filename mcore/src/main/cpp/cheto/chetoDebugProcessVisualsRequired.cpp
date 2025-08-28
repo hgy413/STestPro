@@ -55,7 +55,15 @@ HOOK_DEF(bool, process_visualsRequired, u_long table,  char** a2, double oneLoop
         }
     }
 
+//    cheto->mBK->copyBalls(cheto,  table); // 同步一次
+//  process_visualsRequired_my 要放上面调
+//    bool ret_my = cheto->mCGF->process_visualsRequired_my(cheto->mBK,  table, oneLoopTime, isSpin);
     bool ret = cheto->mCGF->cc_process_visualsRequired(table, oneLoopTime, isSpin);
+//    if (ret != ret_my) {
+//        RLOGE("process_visualsRequired ret not match: ret:%d, ret_my:%d", ret, ret_my);
+//    }
+//    cheto->mDebug->printCmpOsTable("process_visualsRequire-aft", table, cheto->mBK);
+
     //RLOGE("process_visualsRequired ret:%d", ret);
     
     // 清除标志位

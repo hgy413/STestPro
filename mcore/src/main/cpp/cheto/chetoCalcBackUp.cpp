@@ -427,6 +427,7 @@ void chetoCalcBackUp::initCopy() {
         mCopyBallMap.insert(pair<int, chetoBkBallPtr>(i, ptr));
     }
     mCopyCount = 0;
+    mShotGoalState = 0;
 }
 
 void chetoCalcBackUp::unInitCopy() {
@@ -435,6 +436,7 @@ void chetoCalcBackUp::unInitCopy() {
     }
     mCopyBallMap.clear();
     mCopyCount = 0;
+    mShotGoalState = 0;
 }
 
 void chetoCalcBackUp::resetCopy() {
@@ -442,4 +444,5 @@ void chetoCalcBackUp::resetCopy() {
         it->second->reset();
     }
     mCopyCount = 0;
+    mShotGoalState = 0;
 }

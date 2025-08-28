@@ -961,6 +961,22 @@ void chetoGameFunc::handleRotate_my(chetoBkBallPtr ball_v, double oneLoopTime, d
     }
 }
 
+void chetoGameFunc::checkGoal_all_my(chetoCalcBackUp *BK, u_long table_v) {
+    if (!BK || !isValidPtr(table_v)) {
+        return;
+    }
+
+    int shotGoalState = BK->mShotGoalState;
+    if (!shotGoalState) {
+        chetoBkBallPtr ball_zero = BK->objectAtNumber(0);
+        int goalState = checkGoal_my(table_v, ball_zero);
+        if (goalState != 0) {
+            BK->mShotGoalState = goalState;
+            RLOGE("[checkGoal_all_my] ball 0 scored goal in BK: %d", goalState);
+            // mGoalCallback 先不管了
+        }
+    }
+}
 
 chetoCollisionPtr chetoGameFunc::findFirstCollision_my(chetoCalcBackUp *BK, u_long table_v, double oneLoopTime) {
     // 检查输入参数
@@ -1314,6 +1330,61 @@ bool chetoGameFunc::rotateBalls_visualRequired_my(chetoCalcBackUp* BK, u_long ta
     }
 
     return ret;
+}
+
+bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin) {
+    bool isMove = false;  // isMove
+    double remainTime = oneLoopTime;  // remainTime
+    if (oneLoopTime <= 1.0e-11) {
+        return false;
+    }
+
+    do {
+        chetoCollisionPtr chetoCollisionPtr = findFirstCollision_my(BK, table_v, remainTime);
+
+        // 模拟自实现的球移动和碰撞处理逻辑
+        double moveTime = remainTime;  // moveTime
+        if (chetoCollisionPtr) {
+            moveTime = chetoCollisionPtr->mTime;
+        }
+
+        for (int i = 0; i < BK->mCopyCount; ++i) {
+            chetoBkBallPtr ball_v = BK->objectAtIndex(i);
+            if (ball_v && ball_v->mState == 1) { // 只处理在桌上的球
+                bool isRotating;
+                if (isSpin) {
+                    isRotating = ball_v->isMovingOrSpinning();
+                } else {
+                    isRotating = ball_v->isMoving();
+                }
+                if (isRotating) {
+                    ball_v->move(moveTime);  // 自实现移动
+                    isMove = true;
+                } else {
+                    ball_v->stop();  // 自实现停止
+                }
+            }
+        }
+
+        // 使用自实现的碰撞处理
+        if (chetoCollisionPtr) {
+            handleCollision_easy_my(table_v, chetoCollisionPtr);
+        }
+
+        // 释放碰撞对象
+        if (chetoCollisionPtr) {
+            delete chetoCollisionPtr;
+            chetoCollisionPtr = nullptr;
+        }
+
+        checkGoal_all_my(BK, table_v);
+
+        remainTime = remainTime - moveTime;
+    } while (remainTime > 1.0e-11);
+
+    // 使用自实现的旋转处理
+    bool hasVisual_my = rotateBalls_visualRequired_my(BK, table_v, oneLoopTime, isSpin);
+    return (hasVisual_my || isMove);
 }
 
 double chetoGameFunc::cc_time(u_long collision) {
@@ -1694,64 +1765,64 @@ bool chetoGameFunc::cc_isKindOfClass(u_long obj, u_long clssObj) {
 }
 
 void chetoGameFunc::cc_updateVelocity_ballA_ballB(u_long ballA, u_long ballB) {
-        //参考 36.4.1 arm64的代码
-        double deltaX = *(double *)(ballA + mCGD->Ball_position_off) - *(double *)(ballB + mCGD->Ball_position_off);
-        double deltaY = *(double *)(ballA + mCGD->Ball_position_off + 8) - *(double *)(ballB + mCGD->Ball_position_off + 8);
-        double sumRadius = *(double *)(ballA + mCGD->Ball_radius_off) + *(double *)(ballB + mCGD->Ball_radius_off);
-        double distance = sqrt(deltaY * deltaY + deltaX * deltaX);
-        double invMassA = 1.0 / *(double *)(ballA + mCGD->Ball_mass_off);
-        double invMassB = 1.0 / *(double *)(ballB + mCGD->Ball_mass_off);
-        double penetration = (sumRadius - distance) / distance;
-        double totalInvMass = invMassA + invMassB;
-        double collisionAngle = atan2(deltaY, deltaX);
+    //参考 36.4.1 arm64的代码
+    double deltaX = *(double *)(ballA + mCGD->Ball_position_off) - *(double *)(ballB + mCGD->Ball_position_off);
+    double deltaY = *(double *)(ballA + mCGD->Ball_position_off + 8) - *(double *)(ballB + mCGD->Ball_position_off + 8);
+    double sumRadius = *(double *)(ballA + mCGD->Ball_radius_off) + *(double *)(ballB + mCGD->Ball_radius_off);
+    double distance = sqrt(deltaY * deltaY + deltaX * deltaX);
+    double invMassA = 1.0 / *(double *)(ballA + mCGD->Ball_mass_off);
+    double invMassB = 1.0 / *(double *)(ballB + mCGD->Ball_mass_off);
+    double penetration = (sumRadius - distance) / distance;
+    double totalInvMass = invMassA + invMassB;
+    double collisionAngle = atan2(deltaY, deltaX);
 
-        if (*(int *)(ballA + mCGD->Ball_number_off)) {
-            cc_adjustSpinZWithAngle(ballA, -M_PI_2 - collisionAngle);
-        }
+    if (*(int *)(ballA + mCGD->Ball_number_off)) {
+        cc_adjustSpinZWithAngle(ballA, -M_PI_2 - collisionAngle);
+    }
 
-        double massRatioA = invMassA / totalInvMass;
-        double impulseX = deltaX * penetration;
-        double impulseY = deltaY * penetration;
-        double massRatioB = invMassB / totalInvMass;
+    double massRatioA = invMassA / totalInvMass;
+    double impulseX = deltaX * penetration;
+    double impulseY = deltaY * penetration;
+    double massRatioB = invMassB / totalInvMass;
 
-        if (*(int *)(ballB + mCGD->Ball_number_off)) {
-            cc_adjustSpinZWithAngle(ballB, M_PI_2 - collisionAngle);
-        }
+    if (*(int *)(ballB + mCGD->Ball_number_off)) {
+        cc_adjustSpinZWithAngle(ballB, M_PI_2 - collisionAngle);
+    }
 
-        *(double *)(ballA + mCGD->Ball_position_off) = impulseX * massRatioA + *(double *)(ballA + mCGD->Ball_position_off);  // v18 = impulseY * massRatioA + velA.y, 但伪代码中是 posA.x = impulseX * massRatioA + posA.x
-        *(double *)(ballA + mCGD->Ball_position_off + 8) = impulseY * massRatioA + *(double *)(ballA + mCGD->Ball_position_off + 8);
-        *(double *)(ballB + mCGD->Ball_position_off) = *(double *)(ballB + mCGD->Ball_position_off) - impulseX * massRatioB;
-        *(double *)(ballB + mCGD->Ball_position_off + 8) = *(double *)(ballB + mCGD->Ball_position_off + 8) - impulseY * massRatioB;
+    *(double *)(ballA + mCGD->Ball_position_off) = impulseX * massRatioA + *(double *)(ballA + mCGD->Ball_position_off);  // v18 = impulseY * massRatioA + velA.y, 但伪代码中是 posA.x = impulseX * massRatioA + posA.x
+    *(double *)(ballA + mCGD->Ball_position_off + 8) = impulseY * massRatioA + *(double *)(ballA + mCGD->Ball_position_off + 8);
+    *(double *)(ballB + mCGD->Ball_position_off) = *(double *)(ballB + mCGD->Ball_position_off) - impulseX * massRatioB;
+    *(double *)(ballB + mCGD->Ball_position_off + 8) = *(double *)(ballB + mCGD->Ball_position_off + 8) - impulseY * massRatioB;
 
-        double velMagA = sqrt(*(double *)(ballA + mCGD->Ball_velocity_off + 8) * *(double *)(ballA + mCGD->Ball_velocity_off + 8) + *(double *)(ballA + mCGD->Ball_velocity_off) * *(double *)(ballA + mCGD->Ball_velocity_off));
-        double velMagB = sqrt(*(double *)(ballB + mCGD->Ball_velocity_off + 8) * *(double *)(ballB + mCGD->Ball_velocity_off + 8) + *(double *)(ballB + mCGD->Ball_velocity_off) * *(double *)(ballB + mCGD->Ball_velocity_off));
-        double velAngleA = atan2(*(double *)(ballA + mCGD->Ball_velocity_off + 8), *(double *)(ballA + mCGD->Ball_velocity_off)) - collisionAngle;
-        double velAngleB = atan2(*(double *)(ballB + mCGD->Ball_velocity_off + 8), *(double *)(ballB + mCGD->Ball_velocity_off)) - collisionAngle;  // v26 = v23 - v13, v23 = atan2(velBy, velBx)
+    double velMagA = sqrt(*(double *)(ballA + mCGD->Ball_velocity_off + 8) * *(double *)(ballA + mCGD->Ball_velocity_off + 8) + *(double *)(ballA + mCGD->Ball_velocity_off) * *(double *)(ballA + mCGD->Ball_velocity_off));
+    double velMagB = sqrt(*(double *)(ballB + mCGD->Ball_velocity_off + 8) * *(double *)(ballB + mCGD->Ball_velocity_off + 8) + *(double *)(ballB + mCGD->Ball_velocity_off) * *(double *)(ballB + mCGD->Ball_velocity_off));
+    double velAngleA = atan2(*(double *)(ballA + mCGD->Ball_velocity_off + 8), *(double *)(ballA + mCGD->Ball_velocity_off)) - collisionAngle;
+    double velAngleB = atan2(*(double *)(ballB + mCGD->Ball_velocity_off + 8), *(double *)(ballB + mCGD->Ball_velocity_off)) - collisionAngle;  // v26 = v23 - v13, v23 = atan2(velBy, velBx)
 
-        double uA = velMagA * cos(velAngleA);
-        double tangA = velMagA * sin(velAngleA);  // v27 = velMagA * sin(velAngleA)
-        double uB = velMagB * cos(velAngleB);
-        double tangB = velMagB * sin(velAngleB);
+    double uA = velMagA * cos(velAngleA);
+    double tangA = velMagA * sin(velAngleA);  // v27 = velMagA * sin(velAngleA)
+    double uB = velMagB * cos(velAngleB);
+    double tangB = velMagB * sin(velAngleB);
 
-        double massB = *(double *)(ballB + mCGD->Ball_mass_off);  // v30
-        double massA = *(double *)(ballA + mCGD->Ball_mass_off);  // v32
+    double massB = *(double *)(ballB + mCGD->Ball_mass_off);  // v30
+    double massA = *(double *)(ballA + mCGD->Ball_mass_off);  // v32
 
-        double newUA = (uB * (massB + massB) + (massA - massB) * uA) / (massA + massB);  // v33
-        double newUB = (uB * (massB - massA) + (massA + massA) * uA) / (massA + massB);  // v34
+    double newUA = (uB * (massB + massB) + (massA - massB) * uA) / (massA + massB);  // v33
+    double newUB = (uB * (massB - massA) + (massA + massA) * uA) / (massA + massB);  // v34
 
-        double cosCollision = cos(collisionAngle);  // v35/v40
-        double perpAngle = collisionAngle + M_PI_2;  // v36
-        double sinCollision = sin(collisionAngle);  // v38/v42
+    double cosCollision = cos(collisionAngle);  // v35/v40
+    double perpAngle = collisionAngle + M_PI_2;  // v36
+    double sinCollision = sin(collisionAngle);  // v38/v42
 
-        double newVelAX = tangA * cos(perpAngle) + cosCollision * newUA;  // v37
-        double newVelAY = tangA * sin(perpAngle) + sinCollision * newUA;  // v39
-        double newVelBX = tangB * cos(perpAngle) + cosCollision * newUB;  // v41
-        double newVelBY = tangB * sin(perpAngle) + sinCollision * newUB;  // v31 * sinPerp + sin * newUB, but v44 = sin(perpAngle)
+    double newVelAX = tangA * cos(perpAngle) + cosCollision * newUA;  // v37
+    double newVelAY = tangA * sin(perpAngle) + sinCollision * newUA;  // v39
+    double newVelBX = tangB * cos(perpAngle) + cosCollision * newUB;  // v41
+    double newVelBY = tangB * sin(perpAngle) + sinCollision * newUB;  // v31 * sinPerp + sin * newUB, but v44 = sin(perpAngle)
 
-        *(double *)(ballA + mCGD->Ball_velocity_off) = newVelAX;
-        *(double *)(ballA + mCGD->Ball_velocity_off + 8) = newVelAY;
-        *(double *)(ballB + mCGD->Ball_velocity_off) = newVelBX;
-        *(double *)(ballB + mCGD->Ball_velocity_off + 8) = newVelBY;
+    *(double *)(ballA + mCGD->Ball_velocity_off) = newVelAX;
+    *(double *)(ballA + mCGD->Ball_velocity_off + 8) = newVelAY;
+    *(double *)(ballB + mCGD->Ball_velocity_off) = newVelBX;
+    *(double *)(ballB + mCGD->Ball_velocity_off + 8) = newVelBY;
 }
 
 void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, double edgeRestitutionFactor) {

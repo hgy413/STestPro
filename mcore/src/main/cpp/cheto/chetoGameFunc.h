@@ -98,15 +98,14 @@ public:
     void updateVelocity_ballA_ballB_my(chetoBkBallPtr ballA, chetoBkBallPtr ballB);
     void updateVelocitySpin_BallLine_my(chetoBkBallPtr ball, double angle, double edgeRestitutionFactor);
     void handleRotate_my(chetoBkBallPtr ball_v, double oneLoopTime, double frictionFactor);
+    void checkGoal_all_my(chetoCalcBackUp* BK, u_long table_v);
 
     chetoCollisionPtr findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime);
     chetoCollisionPtr findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime);
     void handleCollision_easy_my(u_long table_v, chetoCollisionPtr collision);
     int checkGoal_my(u_long table_v, chetoBkBallPtr ball_v);
     bool rotateBalls_visualRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin);
-
-
-
+    bool process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin);
 
 
     // 自实现

@@ -38,8 +38,7 @@ bool chetoBallBallCollision::cmpSysCollision(u_long collision_v, chetoCalc* calc
                   mBallA->getBallNumber(), sys_ballA_number);
             return false;
         }
-        std::string cmpResult = calc->mDebug->printCmpOsBall_s("[BallBallCollision-BallA]", sys_ballA_v, mBallA);
-        RLOGE("%s", cmpResult.c_str());
+        calc->mDebug->printCmpOsBall("[BallBallCollision-BallA]", sys_ballA_v, mBallA);
     }
 
     // 比较球B
@@ -50,8 +49,7 @@ bool chetoBallBallCollision::cmpSysCollision(u_long collision_v, chetoCalc* calc
                   mBallB->getBallNumber(), sys_ballB_number);
             return false;
         }
-        std::string cmpResult = calc->mDebug->printCmpOsBall_s("[BallBallCollision-BallB]", sys_ballB_v, mBallB);
-        RLOGE("%s", cmpResult.c_str());
+         calc->mDebug->printCmpOsBall("[BallBallCollision-BallB]", sys_ballB_v, mBallB);
     }
 
     return true;
@@ -118,8 +116,7 @@ bool chetoBallLineCollision::cmpSysCollision(u_long collision_v, chetoCalc* calc
                   mBall->getBallNumber(), sys_ball_number);
             return false;
         }
-        std::string cmpResult = calc->mDebug->printCmpOsBall_s("[BallLineCollision-Ball]", sys_ball_v, mBall);
-        RLOGE("%s", cmpResult.c_str());
+        calc->mDebug->printCmpOsBall("[BallLineCollision-Ball]", sys_ball_v, mBall);
     }
 
     return true;
@@ -170,8 +167,7 @@ bool chetoBallPointCollision::cmpSysCollision(u_long collision_v, chetoCalc* cal
                   mBall->getBallNumber(), sys_ball_number);
             return false;
         }
-        std::string cmpResult = calc->mDebug->printCmpOsBall_s("[BallPointCollision-Ball]", sys_ball_v, mBall);
-        RLOGE("%s", cmpResult.c_str());
+        calc->mDebug->printCmpOsBall("[BallPointCollision-Ball]", sys_ball_v, mBall);
     }
 
     return true;

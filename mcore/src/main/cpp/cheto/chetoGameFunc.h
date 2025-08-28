@@ -29,7 +29,6 @@ public:
     u_long table();
     u_long soccerControls();
     u_long playgroundNode(); // mTableNode
-    u_long balls(); // mBalls
     bool wasSomethingMoving(); // mWasSomethingMoving
     u_long selectedBall();
     u_long tableShape(); //vector<MCNumberPoint>

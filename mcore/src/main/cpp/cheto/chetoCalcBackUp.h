@@ -90,7 +90,7 @@ public:
     chetoCalcBackUp();
     ~chetoCalcBackUp();
 
-    bool copyBalls(chetoCalc* CALC);
+    bool copyBalls(chetoCalc* CALC, u_long table_v);
     bool copyBallsToTable(chetoCalc* CALC, u_long table_v, bool writeIdentity = false);
     void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
     void copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v);

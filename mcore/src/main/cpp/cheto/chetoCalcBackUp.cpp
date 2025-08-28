@@ -241,9 +241,9 @@ chetoCalcBackUp::~chetoCalcBackUp() {
     unInitCopy();
 }
 
-bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
+bool chetoCalcBackUp::copyBalls(chetoCalc* CALC, u_long table_v) {
     chetoGameFunc* CGF = CALC->mCGF;
-    u_long balls_v = CGF->balls();
+    safe_read(u_long, balls_v, table_v, CGF->mCGD->Table_mBalls_off)
     if (!isValidPtr(balls_v)) {
         return false;
     }

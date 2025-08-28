@@ -72,15 +72,6 @@ u_long chetoGameFunc::playgroundNode() {
     return 0;
 }
 
-u_long chetoGameFunc::balls() {
-    u_long table_v = table();
-    if (isValidPtr(table_v)) {
-        safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
-        return balls_v;
-    }
-    return 0;
-}
-
 bool chetoGameFunc::wasSomethingMoving() {
     u_long table_v = table();
     if (isValidPtr(table_v)) {
@@ -1396,7 +1387,7 @@ u_long chetoGameFunc::cc_findFirstCollision(double oneLoopTime) {
     }
     u_long ret = 0;
     u_long table_v = table();
-    u_long balls_v = balls();
+    safe_read(u_long, balls_v, table_v, mCGD->Table_mBalls_off)
     u_long v20[16] = {0};
     double localLoopTime = oneLoopTime;
     u_long count = countByEnumeratingWithState(balls_v, v20);

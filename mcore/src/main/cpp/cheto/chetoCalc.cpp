@@ -57,7 +57,7 @@ void chetoCalc::routine_calc_ex() {
 }
 
 void chetoCalc::handleCollisionBeforeCond() {
-    if (mBK->copyBalls(this)) {
+    if (mBK->copyBalls(this, mCGF->table())) {
         mDeltaAllSecond = 100.0f;
         u_long ret = handleCollisionBefore();
         // LOGE("cheto-handle:ret:%d", ret);

@@ -80,7 +80,7 @@ void chetoDebug::printCmpTable(std::string strTAG, u_long tableA, u_long tableB)
 
                 if (isValidPtr(ballA) && isValidPtr(ballB)) {
                     // 比较球的数据，如果不同就打印
-                    printCmpBall_s(strTAG + "[table]", ballA, ballB);
+                    printCmpBall(strTAG + "[table]", ballA, ballB);
                 }
             }
 
@@ -138,8 +138,8 @@ void chetoDebug::printCmpOsTable(std::string strTAG, u_long table, chetoCalcBack
                     chetoBkBallPtr backupBall = BK->objectAtNumber(sysBallNumber);
 
                     if (backupBall != nullptr) {
-                        // 使用printCmpOsBall_s比较系统球和备份球
-                        printCmpOsBall_s(strTAG + "[number:" + std::to_string(sysBallNumber) + "]",
+                        // 使用printCmpOsBall比较系统球和备份球
+                        printCmpOsBall(strTAG + "[number:" + std::to_string(sysBallNumber) + "]",
                                          sysBall, backupBall);
                     } else {
                         RLOGE("%s sys ball number[%d] not found in backup", strTAG.c_str(), sysBallNumber);
@@ -148,6 +148,34 @@ void chetoDebug::printCmpOsTable(std::string strTAG, u_long table, chetoCalcBack
             }
             sysCount = mCALC->mCGF->countByEnumeratingWithState(balls_v, v20_cmp);
         } while (sysCount > 0);
+    }
+}
+
+void chetoDebug::printCmpOsBall(std::string strTAG, u_long ball, chetoBkBallPtr ptr) {
+    std::string result = printCmpOsBall_s(strTAG, ball, ptr);
+    if (!result.empty()) {
+        RLOGE("%s", result.c_str());
+    }
+}
+
+void chetoDebug::printCmpBall(std::string strTAG, u_long ballA, u_long ballB) {
+    std::string result = printCmpBall_s(strTAG, ballA, ballB);
+    if (!result.empty()) {
+        RLOGE("%s", result.c_str());
+    }
+}
+
+void chetoDebug::printOwnBall(std::string strTAG, chetoBkBallPtr ptr) {
+    std::string result = printOwnBall_s(strTAG, ptr);
+    if (!result.empty()) {
+        RLOGE("%s", result.c_str());
+    }
+}
+
+void chetoDebug::printSysBall(std::string strTAG, u_long ball) {
+    std::string result = printSysBall_s(strTAG, ball);
+    if (!result.empty()) {
+        RLOGE("%s", result.c_str());
     }
 }
 
@@ -180,17 +208,13 @@ std::string chetoDebug::printCmpOsBall_s(std::string strTAG, u_long ball, chetoB
         || false == isEqual(sysBall_spin[1], ownBall_spin[1])
         || false == isEqual(sysBall_spin[2], ownBall_spin[2])
             ) {
-        std::string strSysBall = printSysBall_s(strTAG + "[sysBall cmp not same]", ball);
-        std::string strOwnBall = printOwnBall_s(strTAG + "[ownBall cmp not same]", ptr);
-        if (!strSysBall.empty()) {
-            RLOGE("%s", strSysBall.c_str());
-        }
-        if (!strOwnBall.empty()) {
-            RLOGE("%s", strOwnBall.c_str());
-        }
+        std::string result = strTAG + "[cmp not same]:\n";
+        result += "\t" + printSysBall_s(strTAG + "[sysBall]", ball);
+        result += "\t" + printOwnBall_s(strTAG + "[ownBall]", ptr);
+        return result;
     } else {
-        std::string strSysBall = printSysBall_s(strTAG + "[ball]", ball);
-        RLOGE("%s sysBall and ownBall are same: %s", strTAG.c_str(), strSysBall.c_str());
+        std::string result =printSysBall_s(strTAG + "[cmp same]", ball);;
+        return result;
     }
 
     return "";
@@ -218,17 +242,13 @@ std::string chetoDebug::printCmpBall_s(std::string strTAG, u_long ballA, u_long 
             || false ==isEqual(ballA_spin[1], ballB_spin[1])
             || false ==isEqual(ballA_spin[2], ballB_spin[2])
                 ) {
-            std::string strBallA = printSysBall_s(strTAG + "[ballA cmp not same]", ballA);
-            std::string strBallB = printSysBall_s(strTAG + "[ballB cmp not same]", ballB);
-            if (!strBallA.empty()) {
-                RLOGE("%s", strBallA.c_str());
-            }
-            if (!strBallB.empty()) {
-                RLOGE("%s", strBallB.c_str());
-            }
+            std::string result = strTAG + "[cmp not same]:\n";
+            result += "\t" + printSysBall_s(strTAG + "[ballA]", ballA) ;
+            result += "\t" + printSysBall_s(strTAG + "[ballB]", ballB);
+            return result;
         } else {
-            std::string strBallA = printSysBall_s(strTAG + "[ball]", ballA);
-            RLOGE("%s ballA and ballB are same: %s", strTAG.c_str(), strBallA.c_str());
+            std::string result =printSysBall_s(strTAG + "[cmp same]", ballA);;
+            return result;
         }
     }
 

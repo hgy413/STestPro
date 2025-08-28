@@ -101,6 +101,9 @@ public:
 
     chetoCollisionPtr findFirstCollision_my(chetoCalcBackUp* BK, u_long table_v,  double oneLoopTime);
     chetoCollisionPtr findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime);
+    void handleCollision_easy_my(u_long table_v, chetoCollisionPtr collision);
+    int checkGoal_my(u_long table_v, chetoBkBallPtr ball_v);
+
 
 
 

@@ -1091,6 +1091,157 @@ chetoCollisionPtr chetoGameFunc::findFirstCollisionBall_timeSliceFraction_my(che
     return ret;
 }
 
+void chetoGameFunc::handleCollision_easy_my(u_long table_v, chetoCollisionPtr collision) {
+    if (!collision) {
+        return;
+    }
+
+    double collisionTime = collision->mTime;
+
+    // 不需要时间戳也不影响
+     double currentTime = collisionTime + (double)(cc_get_monotonic_time_ns() / 1000000ULL);
+    collision->mTime = currentTime;
+
+    if (collision->mType == Collision_BallBall) {
+        // BallBallCollision 结构体
+        chetoBallBallCollision* ballBallCollision = static_cast<chetoBallBallCollision*>(collision);
+        chetoBkBallPtr ballA_v = ballBallCollision->mBallA;
+        chetoBkBallPtr ballB_v = ballBallCollision->mBallB;
+
+        updateVelocity_ballA_ballB_my(ballA_v, ballB_v);
+        return;
+    }
+
+    if (collision->mType == Collision_BallLine) {
+        // BallLineCollision 结构体
+        chetoBallLineCollision* ballLineCollision = static_cast<chetoBallLineCollision*>(collision);
+        chetoBkBallPtr ball_v = ballLineCollision->mBall;
+        double lineAngle = ballLineCollision->mAngle;
+
+        double edgeRestitution = 0.0;  // v23
+        safe_read(u_long, tableSettings_v, table_v, mCGD->Table_mTableSettings_off);
+        if (isValidPtr(tableSettings_v)) {
+            safe_read(double, edgeRestitutionValue, tableSettings_v, mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+            edgeRestitution = edgeRestitutionValue;
+        }
+
+        updateVelocitySpin_BallLine_my(ball_v, lineAngle, edgeRestitution);
+
+        double velMag = sqrt(ball_v->mVelocity[1] * ball_v->mVelocity[1] + ball_v->mVelocity[0] * ball_v->mVelocity[0]);
+        if (velMag > 500.0) {
+            double velX = ball_v->mVelocity[0];
+            double velY = ball_v->mVelocity[1];
+            double invMag = 1.0 / velMag;
+            ball_v->mVelocity[0] = velX * invMag * 150.0;
+            ball_v->mVelocity[1] = velY * invMag * 150.0;
+        }
+
+        if (ball_v->mNumber == 0) { // 只处理小球，编号为0
+            int goalState = checkGoal_my(table_v, ball_v);
+            if (goalState != 0) {
+                double velMagAfter = sqrt(ball_v->mVelocity[1] * ball_v->mVelocity[1] + ball_v->mVelocity[0] * ball_v->mVelocity[0]);
+                double capSpeed = 50.0;
+                if (isOnGoldenShotGame()) {
+                    capSpeed = 45.0;
+                }
+                if (velMagAfter > capSpeed) {
+                    double velX = ball_v->mVelocity[0];
+                    double velY = ball_v->mVelocity[1];
+                    double invMagAfter = 1.0 / velMagAfter;
+                    ball_v->mVelocity[0] = velX * invMagAfter * capSpeed;
+                    ball_v->mVelocity[1] = velY * invMagAfter * capSpeed;
+                }
+                ball_v->mSpin[0] *= 0.25;
+                ball_v->mSpin[1] *= 0.25;
+                ball_v->mSpin[2] *= 0.25;
+            }
+        }
+
+        return;
+    }
+
+    if (collision->mType == Collision_BallPoint) {
+        // BallPointCollision 结构体
+        chetoBallPointCollision* ballPointCollision = static_cast<chetoBallPointCollision*>(collision);
+        chetoBkBallPtr ball_v = ballPointCollision->mBall;
+        double pointX = ballPointCollision->mPoint[0];
+        double pointY = ballPointCollision->mPoint[1];
+
+        if (!ball_v) {
+            return;
+        }
+
+        double angle = -safe_atan(pointY - ball_v->mPosition[1], -(pointX - ball_v->mPosition[0]));
+        double edgeRestitution = 0.0;  // v50
+        safe_read(u_long, tableSettings_v, table_v, mCGD->Table_mTableSettings_off);
+        if (isValidPtr(tableSettings_v)) {
+            safe_read(double, edgeRestitutionValue, tableSettings_v, mCGD->SoccerTableSettings_mEdgeRestitutionFactor_off);
+            edgeRestitution = edgeRestitutionValue;
+        }
+
+        updateVelocitySpin_BallLine_my(ball_v, angle, edgeRestitution);
+        return;
+    }
+}
+
+/*
+ * checkGoal_my - 基于 chetoBkBallPtr 的进球检测函数
+ * 1.只计算小球，大球就算进了球门，也是0
+ * 2.返回1，表示进了左边球门，返回2表示进了右边球门，返回0表示没有进球，
+ * 3.lucky shot也是一样，它只有右边门，进球返回2，进的是右边球门，
+ * 结论，如果要判断，只有返回2的情况才是我方进了正确球门，
+ * */
+int chetoGameFunc::checkGoal_my(u_long table_v, chetoBkBallPtr ball_v) {
+    if (!ball_v || !isValidPtr(table_v)) {
+        return 0;
+    }
+
+    // 获取 SoccerTableSettings
+    safe_read(u_long, soccerTableSettings_v, table_v, mCGD->Table_mTableSettings_off)
+    double halfScoreHeight = 0.0;
+    if (isValidPtr(soccerTableSettings_v)) {
+        safe_read(double, scoreHeight_v, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreHeight_off)
+        halfScoreHeight =scoreHeight_v * 0.5;
+    }
+
+    // 获取球的Y坐标
+    double ballY = ball_v->mPosition[1];
+    if (ballY <= -halfScoreHeight || ballY >= halfScoreHeight) {
+        return 0;
+    }
+
+    // 获取球的半径并检查是否为小球
+    double ballRadius = ball_v->mRadius;
+    double effectiveRadius = (ballRadius <= 3.9000001) ? ballRadius : 0.0;  // 小球半径是 3.900000
+
+    // 获取球的X坐标
+    double ballX = ball_v->mPosition[0];
+    double ballXPlusRadius = ballX + effectiveRadius;
+    safe_read(double, scoreLineValue, soccerTableSettings_v, mCGD->SoccerTableSettings_mScoreLine_off)
+
+    if (ballXPlusRadius >= -scoreLineValue) {
+        double ballXMinusRadius = ballX - effectiveRadius;
+        if (ballXMinusRadius <= scoreLineValue) {
+            return 0;
+        }
+        // ballX - effectiveRadius > scoreLine，检查翻转状态
+        safe_read(bool, mFlipped, table_v, mCGD->Table_mFlipped_off);
+        if (mFlipped) {
+            return 1;
+        } else {
+            return 2;
+        }
+    } else {
+        // ballX + effectiveRadius < -scoreLine
+        safe_read(bool, mFlipped, table_v, mCGD->Table_mFlipped_off);
+        if (mFlipped) {
+            return 2;
+        } else {
+            return 1;
+        }
+    }
+}
+
 double chetoGameFunc::cc_time(u_long collision) {
     if (isValidPtr(collision)) {
         safe_read(double, time_v, collision, mCGD->Collision_mTime_off);
@@ -2008,7 +2159,8 @@ bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTim
     do {
         u_long collision_v = cc_findFirstCollision(remainTime);  // collision_cur
 
-        // 下面是对比自实现和系统实现的碰撞结果，先copyBalls同步一次balls保证数据一致
+//        // 下面 自实现的测试代码-----------------------------------------------
+//        bool isMove_my = false;  // isMove
 //        chetoCalcBackUp* BK = mCalc->mBK;
 //        BK->copyBalls(mCalc); // 先同步一次balls
 //        chetoCollisionPtr chetoCollisionPtr = findFirstCollision_my(BK,  table_v,  remainTime);
@@ -2021,7 +2173,34 @@ bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTim
 //            } else {
 //                RLOGE("[cc_process] Collision comparison: DIFFERENT");
 //            }
-//            delete chetoCollisionPtr; // 记得释放内存
+//        }
+//        // 模拟自实现的球移动和碰撞处理逻辑
+//        double moveTime_my = remainTime;  // moveTime
+//        if (chetoCollisionPtr) {
+//            moveTime_my = chetoCollisionPtr->mTime;
+//        }
+//
+//        for (int i = 0; i < BK->mCopyCount; ++i) {
+//            chetoBkBallPtr ball_my = BK->objectAtIndex(i);
+//            if (ball_my && ball_my->mState == 1) { // 只处理在桌上的球
+//                bool isRotating_my;
+//                if (isSpin) {
+//                    isRotating_my = ball_my->isMovingOrSpinning();
+//                } else {
+//                    isRotating_my = ball_my->isMoving();
+//                }
+//                if (isRotating_my) {
+//                    ball_my->move(moveTime_my);  // 自实现移动
+//                    isMove_my = true;
+//                } else {
+//                    ball_my->stop();  // 自实现停止
+//                }
+//            }
+//        }
+//
+//        // 使用自实现的碰撞处理
+//        if (chetoCollisionPtr) {
+//            handleCollision_easy_my(table_v, chetoCollisionPtr);
 //        }
 
         double moveTime = remainTime;  // moveTime
@@ -2058,6 +2237,14 @@ bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTim
         if (collision_v) {
             cc_handleCollision_easy(table_v, collision_v);
         }
+
+//         // 下面 自实现的测试代码-----------------------------------------------
+//        mCalc->mDebug->printCmpOsTable("cc_process after handleCollision", table_v, mCalc->mBK);
+//        if (chetoCollisionPtr) {
+//            delete chetoCollisionPtr;
+//            chetoCollisionPtr = nullptr;
+//        }
+
        //cc_checkGoal_all(table_v);
         void (*checkGoal_fun)(u_long table, char** a2);
         *(u_long *) (&checkGoal_fun) = getClassFunc(table_v, mCGD->sobase + 0x18B56E4); // of_checkGoal

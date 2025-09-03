@@ -78,12 +78,10 @@ public:
     u_long Ball_team_off = 0;
 
     // transform
-    u_long GL_width_off  = 0;
-    u_long GL_height_off = 0;
-    u_long CCNode_transform_off = 0;
-    u_long CCNode_position_off = 0;
-    u_long CCNode_parent_off = 0;
-    u_long CCNode_isTransformDirty_off = 0;
+    u_long CCNode__transform_off = 0;
+    u_long CCNode__position_off = 0;
+    u_long CCNode__parent_off = 0;
+    u_long CCNode__isTransformDirty_off = 0;
 
     //collision
     u_long Collision_mTime_off = 0;
@@ -119,6 +117,9 @@ public:
     u_long isInGame_fun_off = 0;
     u_long getCurrentStateId_fun_off = 0;
     u_long getMenuStateId_fun_off = 0;
+
+    u_long GL_width_off  = 0;
+    u_long GL_height_off = 0;
 
     // other
     u_long isTableMode_off = 0;

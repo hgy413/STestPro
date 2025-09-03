@@ -5,7 +5,7 @@
 #include "mystack.h"
 
 HOOK_DEF(void, nodeToParentTransform, Gl_type *Transform_out, u_long node_v, char** a3) {
-    if (*(unsigned char *) (node_v + cheto->mCGF->mCGD->CCNode_isTransformDirty_off)) {
+    if (*(unsigned char *) (node_v + cheto->mCGF->mCGD->CCNode__isTransformDirty_off)) {
         orig_nodeToParentTransform(Transform_out, node_v, a3);
     } else {
         cheto->mCGF->nodeToParentTransform(Transform_out, node_v);

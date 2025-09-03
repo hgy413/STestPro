@@ -120,20 +120,16 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Ball_settings_off = 0x64;
     Ball_team_off = 0x70; //TeamSettingsProtocol结构体，它的第一个参数是 teamId
 
-    // virtualSize 函数,注意32位要取那个较小的值
-    GL_width_off = 0x19D0C80;
-    GL_height_off = GL_width_off + 0x4;
-
     // CCNode
     /*
 .data:019B0098 49 CB 6C 00                                   DCD aTransform_1        ; "_transform"
 .data:019B009C 3A C5 7B 00                                   DCD aAFBFCFDFTxFTyF     ; "{?=\"a\"f\"b\"f\"c\"f\"d\"f\"tx\"f\"ty"...
 .data:019B00A0 A8 01 00 00                                   DCD 0x1A8
      * */
-    CCNode_transform_off = 0x1a8;
-    CCNode_position_off = 0x1d8;
-    CCNode_parent_off = 0x1fc;
-    CCNode_isTransformDirty_off = 0x24c;
+    CCNode__transform_off = 0x1a8;
+    CCNode__position_off = 0x1d8;
+    CCNode__parent_off = 0x1fc;
+    CCNode__isTransformDirty_off = 0x24c;
 
     // Collision
     /*
@@ -203,6 +199,11 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
     isInGame_fun_off = 0xAC68AC;
     getCurrentStateId_fun_off = 0x11A0884;
     getMenuStateId_fun_off = 0xB89B84;  //有多个menuStateId,要注意区分, 搜 getPreviousMenuState，在它的上面
+
+    // virtualSize 函数,注意32位要取那个较小的值
+    GL_width_off = 0x19D0C80;
+    GL_height_off = GL_width_off + 0x4;
+
 
     // 通过 ballPositionInPoints_ 定位到
     isTableMode_off = 0x1AA101C;

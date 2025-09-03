@@ -530,8 +530,8 @@ void chetoGameFunc::nodeToWorldTransform(Gl_type *Transform, u_long PlaygroundNo
         return;
     }
     // 遍历父节点链
-    for (u_long i = *(u_long *) (mCGD->CCNode_parent_off + PlaygroundNode); isValidPtr(i);
-         i = *(u_long *) (mCGD->CCNode_parent_off + i)) { // 对应 parent 0xbe0ad8 这个函数
+    for (u_long i = *(u_long *) (mCGD->CCNode__parent_off + PlaygroundNode); isValidPtr(i);
+         i = *(u_long *) (mCGD->CCNode__parent_off + i)) { // 对应 parent 0xbe0ad8 这个函数
         // 保存当前变换
         Gl_type temp[6];
         temp[0] = Transform[0];
@@ -572,13 +572,13 @@ void chetoGameFunc::nodeToParentTransform(Gl_type *Transform_out, u_long node_v)
     if (!isValidPtr(node_v)) {
         return;
     }
-    if (*(unsigned char *) (node_v + mCGD->CCNode_isTransformDirty_off)) {
+    if (*(unsigned char *) (node_v + mCGD->CCNode__isTransformDirty_off)) {
         // 坐标转换不需要
 //        u_long (*nodeToParentTransform_func)(Gl_type *Transform_out, u_long node_v, u_long unused);
 //        *(u_long *) (&nodeToParentTransform_func) = (u_long) (mCGD->sobase + 0x12984e0);
 //        nodeToParentTransform_func(Transform_out, node_v, 0);
     } else {
-        _Transform = (Gl_type *) (node_v + mCGD->CCNode_transform_off);
+        _Transform = (Gl_type *) (node_v + mCGD->CCNode__transform_off);
         if (isValidPtr((u_long) _Transform)) {
             Transform_out[0] = _Transform[0];
             Transform_out[1] = _Transform[1];

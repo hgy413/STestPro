@@ -32,8 +32,6 @@ public:
     u_long GameplayManager__gameMode_off = 0;
 
 
-    // pad
-    u_long isTableMode_off = 0;
 
     // UserInfo
     u_long UserInfo_mIsPayingCustomer_off = 0; // mIsPayingCustomer
@@ -55,9 +53,9 @@ public:
     u_long Table_mBallCushionCollisionEvent_off = 0;
     u_long Table_mWasSomethingMoving_off = 0;
     u_long Table_mFlipped_off = 0;
-    u_long Table_shotGoalState_off = 0;
-    u_long Table_minPower_off = 0;
-    u_long Table_maxPower_off = 0;
+    u_long Table__shotGoalState_off = 0;
+    u_long Table__minPower_off = 0;
+    u_long Table__maxPower_off = 0;
 
     // SoccerTeamSettings
     u_long SoccerTeamSettings_mProperties_off = 0; // mProperties
@@ -121,6 +119,9 @@ public:
     u_long isInGame_fun_off = 0;
     u_long getCurrentStateId_fun_off = 0;
     u_long getMenuStateId_fun_off = 0;
+
+    // other
+    u_long isTableMode_off = 0;
 
 public:
     bool mIsInit = false;

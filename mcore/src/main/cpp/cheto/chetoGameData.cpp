@@ -46,8 +46,6 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     GameplayManager_mSoccerControls_off = 0x2C8;
     GameplayManager__gameMode_off = 0x2D0;
 
-    // 通过 ballPositionInPoints_ 定位到
-    isTableMode_off = 0x1AA101C;
 
     // UserInfo
     /*
@@ -83,9 +81,9 @@ void chetoGameData::initRemoteData(u_long so_base, std::string so_name) {
     Table_mBallCushionCollisionEvent_off = 0x2BC;
     Table_mWasSomethingMoving_off = 0x2C1;
     Table_mFlipped_off = 0x2D6; // 这个是bool类型的，表示是否翻转了
-    Table_shotGoalState_off = 0x31C;
-    Table_minPower_off = 0x320;
-    Table_maxPower_off = 0x328;
+    Table__shotGoalState_off = 0x31C;
+    Table__minPower_off = 0x320;
+    Table__maxPower_off = 0x328;
 
     // SoccerTeamSettings
     /*
@@ -206,6 +204,8 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
     getCurrentStateId_fun_off = 0x11A0884;
     getMenuStateId_fun_off = 0xB89B84;  //有多个menuStateId,要注意区分, 搜 getPreviousMenuState，在它的上面
 
+    // 通过 ballPositionInPoints_ 定位到
+    isTableMode_off = 0x1AA101C;
 
     mIsInit = true;
     cheto->mDebug->hookSys();

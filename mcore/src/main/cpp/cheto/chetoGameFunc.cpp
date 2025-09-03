@@ -393,8 +393,8 @@ double chetoGameFunc::calculateFinalPower_forBall(int number, double power) {
         return 0.0;
     }
     chetoCalcBackUp* mBK = mCalc->mBK;
-    safe_read(double, minPower, table_v, mCGD->Table_minPower_off);
-    safe_read(double, maxPower, table_v, mCGD->Table_maxPower_off);
+    safe_read(double, minPower, table_v, mCGD->Table__minPower_off);
+    safe_read(double, maxPower, table_v, mCGD->Table__maxPower_off);
     double finalPower = minPower + (1.0 - sqrt(1.0 - power)) * (maxPower - minPower);
     if (finalPower == maxPower) {
         double teamPowerBonus = 0.0; // 队伍属性加成
@@ -1878,12 +1878,12 @@ void chetoGameFunc::cc_updateVelocitySpin_BallLine(u_long ball, double angle, do
 }
 
 void chetoGameFunc::cc_checkGoal_all(u_long table_v) {
-    int  shotGoalState = *(int *)(table_v + mCGD->Table_shotGoalState_off);
+    int  shotGoalState = *(int *)(table_v + mCGD->Table__shotGoalState_off);
     if (!shotGoalState) {
         u_long ball_zero = getBallByNumber(table_v, 0);
         int goalState = cc_checkGoal(table_v, ball_zero);
         if (goalState) {
-            *(int *)(table_v + mCGD->Table_shotGoalState_off) = goalState;
+            *(int *)(table_v + mCGD->Table__shotGoalState_off) = goalState;
             RLOGE("[cc_checkGoal_all] ball 0 scored goal: %d", goalState);
             // mGoalCallback 先不管了
         }

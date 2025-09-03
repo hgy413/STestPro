@@ -59,6 +59,8 @@ public:
     int getBallState();
 
     void setBallPosition(double * position);
+    void setBallVelocity(double * velocity);
+    void setBallSpin(double * spin);
 
     bool onTable();
     bool isMovingOrSpinning();
@@ -91,8 +93,10 @@ public:
     ~chetoCalcBackUp();
 
     bool copyBalls(chetoCalc* CALC);
+    bool copyBallsToTable(chetoCalc* CALC, u_long table_v, bool writeIdentity = false);
     void copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball);
     void copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSettingsPtr ptr, u_long BallSettings_v);
+    chetoBkBallPtr objectAtIndex(int index);
     chetoBkBallPtr objectAtNumber(int number);
 
 public:
@@ -107,7 +111,6 @@ public:
     chetoBkTeamProperties mTeam1Properties; // team1球杆属性
     chetoBkTeamProperties mTeam2Properties; // team2球杆属性
 };
-
 
 
 #include "chetoCalcBackUp.h"
@@ -242,6 +245,7 @@ bool chetoBkBall::updateToBall(chetoCalc* CALC, u_long ball, bool writeIdentity 
     *(double*)(ball + CGD->Ball_spin_off + 8)        = mSpin[1];
     *(double*)(ball + CGD->Ball_spin_off + 16)       = mSpin[2];
     *(bool  *)(ball + CGD->Ball_modified_off)        = mModified;
+    *(bool  *)(ball + CGD->Ball_movable_off)         = mMovable;
     *(int   *)(ball + CGD->Ball_state_off)           = mState;
 
     if (writeIdentity) {
@@ -292,6 +296,17 @@ int chetoBkBall::getBallState() {
 void chetoBkBall::setBallPosition(double * position) {
     mPosition[0] = position[0];
     mPosition[1] = position[1];
+}
+
+void chetoBkBall::setBallVelocity(double * velocity) {
+    mVelocity[0] = velocity[0];
+    mVelocity[1] = velocity[1];
+}
+
+void chetoBkBall::setBallSpin(double * spin) {
+    mSpin[0] = spin[0];
+    mSpin[1] = spin[1];
+    mSpin[2] = spin[2];
 }
 
 bool chetoBkBall::onTable() {
@@ -387,6 +402,72 @@ bool chetoCalcBackUp::copyBalls(chetoCalc* CALC) {
     return mCopyCount > 0; // 返回是否有球数据
 }
 
+bool chetoCalcBackUp::copyBallsToTable(chetoCalc* CALC, u_long table_v, bool writeIdentity /*=false*/) {
+    if (!CALC || !isValidPtr(table_v)) {
+        RLOGE("copyBallsToTable: CALC or table_v invalid");
+        return false;
+    }
+
+    chetoGameFunc* CGF = CALC->mCGF;
+    chetoGameData* CGD = CGF->mCGD;
+
+    // 获取table中的balls
+    safe_read(u_long, balls_v, table_v, CGD->Table_mBalls_off);
+    if (!isValidPtr(balls_v)) {
+        RLOGE("copyBallsToTable: table balls is null");
+        return false;
+    }
+
+    // 遍历系统table的balls
+    u_long v20[16] = {0};
+    u_long sysCount = CGF->countByEnumeratingWithState(balls_v, v20);
+
+    if (sysCount <= 0 || mCopyCount <= 0) {
+        RLOGE("copyBallsToTable: no balls to copy, sysCount=%d, mCopyCount=%d", sysCount, mCopyCount);
+        return false;
+    }
+
+    if (sysCount != mCopyCount) {
+        RLOGE("copyBallsToTable: ball count mismatch, sysCount=%d, mCopyCount=%d", sysCount, mCopyCount);
+        return false;
+    }
+
+    int updatedCount = 0;
+    if (sysCount > 0) {
+        do {
+            for (int i = 0; i < sysCount; ++i) {
+                safe_read(u_long, sysBall, v20[1], sizeof(u_long) * i);
+
+                if (isValidPtr(sysBall)) {
+                    // 获取系统球的number
+                    int sysBallNumber = *(int *)(sysBall + CGD->Ball_number_off);
+
+                    // 使用objectAtNumber通过ball number获取对应的备份球
+                    chetoBkBallPtr backupBall = objectAtNumber(sysBallNumber);
+
+                    if (backupBall != nullptr) {
+                        // 使用updateToBall将备份球数据写入系统球
+                        if (backupBall->updateToBall(CALC, sysBall, writeIdentity)) {
+                            updatedCount++;
+                        } else {
+                            RLOGE("copyBallsToTable: failed to update ball number[%d]", sysBallNumber);
+                        }
+                    } else {
+                        RLOGE("copyBallsToTable: backup ball number[%d] not found", sysBallNumber);
+                    }
+                }
+            }
+            sysCount = CGF->countByEnumeratingWithState(balls_v, v20);
+        } while (sysCount > 0);
+    }
+
+    if (cheto->mDebug->mIsEnableDebug)  {
+        RLOGE("copyBallsToTable finish, updatedCount:%d", updatedCount);
+    }
+
+    return updatedCount > 0;
+}
+
 void chetoCalcBackUp::copy2ChetoBkBall(chetoCalc* CALC, chetoBkBallPtr ptr, u_long ball) {
     chetoGameData* CGD = CALC->mCGF->mCGD;
     // 没有ptr->index
@@ -432,6 +513,14 @@ void chetoCalcBackUp::copy2ChetoBkBallSettings(chetoCalc* CALC, chetoBkBallSetti
     chetoGameData* CGD = CALC->mCGF->mCGD;
     safe_readex(double, ptr->mFriction, BallSettings_v, CGD->BaseSoccerBallSettings_mFriction_off);
     safe_readex(double, ptr->mRestitution, BallSettings_v, CGD->BaseSoccerBallSettings_mRestitution_off);
+}
+
+chetoBkBallPtr chetoCalcBackUp::objectAtIndex(int index) {
+    if (index >= 0 && index < mCopyCount) {
+        return mCopyBallMap[index];
+    }
+    RLOGE("ccc---objectAtIndex failed:%d", index);
+    return nullptr;
 }
 
 chetoBkBallPtr chetoCalcBackUp::objectAtNumber(int number) {
@@ -482,12 +571,14 @@ enum CollisionType {
 
 class chetoCollision {
 protected:
-    chetoCollision(CollisionType type) : mType(type), mTime(DBL_MAX) {}
+    chetoCollision(CollisionType type) : mType(type), mTime(DBL_MAX), mForce(DBL_MAX) {}
 
 public:
     CollisionType mType;
     double        mTime;
+    double        mForce;  // 碰撞力道，暂未使用
 };
+typedef chetoCollision* chetoCollisionPtr;
 
 class chetoBallBallCollision : public chetoCollision {
 public:
@@ -505,6 +596,8 @@ public:
 public:
     chetoBkBallPtr mBall;  // 碰撞球指针（拷贝数据）
     double mAngle;         // 线碰撞角度
+    double mPointA[2];
+    double mPointB[2];
 };
 
 class chetoBallPointCollision : public chetoCollision {
@@ -524,13 +617,12 @@ chetoBallBallCollision::chetoBallBallCollision()
 }
 
 chetoBallLineCollision::chetoBallLineCollision()
-        : chetoCollision(Collision_BallLine), mBall(nullptr), mAngle(0.0) {
+        : chetoCollision(Collision_BallLine), mBall(nullptr), mAngle(0.0), mPointA{0.0, 0.0}, mPointB{0.0, 0.0} {
 }
 
 chetoBallPointCollision::chetoBallPointCollision()
         : chetoCollision(Collision_BallPoint), mBall(nullptr), mPoint{0.0, 0.0} {
 }
-
 
 需要改造的代码：
 #ifndef CHETO_GAMEFUNC_H
@@ -2382,33 +2474,347 @@ int mCopyCount;
 
 
 需求1：
+我自实现了 
+chetoCollisionPtr chetoGameFunc::findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime) {
+    // 检查输入参数
+    if (!BK || !isValidPtr(table_v) || !moveBall_v) {
+        return nullptr;
+    }
 
+    // 1. 获取 moveBall 的速度分量和状态
+    double moveBall_vX = moveBall_v->mVelocity[0];   // 球的X轴速度
+    double moveBall_vY = moveBall_v->mVelocity[1];   // 球的Y轴速度
+    int moveBallState = moveBall_v->mState;   // 球的状态
 
+    chetoCollisionPtr ret = nullptr;
+    double timeB2Ball = 0.0;
 
+    // 2. 球撞球逻辑，使用 mCopyBallMap 遍历所有球
+    if (moveBallState == 1 && BK->mCopyCount > 0) {
+        for (std::map<int, chetoBkBallPtr>::iterator it = BK->mCopyBallMap.begin();
+             it != BK->mCopyBallMap.end(); ++it) {
+            chetoBkBallPtr ball_v = it->second;
 
+            // 只处理在桌上的球且不能是自己
+            if (ball_v->mState == 1 && ball_v != moveBall_v) {
+                // 计算与当前球发生碰撞的最早时间
+                timeB2Ball = getTimeB2Ball_my(moveBall_v, ball_v, remainTime);
+                if (timeB2Ball < remainTime) {
+                    // 只要发现有比remainTime还早的碰撞，就更新remainTime
+                    remainTime = timeB2Ball;// 这里 remainTime 可以理解为找到最小time
+                    RLOGE("[ffcb_my]timeB2Ball:%.15f", timeB2Ball);
 
+                    // 计算两球之间的相对速度（欧氏距离的速度）
+                    double ball_vX = ball_v->mVelocity[0];
+                    double ball_vY = ball_v->mVelocity[1];
+                    double ball_deltaX = moveBall_vX - ball_vX;
+                    double ball_deltaY = moveBall_vY - ball_vY;
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);
 
+                    // 释放之前的碰撞对象
+                    if (ret) {
+                        delete ret;
+                    }
 
+                    // 创建新的球-球碰撞对象
+                    chetoBallBallCollision* ballBallCollision = new chetoBallBallCollision();
+                    ballBallCollision->mTime = timeB2Ball;
+                    ballBallCollision->mForce = ball_deltaXY;
+                    ballBallCollision->mBallA = moveBall_v;
+                    ballBallCollision->mBallB = ball_v;
+                    ret = ballBallCollision;
+                }
+            }
+        }
+    }
 
+    // 3. 碰边&碰角部分
+    u_long tableShape_v = table_v + mCGD->Table_mTableShape_off;
+    u_long vec_begin = *(u_long *)tableShape_v;
+    u_long vec_end   = *(u_long *)(tableShape_v + sizeof(u_long));
+    u_long shape_size = (vec_end > vec_begin) ? ((vec_end - vec_begin) >> 4) : 0;
 
+    if (shape_size > 1) {
+        bool hasCollision = false;
+        double ball_deltaXY = 0.0;
+        double velocitySquared = moveBall_vX * moveBall_vX + moveBall_vY * moveBall_vY;
 
+        for (u_long i = 0; i < shape_size; ++i) {
+            double pointStartX = *(double *)(vec_begin + i * 16);
+            double pointStartY = *(double *)(vec_begin + i * 16 + 8);
+            u_long nextIndex = (i + 1 < shape_size) ? (i + 1) : 0;
+            double pointEndX = *(double *)(vec_begin + nextIndex * 16);
+            double pointEndY = *(double *)(vec_begin + nextIndex * 16 + 8);
 
-帮我基于 cc_findFirstCollisionBall_timeSliceFraction自实现 findFirstCollisionBall_timeSliceFraction_my， 把 原来的 u_long moveBall_v 换成 chetoBkBallPtr moveBall_v
-同时最后返回 chetoCollision对象， 比如  ret = getBallBallCollision_ballB_time_force(type_BallBallCollision, nullptr,
-                                                                moveBall_v, ball_v, timeB2Ball, ball_deltaXY);就可以用 chetoBallBallCollision对象替换了，其中ball_deltaXY因为在整个 没有用到，就不需要了
-中文回答我
+            // ----------- 检查球碰边 -----------
+            double timeB2Line = getTimeB2Line_my(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, remainTime);
+            if (timeB2Line < remainTime) {
+                remainTime = timeB2Line;
+                RLOGE("[ffcb_my]timeB2Line:%.15f", timeB2Line);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                double lineAngle = -safe_atan(pointEndX - pointStartX, pointEndY - pointStartY);
 
-我补充一点资料，
-我希望 所有的 u_long ball都用 chetoBkBallPtr 替换
-在新函数中不要出现 u_long ball
-我在起始时用copyBalls复制了一份原始ball的列表，
+                // 释放之前的碰撞对象
+                if (ret) {
+                    delete ret;
+                }
 
+                // 创建新的球-线碰撞对象
+                chetoBallLineCollision* ballLineCollision = new chetoBallLineCollision();
+                ballLineCollision->mTime = timeB2Line;
+                ballLineCollision->mForce = ball_deltaXY;
+                ballLineCollision->mBall = moveBall_v;
+                ballLineCollision->mAngle = lineAngle;
+                ballLineCollision->mPointA[0] = pointStartX;
+                ballLineCollision->mPointA[1] = pointStartY;
+                ballLineCollision->mPointB[0] = pointEndX;
+                ballLineCollision->mPointB[1] = pointEndY;
+                ret = ballLineCollision;
+                hasCollision = true;
+            }
 
+            // ----------- 检查球碰角点 -----------
+            double timeB2Point = getTimeB2Point_my(moveBall_v, pointStartX, pointStartY, remainTime);
+            if (timeB2Point < remainTime) {
+                remainTime = timeB2Point;
+                RLOGE("[ffcb_my]timeB2Point:%.15f", timeB2Point);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
 
+                // 释放之前的碰撞对象
+                if (ret) {
+                    delete ret;
+                }
 
-不，你理解错了，我希望在 findFirstCollisionBall_timeSliceFraction_my中，所有的 u_long ball都用 chetoBkBallPtr 替换，比如 
+                // 创建新的球-点碰撞对象
+                chetoBallPointCollision* ballPointCollision = new chetoBallPointCollision();
+                ballPointCollision->mTime = timeB2Point;
+                ballPointCollision->mForce = ball_deltaXY;
+                ballPointCollision->mBall = moveBall_v;
+                ballPointCollision->mPoint[0] = pointStartX;
+                ballPointCollision->mPoint[1] = pointStartY;
+                ret = ballPointCollision;
+                hasCollision = true;
+            }
+        }
+    }
 
+    // 注意：返回的 chetoCollisionPtr 对象需要调用者负责释放内存
+    return ret;
+}
+帮我比较下，它和 cc_findFirstCollisionBall_timeSliceFraction的逻辑是不是完全一致？中文回答我
 
+需求2：
+我自实现了：
+chetoCollisionPtr chetoGameFunc::findFirstCollision_my(chetoCalcBackUp* BK, double oneLoopTime) {
+    // 检查输入参数
+    if (!BK) {
+        return nullptr;
+    }
 
+    if (!isEqual(oneLoopTime, 0.016)) {
+        // RLOGE("findFirstCollision_my: oneLoopTime is not 0.016, but %lf", oneLoopTime);
+    }
 
+    chetoCollisionPtr ret = nullptr;
+    u_long table_v = table();
+    if (!isValidPtr(table_v)) {
+        return nullptr;
+    }
 
+    double localLoopTime = oneLoopTime;
+
+    // 遍历所有球，使用 BK 的 mCopyBallMap 和 mCopyCount
+    if (BK->mCopyCount > 0) {
+        for (int i = 0; i < BK->mCopyCount; ++i) {
+            chetoBkBallPtr ball = BK->objectAtIndex(i);
+            if (ball && ball->mState == 1) { // 只处理在桌上的球
+                chetoCollisionPtr collision_cur = findFirstCollisionBall_timeSliceFraction_my(BK, table_v, ball, localLoopTime);
+                if (collision_cur) {
+                    // 释放之前的碰撞对象（如果有的话）
+                    if (ret) {
+                        delete ret;
+                        ret = nullptr;
+                    }
+                    localLoopTime = collision_cur->mTime;
+                    ret = collision_cur;
+                }
+            }
+        }
+    }
+
+    return ret;
+}
+
+chetoCollisionPtr chetoGameFunc::findFirstCollisionBall_timeSliceFraction_my(chetoCalcBackUp* BK, u_long table_v,  chetoBkBallPtr moveBall_v, double remainTime) {
+    // 检查输入参数
+    if (!BK || !isValidPtr(table_v) || !moveBall_v) {
+        return nullptr;
+    }
+
+    // 1. 获取 moveBall 的速度分量和状态
+    double moveBall_vX = moveBall_v->mVelocity[0];   // 球的X轴速度
+    double moveBall_vY = moveBall_v->mVelocity[1];   // 球的Y轴速度
+    int moveBallState = moveBall_v->mState;   // ��的状态
+
+    chetoCollisionPtr ret = nullptr;
+    double timeB2Ball = 0.0;
+
+    // 2. 球撞球逻辑， 如果多个球都能发生碰撞，ret 只会记录最后一个 timeB2Ball < remainTime 的对象（实际也是最早碰撞的那一个，因为 remainTime 只会缩小，不会��大
+    if (moveBallState == 1 && BK->mCopyCount > 0) {
+        u_long index = 0;
+        u_long allBallCount = BK->mCopyCount;
+        do {
+            chetoBkBallPtr ball_v = BK->objectAtIndex(index);
+
+            // 只处理在桌上的球且不能是自己
+            if (ball_v->mState == 1 && ball_v != moveBall_v) {
+                // 计算与当前球发生碰撞的最早时间
+                timeB2Ball = getTimeB2Ball_my(moveBall_v, ball_v, remainTime);
+                if (timeB2Ball < remainTime) {
+                    // 只要发现有比remainTime还早的碰撞，就更新remainTime
+                    remainTime = timeB2Ball;// 这里 remainTime 可以理解为找到最小time
+                    RLOGE("[ffcb_my]timeB2Ball:%.15f", timeB2Ball);
+
+                    // 计算两球之间的相对速度（欧氏距离的速度）
+                    double ball_vX = ball_v->mVelocity[0];
+                    double ball_vY = ball_v->mVelocity[1];
+                    double ball_deltaX = moveBall_vX - ball_vX;
+                    double ball_deltaY = moveBall_vY - ball_vY;
+                    double ball_deltaXY = sqrt(ball_deltaY * ball_deltaY + ball_deltaX * ball_deltaX);
+
+                    // 释放之前的碰撞对象
+                    if (ret) {
+                        delete ret;
+                        ret = nullptr;
+                    }
+
+                    // 创建新的球-球碰撞对象
+                    chetoBallBallCollision* ballBallCollision = new chetoBallBallCollision();
+                    ballBallCollision->mTime = timeB2Ball;
+                    ballBallCollision->mForce = ball_deltaXY;
+                    ballBallCollision->mBallA = moveBall_v;
+                    ballBallCollision->mBallB = ball_v;
+                    ret = ballBallCollision;
+                }
+            }
+            ++index;
+        } while (allBallCount != index);  // 遍历所有球
+    }
+
+    // 3. 碰边&碰角部分
+    u_long tableShape_v = table_v + mCGD->Table_mTableShape_off;
+    u_long vec_begin = *(u_long *)tableShape_v;
+    u_long vec_end   = *(u_long *)(tableShape_v + sizeof(u_long));
+    u_long shape_size = (vec_end > vec_begin) ? ((vec_end - vec_begin) >> 4) : 0;
+
+    if (shape_size > 1) {
+        bool hasCollision = false;
+        double ball_deltaXY = 0.0;
+        double velocitySquared = moveBall_vX * moveBall_vX + moveBall_vY * moveBall_vY;
+
+        for (u_long i = 0; i < shape_size; ++i) {
+            double pointStartX = *(double *)(vec_begin + i * 16);
+            double pointStartY = *(double *)(vec_begin + i * 16 + 8);
+            u_long nextIndex = (i + 1 < shape_size) ? (i + 1) : 0;
+            double pointEndX = *(double *)(vec_begin + nextIndex * 16);
+            double pointEndY = *(double *)(vec_begin + nextIndex * 16 + 8);
+
+            // ----------- 检查球碰边 -----------
+            double timeB2Line = getTimeB2Line_my(moveBall_v, pointStartX, pointStartY, pointEndX, pointEndY, remainTime);
+            if (timeB2Line < remainTime) {
+                remainTime = timeB2Line;
+                RLOGE("[ffcb_my]timeB2Line:%.15f", timeB2Line);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+                double lineAngle = -safe_atan(pointEndX - pointStartX, pointEndY - pointStartY);
+
+                // 释放之前的碰撞对象
+                if (ret) {
+                    delete ret;
+                    ret = nullptr;
+                }
+
+                // 创建新的球-线碰撞对象
+                chetoBallLineCollision* ballLineCollision = new chetoBallLineCollision();
+                ballLineCollision->mTime = timeB2Line;
+                ballLineCollision->mForce = ball_deltaXY;
+                ballLineCollision->mBall = moveBall_v;
+                ballLineCollision->mAngle = lineAngle;
+                ballLineCollision->mPointA[0] = pointStartX;
+                ballLineCollision->mPointA[1] = pointStartY;
+                ballLineCollision->mPointB[0] = pointEndX;
+                ballLineCollision->mPointB[1] = pointEndY;
+                ret = ballLineCollision;
+                hasCollision = true;
+            }
+
+            // ----------- 检查球碰角点 -----------
+            double timeB2Point = getTimeB2Point_my(moveBall_v, pointStartX, pointStartY, remainTime);
+            if (timeB2Point < remainTime) {
+                remainTime = timeB2Point;
+                RLOGE("[ffcb_my]timeB2Point:%.15f", timeB2Point);
+                if (!hasCollision) {
+                    // 只在首次碰撞发生时计算
+                    ball_deltaXY = sqrt(velocitySquared);
+                }
+
+                // 释放之前的碰撞对象
+                if (ret) {
+                    delete ret;
+                    ret = nullptr;
+                }
+
+                // 创建新的球-点碰撞对象
+                chetoBallPointCollision* ballPointCollision = new chetoBallPointCollision();
+                ballPointCollision->mTime = timeB2Point;
+                ballPointCollision->mForce = ball_deltaXY;
+                ballPointCollision->mBall = moveBall_v;
+                ballPointCollision->mPoint[0] = pointStartX;
+                ballPointCollision->mPoint[1] = pointStartY;
+                ret = ballPointCollision;
+                hasCollision = true;
+            }
+        }
+    }
+
+    // 注意：返回的 chetoCollisionPtr 对象需要调用者负责释放内存
+    return ret;
+}
+
+需求3:
+void chetoGameFunc::adjustSpinZWithAngle_my(chetoBkBallPtr ball, double angle) {
+    // 参考 cc_adjustSpinZWithAngle 的实现，使用 chetoBkBallPtr 对象
+    if (!ball) {
+        return;
+    }
+
+    double cosAngle = cos(angle);
+    double sinAngle = sin(angle);
+    double velocityX = ball->mVelocity[0];
+    double velocityY = ball->mVelocity[1];
+    double spinZ = ball->mSpin[2];
+    double radius = ball->mRadius;
+
+    double proj1 = velocityY * -sinAngle + cosAngle * velocityX;
+    proj1 -= spinZ * radius;
+    double absProj1 = (proj1 <= 0.0) ? -proj1 : proj1;
+    double signProj1 = (proj1 <= 0.0) ? -1.0 : 1.0;
+
+    double proj2 = cosAngle * velocityY + sinAngle * velocityX;
+    double absProj2 = (proj2 < 0.0) ? -proj2 : proj2;
+
+    double twistAmount = absProj1 / 2.5;
+    double frictionAmount = absProj2 * 0.4;
+    double adjustValue = (twistAmount < frictionAmount) ? twistAmount : frictionAmount;
+
+    double newSpinZ = spinZ + adjustValue * signProj1 * 2.5 / radius;
+    ball->mSpin[2] = newSpinZ;
+}这个逻辑是不是和 cc_adjustSpinZWithAngle 完全一样

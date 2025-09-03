@@ -473,9 +473,9 @@ int chetoGameFunc::getCurrentStateId() {
 bool chetoGameFunc::isOnGoldenShotGame() {
     u_long gameManager_v = gameManager();
     if (isValidPtr(gameManager_v)) {
-        if (mCGD->GameplayManager_gameplayController_off  != 0 && mCGD->GameplayManager_gameMode_off !=0) {
-            safe_read(u_long, gameplayController, gameManager_v, mCGD->GameplayManager_gameplayController_off);
-            safe_read(int, gameMode, gameManager_v, mCGD->GameplayManager_gameMode_off);
+        if (mCGD->GameplayManager__gameplayController_off != 0 && mCGD->GameplayManager__gameMode_off != 0) {
+            safe_read(u_long, gameplayController, gameManager_v, mCGD->GameplayManager__gameplayController_off);
+            safe_read(int, gameMode, gameManager_v, mCGD->GameplayManager__gameMode_off);
             return isValidPtr(gameplayController) && gameMode == 0x10;
         }
     }
@@ -1340,12 +1340,12 @@ bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table
     }
 
     do {
-        chetoCollisionPtr chetoCollisionPtr = findFirstCollision_my(BK, table_v, remainTime);
+        chetoCollisionPtr collisionPtr = findFirstCollision_my(BK, table_v, remainTime);
 
         // 模拟自实现的球移动和碰撞处理逻辑
         double moveTime = remainTime;  // moveTime
-        if (chetoCollisionPtr) {
-            moveTime = chetoCollisionPtr->mTime;
+        if (collisionPtr) {
+            moveTime = collisionPtr->mTime;
         }
 
         for (int i = 0; i < BK->mCopyCount; ++i) {
@@ -1367,14 +1367,14 @@ bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table
         }
 
         // 使用自实现的碰撞处理
-        if (chetoCollisionPtr) {
-            handleCollision_easy_my(table_v, chetoCollisionPtr);
+        if (collisionPtr) {
+            handleCollision_easy_my(table_v, collisionPtr);
         }
 
         // 释放碰撞对象
-        if (chetoCollisionPtr) {
-            delete chetoCollisionPtr;
-            chetoCollisionPtr = nullptr;
+        if (collisionPtr) {
+            delete collisionPtr;
+            collisionPtr = nullptr;
         }
 
         checkGoal_all_my(BK, table_v);

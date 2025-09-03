@@ -185,7 +185,7 @@ u_long chetoGameParam::stateManager() {
 u_long chetoGameParam::table() {
     u_long gameManager_v = gameManager();
     if (isValidPtr(gameManager_v)) {
-        safe_read(u_long, table_v, gameManager_v, mCGD->GameplayManager_table_off)
+        safe_read(u_long, table_v, gameManager_v, mCGD->GameplayManager__table_off)
         return table_v;
     }
 

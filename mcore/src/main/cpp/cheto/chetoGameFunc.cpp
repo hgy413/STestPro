@@ -37,9 +37,9 @@ u_long chetoGameFunc::stateManager() {
 
 int chetoGameFunc::getMenuStateId() {
     u_long menuManager_v = menuManager();
-    if (isValidPtr(menuManager_v) && mCGD->getMenuStateId_fun_off != 0) { // 兼容旧版本
+    if (isValidPtr(menuManager_v) && mCGD->getMenuState_fun_off != 0) { // 兼容旧版本
         int (*getMenuStateId_func)(u_long a1);
-        *(u_long *) (&getMenuStateId_func) = (u_long) (mCGD->sobase + mCGD->getMenuStateId_fun_off);
+        *(u_long *) (&getMenuStateId_func) = (u_long) (mCGD->sobase + mCGD->getMenuState_fun_off);
         return getMenuStateId_func(menuManager_v);
     }
 

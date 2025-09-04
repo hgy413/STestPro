@@ -198,7 +198,7 @@ data:016F3C2C EF 0E 78 00                                   DCD aMtime          
     // fun
     isInGame_fun_off = 0xAC68AC;
     getCurrentStateId_fun_off = 0x11A0884;
-    getMenuStateId_fun_off = 0xB89B84;  //有多个menuStateId,要注意区分, 搜 getPreviousMenuState，在它的上面
+    getMenuState_fun_off = 0xB89B84;  //有多个menuStateId,要注意区分, 搜 getPreviousMenuState，在它的上面
 
     // virtualSize 函数,注意32位要取那个较小的值
     GL_width_off = 0x19D0C80;

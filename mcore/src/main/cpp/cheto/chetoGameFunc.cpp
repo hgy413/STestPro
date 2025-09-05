@@ -1332,7 +1332,8 @@ bool chetoGameFunc::rotateBalls_visualRequired_my(chetoCalcBackUp* BK, u_long ta
     return ret;
 }
 
-bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin) {
+bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime,
+                                               bool isSpin, std::function<void(chetoBkBallPtr)> callback) {
     bool isMove = false;  // isMove
     double remainTime = oneLoopTime;  // remainTime
     if (oneLoopTime <= 1.0e-11) {
@@ -1359,6 +1360,9 @@ bool chetoGameFunc::process_visualsRequired_my(chetoCalcBackUp* BK, u_long table
                 }
                 if (isRotating) {
                     ball_v->move(moveTime);  // 自实现移动
+                    if (moveTime != oneLoopTime && callback) {// 当运动时间小于oneLoopTime，我认为它一定是碰撞了
+                            callback(ball_v);
+                    }
                     isMove = true;
                 } else {
                     ball_v->stop();  // 自实现停止
@@ -1602,10 +1606,20 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
 //    u_long (*balls_objectAtIndex_fun)(u_long balls_v, char**a2, int index);
 //    *(u_long *) (&balls_objectAtIndex_fun) = getClassFunc(balls_v, mCGD->sobase + 0x18B5A0C);
 
+#if defined(__LP64__)
+    u_long of_getBallBallCollision_ballB_time_force_ = 0x259B1D8;
+    u_long of_getBallLineCollision_angle_time_force_pointA_pointB = 0x259B1E8;
+    u_long of_getBallPointCollision_point_time_force = 0x259B1F8;
+#else
+     u_long of_getBallBallCollision_ballB_time_force_ = 0x18B5B3C;
+     u_long of_getBallLineCollision_angle_time_force_pointA_pointB = 0x18B5B44;
+     u_long of_getBallPointCollision_point_time_force = 0x18B5B4C;
+#endif
+
     // 4.1 获取 BallBallCollision 类型和 getBallBallCollision_ballB_time_force 方法
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
     u_long (*getBallBallCollision_ballB_time_force)(u_long type_BallBallCollision, char **a2, u_long moveBall, u_long ball, double time, double ballV_deltaXY);
-    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x18B5B3C);
+    *(u_long *) (&getBallBallCollision_ballB_time_force) = getClassFunc(type_BallBallCollision, mCGD->sobase + of_getBallBallCollision_ballB_time_force_);
 
     // 4.2 获取 BallLineCollision 类型和 getBallLineCollision_angle_time_force_pointA_pointB 方法
     u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
@@ -1615,14 +1629,14 @@ u_long chetoGameFunc::cc_findFirstCollisionBall_timeSliceFraction(u_long table_v
                                                                   double ballV_deltaXY,
                                                                   double pointStartX, double pointStartY,
                                                                   double pointEndX, double pointEndY);
-    *(u_long *) (&getBallLineCollision_angle_time_force_pointA_pointB) = getClassFunc(type_BallLineCollision, mCGD->sobase + 0x18B5B44);
+    *(u_long *) (&getBallLineCollision_angle_time_force_pointA_pointB) = getClassFunc(type_BallLineCollision, mCGD->sobase + of_getBallLineCollision_angle_time_force_pointA_pointB);
 
     // 4.3 获取 BallPointCollision 类型和 getBallPointCollision_point_time_force 方法
     u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
     u_long (*getBallPointCollision_point_time_force)(u_long type_BallPointCollision, char **a2, u_long moveBall,
                                                      double pointX, double pointY,
                                                      double time, double ballV_deltaXY);
-    *(u_long *) (&getBallPointCollision_point_time_force) = getClassFunc(type_BallPointCollision, mCGD->sobase + 0x18B5B4C);
+    *(u_long *) (&getBallPointCollision_point_time_force) = getClassFunc(type_BallPointCollision, mCGD->sobase + of_getBallPointCollision_point_time_force);
 
 
     u_long ret = 0;
@@ -1944,15 +1958,23 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
     cc_setTime(collision_v, currentTime);
 
     u_long type_BallBallCollision = getGlobalClass((char*)"BallBallCollision");
-    u_long (*class_fun)(u_long cls, char** a2);
-    *(u_long *) (&class_fun) = getClassFunc(type_BallBallCollision, mCGD->sobase + 0x18B56F4); // 这是个空函数，理论上直接返回 type_BallBallCollision
+
+#if defined(__LP64__)
+    u_long of_isKindOfClass = 0x259AF08;
+    u_long of_collisions = 0x259A968;
+    u_long of_addObject = 0x259ADA8;
+#else
+    u_long of_isKindOfClass = 0x18B59D4;
+    u_long of_collisions = 0x18B5704;
+    u_long of_addObject = 0x18B5924;
+#endif
+
 
     u_long (*isKindOfClass_fun)(u_long obj, char **a2, u_long type_clz);
-    *(u_long *) (&isKindOfClass_fun) = getClassFunc(collision_v, mCGD->sobase + 0x18B59D4); // of_isKindOfClass
-    RLOGE("[cc_handleCollision] class_fun:%p, isKindOfClass_fun:%p", (u_long)class_fun - mCGD->sobase, (u_long)isKindOfClass_fun - mCGD->sobase);
+    *(u_long *) (&isKindOfClass_fun) = getClassFunc(collision_v, mCGD->sobase + of_isKindOfClass); // of_isKindOfClass
+    RLOGE("[cc_handleCollision] isKindOfClass_fun:%p", (u_long)isKindOfClass_fun - mCGD->sobase);
 
-
-    u_long ballBallClsId = class_fun(type_BallBallCollision, nullptr);
+    u_long ballBallClsId = type_BallBallCollision;
     if (isKindOfClass_fun(collision_v, nullptr, ballBallClsId)) {
         // BallBallCollision 结构体
         u_long ballA_v = *(u_long *)(collision_v + mCGD->BallBallCollision_mBallA_off);
@@ -1962,19 +1984,19 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
         // 发送mBallBallCollisionEvent
         u_long collisionEvent_v = *(u_long *)(table_v +mCGD->Table_mBallBallCollisionEvent_off);  // 0x420
         u_long (*collisions_fun)(u_long obj, char **a2);
-        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + of_collisions); // of_collisions
         RLOGE("[cc_handleCollision] mBallBallCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
         u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
 
         u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
-        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + of_addObject); // of_addObject_
         RLOGE("[cc_handleCollision] mBallBallCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
         addObject_fun(collisionsArray_v, nullptr, collision_v);
         return;
     }
 
     u_long type_BallLineCollision = getGlobalClass((char*)"BallLineCollision");
-    u_long ballLineClsId = class_fun(type_BallLineCollision, nullptr);
+    u_long ballLineClsId = type_BallLineCollision;
     if (isKindOfClass_fun(collision_v, nullptr, ballLineClsId)) {
         // BallLineCollision 结构体
         u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
@@ -2022,19 +2044,19 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
         // 发送mBallCushionCollisionEvent
         u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
         u_long (*collisions_fun)(u_long obj, char **a2);
-        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + of_collisions); // of_collisions
         RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
         u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
 
         u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
-        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + of_addObject); // of_addObject_
         RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
         addObject_fun(collisionsArray_v, nullptr, collision_v);
         return;
     }
 
     u_long type_BallPointCollision = getGlobalClass((char*)"BallPointCollision");
-    u_long ballPointClsId = class_fun(type_BallPointCollision, nullptr);
+    u_long ballPointClsId = type_BallPointCollision;
     if (isKindOfClass_fun(collision_v, nullptr, ballPointClsId)) {
         // BallPointCollision 结构体
         u_long ball_v = *(u_long *)(collision_v + mCGD->BallCollision_mBall_off);
@@ -2055,12 +2077,12 @@ void chetoGameFunc::cc_handleCollision(u_long table_v, u_long collision_v) {
         // 发送mBallCushionCollisionEvent
         u_long collisionEvent_v = *(u_long *)(table_v + mCGD->Table_mBallCushionCollisionEvent_off);  // 0x428
         u_long (*collisions_fun)(u_long obj, char **a2);
-        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + 0x18B5704); // of_collisions
+        *(u_long *) (&collisions_fun) = getClassFunc(collisionEvent_v, mCGD->sobase + of_collisions); // of_collisions
         RLOGE("[cc_handleCollision] mBallCushionCollisionEvent collisions_fun:%p", (u_long)collisions_fun - mCGD->sobase);
         u_long collisionsArray_v = collisions_fun(collisionEvent_v, nullptr);
 
         u_long (*addObject_fun)(u_long obj, char **a2, u_long obj2);
-        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + 0x18B5924); // of_addObject_
+        *(u_long *) (&addObject_fun) = getClassFunc(collisionsArray_v, mCGD->sobase + of_addObject); // of_addObject_
         RLOGE("[cc_handleCollision] mBallCushionCollisionEvent addObject_fun:%p", (u_long)addObject_fun - mCGD->sobase);
         addObject_fun(collisionsArray_v, nullptr, collision_v);
         return;
@@ -2389,10 +2411,16 @@ bool chetoGameFunc::cc_process_visualsRequired(u_long table_v, double oneLoopTim
 //            delete chetoCollisionPtr;
 //            chetoCollisionPtr = nullptr;
 //        }
+#if defined(__LP64__)
+        u_long of_checkGoal = 0x259A928;
+#else
+        u_long of_checkGoal = 0x18B56E4;
+#endif
+
 
        //cc_checkGoal_all(table_v);
         void (*checkGoal_fun)(u_long table, char** a2);
-        *(u_long *) (&checkGoal_fun) = getClassFunc(table_v, mCGD->sobase + 0x18B56E4); // of_checkGoal
+        *(u_long *) (&checkGoal_fun) = getClassFunc(table_v, mCGD->sobase + of_checkGoal); // of_checkGoal
         checkGoal_fun(table_v, nullptr);
 
         remainTime = remainTime - moveTime;

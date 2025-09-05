@@ -105,7 +105,7 @@ public:
     void handleCollision_easy_my(u_long table_v, chetoCollisionPtr collision);
     int checkGoal_my(u_long table_v, chetoBkBallPtr ball_v);
     bool rotateBalls_visualRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin);
-    bool process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin);
+    bool process_visualsRequired_my(chetoCalcBackUp* BK, u_long table_v, double oneLoopTime, bool isSpin, std::function<void(chetoBkBallPtr)> callback = nullptr);
 
 
     // 自实现

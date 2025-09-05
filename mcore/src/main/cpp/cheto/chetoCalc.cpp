@@ -66,13 +66,45 @@ void chetoCalc::handleCollisionBeforeCond() {
 }
 
 u_long chetoCalc::handleCollisionBefore() {
-    if (!mIsAddFirstPositions) { // 首次添加坐标
-        addAllBallPosition();
-        mIsAddFirstPositions = true;
-    }
+//    if (!mIsAddFirstPositions) { // 首次添加坐标
+//        addAllBallPosition();
+//        mIsAddFirstPositions = true;
+//    }
+//
+//    usleep(1000 * 160); // 160 毫秒, 加个临时模拟计算时间吧
+//    return 1;//1表示成功
 
-    usleep(1000 * 160); // 160 毫秒, 加个临时模拟计算时间吧
-    return 1;//1表示成功
+
+    u_long table_v = mCGF->table();
+    double oneLoopTime = 0.016;
+    double deltaAllTime = mDeltaAllSecond; // 以秒为单位
+
+    do {
+        if (!mIsAddFirstPositions) { // 首次添加坐标
+            chetoBkBallPtr  selectedPtr = mBK->objectAtNumber(mCuePty->mSelectedBallNumber);
+            if (selectedPtr != nullptr ) {
+                selectedPtr->setBallVelocity(mCuePty->mStartVelocity);
+                RLOGE("handleCollisionBefore set selectedPtr velocity:[%f, %f]",selectedPtr->mVelocity[0], selectedPtr->mVelocity[1]);
+            } else {
+                RLOGE("handleCollisionBefore set selectedPtr is nullptr");
+            }
+            addAllBallPosition();
+            mIsAddFirstPositions = true;
+        }
+
+        if (!mCGF->process_visualsRequired_my(mBK, table_v, oneLoopTime, true,
+                                              [this](chetoBkBallPtr ball) {
+                                                  if (!ball) return;
+                                                  addBallPosition(ball, ball->mIndex);
+                                              })) {
+            RLOGE("handleCollisionBefore return 1 : %f", mDeltaAllSecond - deltaAllTime);
+            addAllBallPosition();
+            return 1; // 计算完成
+        }
+        deltaAllTime = deltaAllTime - oneLoopTime; // 还剩余的时间
+    } while (deltaAllTime > oneLoopTime);
+    RLOGE("handleCollisionBefore return 0");
+    return 0;
 }
 
 bool chetoCalc::isCanCalcCore() {
